@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors */
+  --color-primary: #26428b;
+  --color-primary-hover: #1f356f;
+  --color-primary-active: #192b5c;
+  --color-primary-light: #e9edf8;
+
+  --color-secondary: #516ac8;
+  --color-secondary-hover: #4359b0;
+  --color-secondary-light: #edf0fa;
+
+  --color-accent: #e3af64;
+  --color-accent-hover: #c6a75e;
+  --color-accent-light: #faebd7;
+
+  /* Base colors */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-navy: #0f1939;
+  --color-cream: #faebd7;
+  --color-beige: #e8dcc8;
+  --color-gold: #c6a75e;
+
+  /* Blue palette */
+  --color-blue: #26428b;
+  --color-light-blue: #bdd8e9;
+  --color-sky-blue: #7bbde8;
+  --color-steel-blue: #49769f;
+  --color-deep-blue: #0a4174;
+  --color-midnight-blue: #001d39;
+
+  /* Teal palette */
+  --color-teal: #4e8ea2;
+  --color-light-teal: #6ea2b3;
+  --color-cyan: #54acbf;
+  --color-light-cyan: #a7ebf2;
+
+  /* Green palette */
+  --color-green: #1f9d6b;
+  --color-light-green: #ddf3ea;
+
+  /* Red & burgundy palette */
+  --color-red: #c00645;
+  --color-light-red: #e1848c;
+  --color-burgundy: #561c24;
+  --color-wine: #6d2932;
+
+  /* Orange palette */
+  --color-orange: #e99856;
+  --color-light-orange: #faebd7;
+
+  /* Purple & pink palette */
+  --color-purple: #7b337e;
+  --color-violet: #6667ab;
+  --color-deep-purple: #420d4b;
+  --color-dark-purple: #210635;
+  --color-mauve: #824d69;
+  --color-pink: #eaa8ac;
+  --color-light-pink: #f5d5e0;
+
+  /* Text colors */
+  --color-dark-text: #0f1939;
+  --color-medium: #475569;
+  --color-light: #64748b;
+  --color-xlight: #94a3b8;
+  --color-inverse: #ffffff;
+
+  /* Border colors */
+  --color-border: #dce1ea;
+  --color-border-light: #e9edf2;
+  --color-border-dark: #1f2a44;
+
+  /* Success */
+  --color-success: #1f9d6b;
+  --color-success-hover: #178456;
+  --color-success-text: #146c43;
+
+  /* Error & danger */
+  --color-error: #c00645;
+  --color-error-hover: #a00539;
+  --color-danger: #c00645;
+  --color-danger-hover: #a00539;
+
+  /* Warning */
+  --color-warning: #e99856;
+  --color-warning-hover: #d47b35;
+  --color-warning-text: #854a16;
+
+  /* Information */
+  --color-info: #26658c;
+  --color-info-hover: #1d5070;
+
+  /* Background colors */
+  --color-bg-dark: #0f1939;
+  --color-bg-light: #f8f7f5;
+  --color-bg-surface: #ffffff;
+  --color-bg-muted: #f1f3f7;
+  --color-bg-cream: #faebd7;
+  --color-bg-beige: #e8dcc8;
+
+  /* Semantic backgrounds */
+  --color-bg-success: #e8f6ef;
+  --color-bg-error: #fbe9ec;
+  --color-bg-warning: #fff1e6;
+  --color-bg-info: #e8f2f8;
+
+  /* Dashboard chart colors */
+  --color-chart-1: #26428b;
+  --color-chart-2: #516ac8;
+  --color-chart-3: #4e8ea2;
+  --color-chart-4: #e3af64;
+  --color-chart-5: #7b337e;
+  --color-chart-6: #e1848c;
+  --color-chart-7: #e99856;
+  --color-chart-8: #7bbde8;
+
+  /* Fitness & nutrition colors */
+  --color-calories: #e99856;
+  --color-protein: #26428b;
+  --color-carbs: #e3af64;
+  --color-fats: #824d69;
+  --color-water: #26658c;
+  --color-workout: #516ac8;
+}
+
+.ant-form-item .ant-form-item-explain-error {
+  font-size: 12px;
+  line-height: 16px;
+}
