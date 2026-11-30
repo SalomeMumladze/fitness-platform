@@ -1,8 +1,6 @@
 import { useRef, useState } from "react";
 import { useFormik } from "formik";
-
 import { Alert, Button, Checkbox, Divider, Input, Typography } from "antd";
-
 import {
   ArrowRightOutlined,
   CheckCircleFilled,
@@ -10,15 +8,14 @@ import {
   MailOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
-
 import { validateRegister } from "@/features/auth/utils/validateRegister";
 import type { RegisterFormValues } from "@/features/auth/schemas/register.schema";
-
 import { AuthFormField } from "../AuthFormField";
 import { PasswordStrength } from "../PasswordStrength";
 import { CaptchaField } from "../CaptchaField";
+import { useRegisterMutation } from "@/features/auth/api/authApi";
+import type { ApiError } from "@/features/auth/types/auth.types";
 
 const initialValues: RegisterFormValues = {
   firstName: "",
@@ -34,7 +31,9 @@ export function RegisterForm() {
   const captchaRef = useRef<TurnstileInstance>(null);
 
   const [serverError, setServerError] = useState<string | null>(null);
-  const [isRegistered] = useState(false);
+  const [isRegistered, setIsRegistered] = useState(false);
+
+  const [register, { isLoading }] = useRegisterMutation();
 
   const formik = useFormik<RegisterFormValues>({
     initialValues,
@@ -42,12 +41,41 @@ export function RegisterForm() {
     validateOnBlur: true,
     validateOnChange: true,
 
-    onSubmit: async () => {
+    onSubmit: async (values, { resetForm, setFieldValue, setFieldError }) => {
       setServerError(null);
 
-      setServerError(
-        "Registration is not available yet. Please try again later.",
-      );
+      try {
+        await register({
+          firstName: values.firstName.trim(),
+          lastName: values.lastName.trim(),
+          email: values.email.trim().toLowerCase(),
+          password: values.password,
+          captchaToken: values.captchaToken,
+        }).unwrap();
+
+        resetForm();
+        setIsRegistered(true);
+      } catch (error) {
+        const apiError = error as {
+          status?: number | string;
+          data?: ApiError;
+        };
+
+        if (apiError.status === 409) {
+          setFieldError("email", "Email is already registered.");
+        } else {
+          const message = apiError.data?.message;
+
+          setServerError(
+            Array.isArray(message)
+              ? message.join(". ")
+              : message || "Registration failed. Please try again.",
+          );
+        }
+
+        captchaRef.current?.reset();
+        await setFieldValue("captchaToken", "", false);
+      }
     },
   });
 
@@ -117,7 +145,6 @@ export function RegisterForm() {
           onClose={() => setServerError(null)}
         />
       )}
-
       <form noValidate onSubmit={formik.handleSubmit} className="">
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <AuthFormField label="First name" error={getFieldError("firstName")}>
@@ -252,13 +279,13 @@ export function RegisterForm() {
         </div>
 
         <div className="mb-6">
-          {/* <CaptchaField
+          <CaptchaField
             captchaRef={captchaRef}
             error={getFieldError("captchaToken")}
             onVerify={handleCaptchaVerify}
             onExpire={handleCaptchaExpire}
             onError={handleCaptchaError}
-          /> */}
+          />
         </div>
 
         <Button
@@ -266,24 +293,45 @@ export function RegisterForm() {
           htmlType="submit"
           size="large"
           block
-          loading={formik.isSubmitting}
+          loading={isLoading || formik.isSubmitting}
           disabled={
-            formik.isSubmitting || !import.meta.env.VITE_TURNSTILE_SITE_KEY
+            isLoading || formik.isSubmitting || !formik.values.captchaToken
           }
           className="h-13! rounded-xl! text-base! font-semibold!"
         >
-          Create my account
+          Create Account
           <ArrowRightOutlined />
         </Button>
       </form>
-
-      <Divider className="my-7!">
+      <Divider className="my-4!">
         <Typography.Text type="secondary" className="text-xs!">
-          A MEMBER?
+          or sign up with
         </Typography.Text>
       </Divider>
 
-      <div className="text-center">
+      <div className="flex items-center justify-center gap-2">
+        <Button
+          size="large"
+          block
+          className=" rounded-xl! text-base! font-semibold!"
+          icon={
+            <img src="src/assets/img/facebook.png" className="mr-2 w-5 h-5" />
+          }
+        >
+          Facebook
+        </Button>
+        <Button
+          size="large"
+          block
+          className=" rounded-xl! text-base! font-semibold!"
+          icon={
+            <img src="src/assets/img/google.png" className="mr-2 w-5 h-5" />
+          }
+        >
+          Google
+        </Button>
+      </div>
+      <div className="text-center mt-6">
         <Typography.Link href="/login" className="text-sm font-semibold">
           Sign in to your account
           <ArrowRightOutlined className="ml-2" />

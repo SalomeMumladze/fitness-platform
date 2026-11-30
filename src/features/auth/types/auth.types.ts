@@ -1,9 +1,8 @@
 export interface RegisterRequest {
-  firstName: string;
+   firstName: string;
   lastName: string;
   email: string;
   password: string;
-  acceptTerms: boolean;
   captchaToken: string;
 }
 
@@ -15,7 +14,7 @@ export interface RegisterResponse {
   createdAt: string;
 }
 
-export interface ApiErrorResponse {
+export interface ApiError {
   statusCode?: number;
   message?: string | string[];
   error?: string;

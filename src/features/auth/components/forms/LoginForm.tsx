@@ -44,27 +44,8 @@ export function LoginForm() {
     return typeof error === "string" ? error : undefined;
   };
 
-  const inputClassName =
-    "!h-12 !rounded-xl !border-slate-200 !bg-white " +
-    "hover:!border-emerald-400 focus-within:!border-emerald-500";
-
   return (
-    <div className="mx-auto w-full max-w-[440px]">
-      <div className="mb-9">
-        <span className="mb-4 inline-flex rounded-full bg-primary-light px-3 py-1.5 text-xs font-semibold tracking-wide text-primary">
-          WELCOME BACK
-        </span>
-
-        <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Sign in to your account
-          <span className="text-primary">.</span>
-        </h1>
-
-        <p className="text-sm leading-6 text-primary">
-          Continue your journey toward a healthier, stronger you.
-        </p>
-      </div>
-
+    <div className="mx-auto w-full ">
       {serverError && (
         <Alert
           type="error"
@@ -89,7 +70,6 @@ export function LoginForm() {
             size="large"
             placeholder="you@example.com"
             prefix={<MailOutlined className="mr-2 !text-accent" />}
-            className={inputClassName}
             autoComplete="email"
             value={formik.values.email}
             onChange={formik.handleChange}
@@ -110,7 +90,6 @@ export function LoginForm() {
             size="large"
             placeholder="Enter your password"
             prefix={<LockOutlined className="mr-2 !text-accent" />}
-            className={inputClassName}
             autoComplete="current-password"
             value={formik.values.password}
             onChange={formik.handleChange}
@@ -150,13 +129,30 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <Divider className="!my-8">
-        <span className="text-xs font-medium text-slate-400">
-          NEW TO FITTRACK PRO?
-        </span>
+      <Divider className="!my-4">
+        <span className="text-xs font-medium text-slate-400">OR</span>
       </Divider>
-
-      <div className="text-center">
+      <div className="flex items-center justify-center gap-2">
+        <Button
+          size="large"
+          block
+          className=" rounded-xl! text-base! font-semibold!"
+          icon={
+            <img src="src/assets/img/facebook.png" className="mr-2 w-5 h-5" />
+          }
+        >
+          Facebook
+        </Button>
+        <Button
+          size="large"
+          block
+          className=" rounded-xl! text-base! font-semibold!"
+          icon={<img src="/assets/img/google.png" alt="Google" />}
+        >
+          Google
+        </Button>
+      </div>
+      <div className="text-center mt-6">
         <p className="text-sm text-slate-500">
           Don't have an account?{" "}
           <Link to="/register" className="font-semibold 0">
