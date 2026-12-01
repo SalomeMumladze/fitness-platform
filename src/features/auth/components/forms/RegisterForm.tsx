@@ -152,7 +152,7 @@ export function RegisterForm() {
               id="firstName"
               name="firstName"
               size="large"
-              prefix={<UserOutlined className="mr-2 !text-accent" />}
+              prefix={<UserOutlined className="mr-2 text-accent" />}
               placeholder="John"
               autoComplete="given-name"
               value={formik.values.firstName}
@@ -168,7 +168,7 @@ export function RegisterForm() {
               id="lastName"
               name="lastName"
               size="large"
-              prefix={<UserOutlined className="mr-2 !text-accent" />}
+              prefix={<UserOutlined className="mr-2 text-accent" />}
               placeholder="Doe"
               autoComplete="family-name"
               value={formik.values.lastName}
@@ -186,7 +186,7 @@ export function RegisterForm() {
             name="email"
             type="email"
             size="large"
-            prefix={<MailOutlined className="mr-2 !text-accent" />}
+            prefix={<MailOutlined className="mr-2 text-accent" />}
             placeholder="john@example.com"
             autoComplete="email"
             value={formik.values.email}
@@ -203,7 +203,7 @@ export function RegisterForm() {
               id="password"
               name="password"
               size="large"
-              prefix={<LockOutlined className="mr-2 !text-accent" />}
+              prefix={<LockOutlined className="mr-2 text-accent" />}
               placeholder="Create a strong password"
               autoComplete="new-password"
               value={formik.values.password}
@@ -225,7 +225,7 @@ export function RegisterForm() {
             id="confirmPassword"
             name="confirmPassword"
             size="large"
-            prefix={<LockOutlined className="mr-2 !text-accent" />}
+            prefix={<LockOutlined className="mr-2 text-accent" />}
             placeholder="Repeat your password"
             autoComplete="new-password"
             value={formik.values.confirmPassword}

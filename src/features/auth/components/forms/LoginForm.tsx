@@ -15,7 +15,6 @@ import { AuthFormField } from "../AuthFormField";
 
 import { useLoginMutation } from "@/features/auth/api/authApi";
 import { useAppDispatch } from "@/app/hooks";
-import { api } from "@/services/api";
 import { setCredentials } from "@/features/auth/store/authSlice";
 
 import type { ApiError } from "@/features/auth/types/auth.types";
@@ -113,7 +112,7 @@ export function LoginForm() {
           title={serverError}
           closable
           onClose={() => setServerError(null)}
-          className="!mb-6 !rounded-xl"
+          className="mb-6! rounded-xl!"
         />
       )}
 
@@ -129,7 +128,7 @@ export function LoginForm() {
             type="email"
             size="large"
             placeholder="you@example.com"
-            prefix={<MailOutlined className="mr-2 !text-accent" />}
+            prefix={<MailOutlined className="mr-2 text-accent!" />}
             autoComplete="email"
             value={formik.values.email}
             onChange={(event) => {
@@ -153,7 +152,7 @@ export function LoginForm() {
             name="password"
             size="large"
             placeholder="Enter your password"
-            prefix={<LockOutlined className="mr-2 !text-accent" />}
+            prefix={<LockOutlined className="mr-2 text-accent!" />}
             autoComplete="current-password"
             value={formik.values.password}
             onChange={(event) => {
@@ -191,14 +190,14 @@ export function LoginForm() {
           block
           loading={isSubmitting}
           disabled={isSubmitting}
-          className="!h-12 !rounded-xl !text-base !font-semibold"
+          className="h-12! rounded-xl text-base font-semibold"
         >
           Sign in
           <ArrowRightOutlined />
         </Button>
       </form>
 
-      <Divider className="!my-4">
+      <Divider className="my-4">
         <span className="text-xs font-medium text-slate-400">OR</span>
       </Divider>
 
@@ -224,7 +223,13 @@ export function LoginForm() {
           block
           disabled={isSubmitting}
           className="rounded-xl! text-base! font-semibold!"
-          icon={<img src="/assets/img/google.png" alt="Google" />}
+          icon={
+            <img
+              src="src/assets/img/google.png"
+              alt="Google"
+              className="mr-2 w-5 h-5"
+            />
+          }
         >
           Google
         </Button>
