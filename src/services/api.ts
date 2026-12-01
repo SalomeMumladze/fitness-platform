@@ -11,17 +11,15 @@ export const api = createApi({
     credentials: "include",
 
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as RootState).auth.accessToken;
+      const { accessToken } = (getState() as RootState).auth;
 
-      if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
+      if (accessToken) {
+        headers.set("Authorization", `Bearer ${accessToken}`);
       }
 
       return headers;
     },
   }),
-
-  tagTypes: ["User"],
 
   endpoints: () => ({}),
 });

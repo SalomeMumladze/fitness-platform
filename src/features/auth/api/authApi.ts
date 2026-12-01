@@ -24,6 +24,13 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+
+    refresh: builder.mutation<LoginResponse, void>({
+      query: () => ({
+        url: "/auth/refresh",
+        method: "POST",
+      }),
+    }),
   }),
 });
 

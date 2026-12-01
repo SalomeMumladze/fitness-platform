@@ -21,8 +21,8 @@ import { setCredentials } from "@/features/auth/store/authSlice";
 import type { ApiError } from "@/features/auth/types/auth.types";
 
 const initialValues: LoginFormValues = {
-  email: "",
-  password: "",
+  email: "salomemumladze775@gmail.com",
+  password: "Password123!",
   rememberMe: false,
 };
 
@@ -55,8 +55,6 @@ export function LoginForm() {
             accessToken: response.accessToken,
           }),
         );
-
-        dispatch(api.util.invalidateTags(["User"]));
 
         navigate("/dashboard", { replace: true });
       } catch (error) {
