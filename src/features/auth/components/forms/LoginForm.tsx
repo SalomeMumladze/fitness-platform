@@ -8,9 +8,17 @@ import {
   LockOutlined,
   MailOutlined,
 } from "@ant-design/icons";
+
 import { validateLogin } from "@/features/auth/utils/validateLogin";
 import type { LoginFormValues } from "@/features/auth/schemas/login.schema";
 import { AuthFormField } from "../AuthFormField";
+
+import { useLoginMutation } from "@/features/auth/api/authApi";
+import { useAppDispatch } from "@/app/hooks";
+import { api } from "@/services/api";
+import { setCredentials } from "@/features/auth/store/authSlice";
+
+import type { ApiError } from "@/features/auth/types/auth.types";
 
 const initialValues: LoginFormValues = {
   email: "",
@@ -20,8 +28,11 @@ const initialValues: LoginFormValues = {
 
 export function LoginForm() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   const [serverError, setServerError] = useState<string | null>(null);
+
+  const [login, { isLoading }] = useLoginMutation();
 
   const formik = useFormik<LoginFormValues>({
     initialValues,
@@ -31,8 +42,59 @@ export function LoginForm() {
 
     onSubmit: async (values) => {
       setServerError(null);
+
+      try {
+        const response = await login({
+          email: values.email.trim().toLowerCase(),
+          password: values.password,
+        }).unwrap();
+
+        dispatch(
+          setCredentials({
+            user: response.user,
+            accessToken: response.accessToken,
+          }),
+        );
+
+        dispatch(api.util.invalidateTags(["User"]));
+
+        navigate("/dashboard", { replace: true });
+      } catch (error) {
+        const apiError = error as {
+          status?: number | string;
+          data?: ApiError;
+        };
+
+        if (apiError.status === 401) {
+          setServerError("Invalid email or password.");
+          return;
+        }
+
+        if (apiError.status === 429) {
+          setServerError("Too many login attempts. Please try again later.");
+          return;
+        }
+
+        if (
+          apiError.status === "FETCH_ERROR" ||
+          apiError.status === "TIMEOUT_ERROR"
+        ) {
+          setServerError("Unable to connect to the server. Please try again.");
+          return;
+        }
+
+        const message = apiError.data?.message;
+
+        setServerError(
+          Array.isArray(message)
+            ? message.join(". ")
+            : message || "Login failed. Please try again.",
+        );
+      }
     },
   });
+
+  const isSubmitting = isLoading || formik.isSubmitting;
 
   const getFieldError = (name: keyof LoginFormValues): string | undefined => {
     if (!formik.touched[name] && formik.submitCount === 0) {
@@ -45,7 +107,7 @@ export function LoginForm() {
   };
 
   return (
-    <div className="mx-auto w-full ">
+    <div className="mx-auto w-full">
       {serverError && (
         <Alert
           type="error"
@@ -72,8 +134,12 @@ export function LoginForm() {
             prefix={<MailOutlined className="mr-2 !text-accent" />}
             autoComplete="email"
             value={formik.values.email}
-            onChange={formik.handleChange}
+            onChange={(event) => {
+              setServerError(null);
+              formik.handleChange(event);
+            }}
             onBlur={formik.handleBlur}
+            disabled={isSubmitting}
             status={getFieldError("email") ? "error" : undefined}
             aria-invalid={!!getFieldError("email")}
           />
@@ -92,8 +158,12 @@ export function LoginForm() {
             prefix={<LockOutlined className="mr-2 !text-accent" />}
             autoComplete="current-password"
             value={formik.values.password}
-            onChange={formik.handleChange}
+            onChange={(event) => {
+              setServerError(null);
+              formik.handleChange(event);
+            }}
             onBlur={formik.handleBlur}
+            disabled={isSubmitting}
             status={getFieldError("password") ? "error" : undefined}
             aria-invalid={!!getFieldError("password")}
           />
@@ -103,6 +173,7 @@ export function LoginForm() {
           <Checkbox
             name="rememberMe"
             checked={formik.values.rememberMe}
+            disabled={isSubmitting}
             onChange={(event) => {
               void formik.setFieldValue("rememberMe", event.target.checked);
             }}
@@ -110,7 +181,7 @@ export function LoginForm() {
             <span className="text-sm text-slate-600">Remember me</span>
           </Checkbox>
 
-          <Link to="/forgot-password" className="text-sm font-medium ">
+          <Link to="/forgot-password" className="text-sm font-medium">
             Forgot password?
           </Link>
         </div>
@@ -120,9 +191,9 @@ export function LoginForm() {
           htmlType="submit"
           size="large"
           block
-          loading={formik.isSubmitting}
-          disabled={formik.isSubmitting}
-          className="!h-12 !rounded-xl  !text-base !font-semibold "
+          loading={isSubmitting}
+          disabled={isSubmitting}
+          className="!h-12 !rounded-xl !text-base !font-semibold"
         >
           Sign in
           <ArrowRightOutlined />
@@ -132,30 +203,39 @@ export function LoginForm() {
       <Divider className="!my-4">
         <span className="text-xs font-medium text-slate-400">OR</span>
       </Divider>
+
       <div className="flex items-center justify-center gap-2">
         <Button
           size="large"
           block
-          className=" rounded-xl! text-base! font-semibold!"
+          disabled={isSubmitting}
+          className="rounded-xl! text-base! font-semibold!"
           icon={
-            <img src="src/assets/img/facebook.png" className="mr-2 w-5 h-5" />
+            <img
+              src="src/assets/img/facebook.png"
+              alt="Facebook"
+              className="mr-2 w-5 h-5"
+            />
           }
         >
           Facebook
         </Button>
+
         <Button
           size="large"
           block
-          className=" rounded-xl! text-base! font-semibold!"
+          disabled={isSubmitting}
+          className="rounded-xl! text-base! font-semibold!"
           icon={<img src="/assets/img/google.png" alt="Google" />}
         >
           Google
         </Button>
       </div>
+
       <div className="text-center mt-6">
         <p className="text-sm text-slate-500">
           Don't have an account?{" "}
-          <Link to="/register" className="font-semibold 0">
+          <Link to="/register" className="font-semibold">
             Create an account
           </Link>
         </p>
