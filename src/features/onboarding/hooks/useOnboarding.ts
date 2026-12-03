@@ -18,7 +18,7 @@ export const useOnboarding = ({ onComplete }: UseOnboardingOptions) => {
   const [currentStep, setCurrentStep] = useState(0);
 
   const step = ONBOARDING_STEPS[currentStep];
-  console.log(step);
+
   const totalSteps = ONBOARDING_STEPS.length;
 
   const isFirstStep = currentStep === 0;
