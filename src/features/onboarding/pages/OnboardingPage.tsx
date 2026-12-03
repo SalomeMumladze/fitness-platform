@@ -8,6 +8,7 @@ import { OnboardingNavigation } from "../components/OnboardingNavigation";
 import { PersonalInfoStep } from "../components/steps/personal-info/PersonalInfoStep";
 import { FitnessGoalStep } from "../components/steps/fitness-goal/FitnessGoalStep";
 import { ActivityStep } from "../components/steps/activity/ActivityStep";
+import { WorkoutExperienceStep } from "../components/steps/workout-experience/WorkoutExperienceStep";
 import { useOnboarding } from "../hooks/useOnboarding";
 
 import type {
@@ -19,6 +20,7 @@ const STEP_COMPONENTS: Partial<Record<OnboardingStepId, ComponentType>> = {
   personalInfo: PersonalInfoStep,
   fitnessGoal: FitnessGoalStep,
   activity: ActivityStep,
+  workoutExperience: WorkoutExperienceStep,
 };
 
 const OnboardingPage = () => {
