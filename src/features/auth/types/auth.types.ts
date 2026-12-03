@@ -9,6 +9,7 @@ export interface User {
   role: UserRole;
   emailVerifiedAt: string | null;
   createdAt: string;
+  onboardingCompleted: boolean;
 }
 
 export interface RegisterRequest {

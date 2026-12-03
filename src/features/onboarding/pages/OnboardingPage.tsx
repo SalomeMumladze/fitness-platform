@@ -14,6 +14,10 @@ import { NutritionStep } from "../components/steps/nutrition/NutritionStep";
 import { HealthStep } from "../components/steps/health/HealthStep";
 import { SummaryStep } from "../components/steps/summary/SummaryStep";
 import { useOnboarding } from "../hooks/useOnboarding";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { setOnboardingCompleted } from "@/features/auth/store/authSlice";
+import { PATHS } from "@/router/path";
 
 import type {
   OnboardingStepId,
@@ -32,8 +36,15 @@ const STEP_COMPONENTS: Partial<Record<OnboardingStepId, ComponentType>> = {
 };
 
 const OnboardingPage = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const handleComplete = async (_values: OnboardingValues) => {
-    // TODO: Connect the onboarding completion API.
+    dispatch(setOnboardingCompleted(true));
+
+    navigate(PATHS.APP.DASHBOARD, {
+      replace: true,
+    });
   };
 
   const {
