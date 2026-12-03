@@ -1,10 +1,5 @@
 import { Button } from "antd";
-
-import {
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
-  CheckOutlined,
-} from "@ant-design/icons";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
 interface OnboardingNavigationProps {
   isFirstStep: boolean;
@@ -18,28 +13,31 @@ export const OnboardingNavigation = ({
   isLastStep,
   isSubmitting,
   onBack,
-}: OnboardingNavigationProps) => {
-  return (
-    <div className="mt-8 flex items-center justify-between border-t border-gray-200 pt-6">
-      <Button
-        size="large"
-        icon={<ArrowLeftOutlined />}
-        disabled={isFirstStep || isSubmitting}
-        onClick={onBack}
-      >
-        Back
-      </Button>
+}: OnboardingNavigationProps) => (
+  <div className="mx-auto mt-8 flex w-full max-w-2xl items-center justify-between gap-3 border-t border-border-light pt-6">
+    <Button
+      size="large"
+      htmlType="button"
+      icon={<ArrowLeft size={18} />}
+      disabled={isFirstStep || isSubmitting}
+      onClick={onBack}
+    >
+      Back
+    </Button>
 
-      <Button
-        type="primary"
-        size="large"
-        htmlType="submit"
-        loading={isSubmitting}
-        icon={isLastStep ? <CheckOutlined /> : <ArrowRightOutlined />}
-        iconPosition="end"
-      >
-        {isLastStep ? "Get started" : "Continue"}
-      </Button>
-    </div>
-  );
-};
+    <Button
+      type="primary"
+      size="large"
+      htmlType="submit"
+      loading={isSubmitting}
+      icon={
+        isLastStep
+          ? <Check size={18} />
+          : <ArrowRight size={18} />
+      }
+      iconPlacement="end"
+    >
+      {isLastStep ? "Complete setup" : "Continue"}
+    </Button>
+  </div>
+);

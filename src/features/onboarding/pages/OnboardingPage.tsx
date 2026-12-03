@@ -12,6 +12,7 @@ import { WorkoutExperienceStep } from "../components/steps/workout-experience/Wo
 import { WorkoutScheduleStep } from "../components/steps/workout-schedule/WorkoutScheduleStep";
 import { NutritionStep } from "../components/steps/nutrition/NutritionStep";
 import { HealthStep } from "../components/steps/health/HealthStep";
+import { SummaryStep } from "../components/steps/summary/SummaryStep";
 import { useOnboarding } from "../hooks/useOnboarding";
 
 import type {
@@ -27,6 +28,7 @@ const STEP_COMPONENTS: Partial<Record<OnboardingStepId, ComponentType>> = {
   workoutSchedule: WorkoutScheduleStep,
   nutrition: NutritionStep,
   health: HealthStep,
+  summary: SummaryStep,
 };
 
 const OnboardingPage = () => {

@@ -1,5 +1,3 @@
-import dayjs from "dayjs";
-
 import type { FormikErrors } from "formik";
 
 import type {
@@ -7,77 +5,46 @@ import type {
   OnboardingValues,
 } from "../types/onboarding.types";
 
+import { validatePersonalInfo } from "./personal-info.validation";
+import { validateFitnessGoal } from "./fitness-goal.validation";
+import { validateActivity } from "./activity.validation";
+import { validateWorkoutExperience } from "./workout-experience.validation";
+import { validateWorkoutSchedule } from "./workout-schedule.validation";
+import { validateNutrition } from "./nutrition.validation";
+import { validateHealth } from "./health.validation";
+
+const STEP_VALIDATORS = {
+  personalInfo: validatePersonalInfo,
+  fitnessGoal: validateFitnessGoal,
+  activity: validateActivity,
+  workoutExperience: validateWorkoutExperience,
+  workoutSchedule: validateWorkoutSchedule,
+  nutrition: validateNutrition,
+  health: validateHealth,
+} satisfies Record<
+  Exclude<OnboardingStepId, "summary">,
+  (values: OnboardingValues) => object
+>;
+
+export const validateOnboarding = (
+  values: OnboardingValues,
+): FormikErrors<OnboardingValues> => {
+  const errors = Object.entries(STEP_VALIDATORS)
+    .map(([step, validate]) => [step, validate(values)] as const)
+    .filter(([, errors]) => Object.keys(errors).length > 0);
+
+  return Object.fromEntries(errors);
+};
+
 export const validateOnboardingStep = (
   step: OnboardingStepId,
   values: OnboardingValues,
 ): FormikErrors<OnboardingValues> => {
-  const errors: FormikErrors<OnboardingValues> = {};
-
-  switch (step) {
-    case "personalInfo": {
-      const personalErrors: FormikErrors<OnboardingValues["personalInfo"]> = {};
-
-      const { dateOfBirth, biologicalSex, height, weight, measurementSystem } =
-        values.personalInfo;
-
-      const isMetric = measurementSystem === "METRIC";
-
-      if (!dateOfBirth || !dayjs(dateOfBirth).isValid()) {
-        personalErrors.dateOfBirth = "Date of birth is required";
-      } else if (dayjs().diff(dayjs(dateOfBirth), "year") < 18) {
-        personalErrors.dateOfBirth = "You must be at least 18 years old";
-      }
-
-      if (!biologicalSex) {
-        personalErrors.biologicalSex = "Please select an option";
-      }
-
-      if (
-        height === null ||
-        height < (isMetric ? 100 : 39.37) ||
-        height > (isMetric ? 250 : 98.43)
-      ) {
-        personalErrors.height = "Please enter a valid height";
-      }
-
-      if (
-        weight === null ||
-        weight < (isMetric ? 30 : 66.14) ||
-        weight > (isMetric ? 350 : 771.62)
-      ) {
-        personalErrors.weight = "Please enter a valid weight";
-      }
-
-      if (Object.keys(personalErrors).length) {
-        errors.personalInfo = personalErrors;
-      }
-
-      break;
-    }
-
-    case "fitnessGoal": {
-      if (!values.fitnessGoal.goal) {
-        errors.fitnessGoal = {
-          goal: "Please select your fitness goal",
-        };
-      }
-
-      break;
-    }
-
-    case "activity": {
-      if (!values.activity.level) {
-        errors.activity = {
-          level: "Please select your activity level",
-        };
-      }
-
-      break;
-    }
-
-    default:
-      break;
+  if (step === "summary") {
+    return validateOnboarding(values);
   }
 
-  return errors;
+  const errors = STEP_VALIDATORS[step](values);
+
+  return Object.keys(errors).length ? { [step]: errors } : {};
 };
