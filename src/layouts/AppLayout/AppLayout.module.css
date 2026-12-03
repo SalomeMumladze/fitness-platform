@@ -1,0 +1,166 @@
+.root {
+  min-height: 100dvh;
+  background: #f7f7f7;
+}
+
+.main {
+  min-width: 0;
+  background: #f7f7f7;
+}
+
+/* Sidebar */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  border-inline-end: 1px solid #eeeeee;
+}
+
+.sidebarInner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sidebarLogo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 72px;
+  padding: 0 20px;
+  overflow: hidden;
+}
+
+.sidebarLogo[data-collapsed="true"] {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebarNavigation {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.sidebarFooter {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid #eeeeee;
+}
+
+.collapseButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #767676;
+}
+
+/* Logo */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #111111;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.logoIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #0074e8;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+/* Header */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+  line-height: normal;
+}
+
+.headerLeft,
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.headerLeft {
+  min-width: 0;
+}
+
+.headerTitle {
+  color: #111111;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Content */
+
+.content {
+  min-width: 0;
+  padding: 24px;
+}
+
+/* Responsive */
+
+@media (max-width: 991px) {
+  .header {
+    height: 64px;
+    padding: 0 16px;
+  }
+
+  .headerLeft,
+  .headerRight {
+    gap: 8px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 8px;
+  }
+
+  .logo {
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  .logoIcon {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+
+  .content {
+    padding: 12px;
+  }
+}
