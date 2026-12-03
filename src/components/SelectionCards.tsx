@@ -35,12 +35,21 @@ export const SelectionCards = <T extends string>({
       vertical ? "sm:grid-cols-3" : "sm:grid-cols-2"
     }`}
   >
-    {options.map(({ value: option, label, description, icon: Icon }) => {
+    {options.map(({ value: option, label, description, icon: Icon }, index) => {
       const selected = value === option;
       const StatusIcon = selected ? CheckCircle2 : Circle;
 
       return (
-        <label key={option} className="relative block h-full cursor-pointer">
+        <label
+          key={option}
+          className={`relative block h-full cursor-pointer ${
+            !vertical &&
+            options.length % 2 !== 0 &&
+            index === options.length - 1
+              ? "sm:col-span-2"
+              : ""
+          }`}
+        >
           <input
             type="radio"
             name={name}

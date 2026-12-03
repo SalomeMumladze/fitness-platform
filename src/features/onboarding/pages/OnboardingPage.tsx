@@ -1,13 +1,23 @@
+import type { ComponentType } from "react";
 import { FormikProvider } from "formik";
 import { Alert, Typography } from "antd";
 
 import { OnboardingLayout } from "../components/OnboardingLayout";
 import { OnboardingNavigation } from "../components/OnboardingNavigation";
-import { PersonalInfoStep } from "../components/steps/personal-info/PersonalInfoStep";
 
+import { PersonalInfoStep } from "../components/steps/personal-info/PersonalInfoStep";
+import { FitnessGoalStep } from "../components/steps/fitness-goal/FitnessGoalStep";
 import { useOnboarding } from "../hooks/useOnboarding";
 
-import type { OnboardingValues } from "../types/onboarding.types";
+import type {
+  OnboardingStepId,
+  OnboardingValues,
+} from "../types/onboarding.types";
+
+const STEP_COMPONENTS: Partial<Record<OnboardingStepId, ComponentType>> = {
+  personalInfo: PersonalInfoStep,
+  fitnessGoal: FitnessGoalStep,
+};
 
 const OnboardingPage = () => {
   const handleComplete = async (_values: OnboardingValues) => {
@@ -26,44 +36,30 @@ const OnboardingPage = () => {
     onComplete: handleComplete,
   });
 
-  const renderStep = () => {
-    switch (step.id) {
-      case "personalInfo":
-        return <PersonalInfoStep />;
-
-      default:
-        return (
-          <Alert
-            type="info"
-            showIcon
-            title={step.title}
-            description="This step is under development."
-          />
-        );
-    }
-  };
+  const StepComponent = STEP_COMPONENTS[step.id];
 
   return (
     <OnboardingLayout currentStep={currentStep} progress={progress}>
       <FormikProvider value={formik}>
         <form onSubmit={formik.handleSubmit} noValidate>
-          <div className="mb-8">
-            <Typography.Text type="secondary">
+          <div className="mb-4">
+            <Typography.Text className="text-sm font-medium text-primary!">
               Step {currentStep + 1} of 8
-            </Typography.Text>
-
-            <Typography.Title level={2} className="m-0!">
-              {step.title}
-            </Typography.Title>
-
-            <Typography.Text type="secondary">
-              {step.description}
             </Typography.Text>
           </div>
 
-          {renderStep()}
+          {StepComponent ? (
+            <StepComponent />
+          ) : (
+            <Alert
+              type="info"
+              showIcon
+              title={step.title}
+              description="This step is under development."
+            />
+          )}
 
-          {step.id === "personalInfo" && (
+          {StepComponent && (
             <OnboardingNavigation
               isFirstStep={isFirstStep}
               isLastStep={isLastStep}
