@@ -21,7 +21,7 @@ import type { ApiError } from "@/features/auth/types/auth.types";
 
 const initialValues: LoginFormValues = {
   email: "salomemumladze775@gmail.com",
-  password: "Password123!",
+  password: "Password/123@",
   rememberMe: false,
 };
 

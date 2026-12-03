@@ -10,6 +10,9 @@ export const PATHS = {
 
   APP: {
     DASHBOARD: "/dashboard",
+    SETTINGS: "/settings",
+    PROFILE: "/profile",
+    ONBOARDING: "/onboarding",
   },
 
   GUEST: {

@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router-dom";
 
 import { AppLayout } from "@/layouts/AppLayout";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import OnboardingPage from "@/features/onboarding/pages/OnboardingPage";
 
 import { AuthGuard } from "../guards/AuthGuard";
 import { authLoader } from "../loaders/auth.loader";
@@ -19,6 +20,10 @@ export const appRoutes: RouteObject = {
         {
           path: PATHS.APP.DASHBOARD,
           element: <DashboardPage />,
+        },
+        {
+          path: PATHS.APP.ONBOARDING,
+          element: <OnboardingPage />,
         },
       ],
     },
