@@ -30,11 +30,8 @@ export const OnboardingNavigation = ({
       size="large"
       htmlType="submit"
       loading={isSubmitting}
-      icon={
-        isLastStep
-          ? <Check size={18} />
-          : <ArrowRight size={18} />
-      }
+      disabled={isSubmitting}
+      icon={isLastStep ? <Check size={18} /> : <ArrowRight size={18} />}
       iconPlacement="end"
     >
       {isLastStep ? "Complete setup" : "Continue"}

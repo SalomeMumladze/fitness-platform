@@ -102,3 +102,13 @@ export interface OnboardingStep {
   title: string;
   description: string;
 }
+
+export interface OnboardingStatusResponse {
+  onboardingCompleted: boolean;
+  onboardingCompletedAt: string | null;
+}
+
+export interface CompleteOnboardingResponse {
+  onboardingCompleted: true;
+  onboardingCompletedAt: string;
+}

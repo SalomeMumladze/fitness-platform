@@ -1,6 +1,11 @@
 import type { ComponentType } from "react";
 import { FormikProvider } from "formik";
-import { Alert, Typography } from "antd";
+import { Alert, Typography, message } from "antd";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
+import { PATHS } from "@/router/path";
+import { setOnboardingCompleted } from "@/features/auth/store/authSlice";
 
 import { OnboardingLayout } from "../components/OnboardingLayout";
 import { OnboardingNavigation } from "../components/OnboardingNavigation";
@@ -13,18 +18,16 @@ import { WorkoutScheduleStep } from "../components/steps/workout-schedule/Workou
 import { NutritionStep } from "../components/steps/nutrition/NutritionStep";
 import { HealthStep } from "../components/steps/health/HealthStep";
 import { SummaryStep } from "../components/steps/summary/SummaryStep";
+
 import { useOnboarding } from "../hooks/useOnboarding";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { setOnboardingCompleted } from "@/features/auth/store/authSlice";
-import { PATHS } from "@/router/path";
+import { useCompleteOnboardingMutation } from "../api/onboarding.api";
 
 import type {
   OnboardingStepId,
   OnboardingValues,
 } from "../types/onboarding.types";
 
-const STEP_COMPONENTS: Partial<Record<OnboardingStepId, ComponentType>> = {
+const STEP_COMPONENTS: Record<OnboardingStepId, ComponentType> = {
   personalInfo: PersonalInfoStep,
   fitnessGoal: FitnessGoalStep,
   activity: ActivityStep,
@@ -39,18 +42,31 @@ const OnboardingPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleComplete = async (_values: OnboardingValues) => {
-    dispatch(setOnboardingCompleted(true));
+  const [messageApi, contextHolder] = message.useMessage();
 
-    navigate(PATHS.APP.DASHBOARD, {
-      replace: true,
-    });
+  const [completeOnboarding, { isLoading }] = useCompleteOnboardingMutation();
+
+  const handleComplete = async (values: OnboardingValues) => {
+    try {
+      const response = await completeOnboarding(values).unwrap();
+
+      dispatch(setOnboardingCompleted(response));
+
+      messageApi.success("Your profile is ready!");
+
+      navigate(PATHS.APP.DASHBOARD, {
+        replace: true,
+      });
+    } catch {
+      messageApi.error("Unable to complete onboarding. Please try again.");
+    }
   };
 
   const {
     formik,
     step,
     currentStep,
+    totalSteps,
     progress,
     isFirstStep,
     isLastStep,
@@ -63,33 +79,33 @@ const OnboardingPage = () => {
 
   return (
     <OnboardingLayout currentStep={currentStep} progress={progress}>
+      {contextHolder}
+
       <FormikProvider value={formik}>
         <form onSubmit={formik.handleSubmit} noValidate>
           <div className="mb-4">
             <Typography.Text className="text-sm font-medium text-primary!">
-              Step {currentStep + 1} of 8
+              Step {currentStep + 1} of {totalSteps}
             </Typography.Text>
           </div>
 
-          {StepComponent ? (
-            <StepComponent />
-          ) : (
+          {formik.status?.error && (
             <Alert
-              type="info"
+              className="mb-4"
+              type="error"
               showIcon
-              title={step.title}
-              description="This step is under development."
+              title={formik.status.error}
             />
           )}
 
-          {StepComponent && (
-            <OnboardingNavigation
-              isFirstStep={isFirstStep}
-              isLastStep={isLastStep}
-              isSubmitting={formik.isSubmitting}
-              onBack={handleBack}
-            />
-          )}
+          <StepComponent />
+
+          <OnboardingNavigation
+            isFirstStep={isFirstStep}
+            isLastStep={isLastStep}
+            isSubmitting={formik.isSubmitting || isLoading}
+            onBack={handleBack}
+          />
         </form>
       </FormikProvider>
     </OnboardingLayout>

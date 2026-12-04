@@ -10,6 +10,7 @@ export interface User {
   emailVerifiedAt: string | null;
   createdAt: string;
   onboardingCompleted: boolean;
+  onboardingCompletedAt: string | null;
 }
 
 export interface RegisterRequest {

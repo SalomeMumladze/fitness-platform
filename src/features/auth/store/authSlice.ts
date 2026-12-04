@@ -3,6 +3,8 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 
 import type { AuthState, User } from "@/features/auth/types/auth.types";
 
+import type { OnboardingStatusResponse } from "@/features/onboarding/types/onboarding.types";
+
 const initialState: AuthState = {
   user: null,
   accessToken: null,
@@ -29,10 +31,15 @@ const authSlice = createSlice({
       state.accessToken = null;
     },
 
-    setOnboardingCompleted: (state, action: PayloadAction<boolean>) => {
-      if (state.user) {
-        state.user.onboardingCompleted = action.payload;
-      }
+    setOnboardingCompleted: (
+      state,
+      action: PayloadAction<OnboardingStatusResponse>,
+    ) => {
+      if (!state.user) return;
+
+      state.user.onboardingCompleted = action.payload.onboardingCompleted;
+
+      state.user.onboardingCompletedAt = action.payload.onboardingCompletedAt;
     },
   },
 });
