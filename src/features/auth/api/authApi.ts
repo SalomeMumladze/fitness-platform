@@ -10,6 +10,8 @@ import type {
   ForgotPasswordResponse,
   ResetPasswordRequest,
   ResetPasswordResponse,
+  DeleteAccountRequest,
+  DeleteAccountResponse,
 } from "@/features/auth/types/auth.types.ts";
 
 export const authApi = api.injectEndpoints({
@@ -65,6 +67,17 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+
+    deleteAccount: builder.mutation<
+      DeleteAccountResponse,
+      DeleteAccountRequest
+    >({
+      query: (body) => ({
+        url: "/auth/account",
+        method: "DELETE",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -74,4 +87,5 @@ export const {
   useLogoutMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
+  useDeleteAccountMutation,
 } = authApi;
