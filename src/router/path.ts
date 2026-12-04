@@ -13,6 +13,7 @@ export const PATHS = {
     SETTINGS: "/settings",
     PROFILE: "/profile",
     ONBOARDING: "/onboarding",
+    EXERCISES: "/exercises",
   },
 
   GUEST: {

@@ -11,6 +11,7 @@ import { OnboardingOnlyGuard } from "../guards/OnboardingOnlyGuard";
 import { authLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
 import SettingsPage from "@/features/settings/pages/SettingsPage";
+import { ExercisesPage } from "@/features/exercises/pages/ExercisesPage";
 
 export const appRoutes: RouteObject = {
   id: "app-module",
@@ -50,6 +51,15 @@ export const appRoutes: RouteObject = {
             {
               path: PATHS.APP.SETTINGS,
               element: <SettingsPage />,
+            },
+          ],
+        },
+        {
+          element: <OnboardingGuard />,
+          children: [
+            {
+              path: PATHS.APP.EXERCISES,
+              element: <ExercisesPage />,
             },
           ],
         },
