@@ -9,24 +9,42 @@ export const filterExercises = (
   const result = exercises.filter((exercise) => {
     const matchesSearch = [
       exercise.name,
-      exercise.muscleGroup,
-      ...exercise.secondaryMuscles,
-    ].some((value) =>
-      value.toLowerCase().replaceAll("_", " ").includes(search),
-    );
+      exercise.description,
+      exercise.category.name,
+      ...exercise.muscles.map(({ name }) => name),
+      ...exercise.equipment.map(({ name }) => name),
+    ].some((value) => value.toLowerCase().includes(search));
+
+    const matchesCategory =
+      filters.category === "ALL" || exercise.category.slug === filters.category;
+
+    const matchesMuscle =
+      filters.muscleGroup === "ALL" ||
+      exercise.muscles.some(({ slug }) => slug === filters.muscleGroup);
+
+    const matchesEquipment =
+      filters.equipment === "ALL" ||
+      (filters.equipment === "BODYWEIGHT"
+        ? exercise.equipment.length === 0
+        : exercise.equipment.some(({ slug }) => slug === filters.equipment));
+
+    const matchesDifficulty =
+      filters.difficulty === "ALL" ||
+      exercise.difficulty === filters.difficulty;
+
+    const matchesUsage =
+      filters.usage === "ALL" ||
+      (filters.usage === "USED"
+        ? exercise.usageCount > 0
+        : exercise.usageCount === 0);
 
     return (
       matchesSearch &&
-      (filters.muscleGroup === "ALL" ||
-        exercise.muscleGroup === filters.muscleGroup) &&
-      (filters.equipment === "ALL" ||
-        exercise.equipment === filters.equipment) &&
-      (filters.difficulty === "ALL" ||
-        exercise.difficulty === filters.difficulty) &&
-      (filters.usage === "ALL" ||
-        (filters.usage === "USED"
-          ? exercise.usageCount > 0
-          : exercise.usageCount === 0))
+      matchesCategory &&
+      matchesMuscle &&
+      matchesEquipment &&
+      matchesDifficulty &&
+      matchesUsage
     );
   });
 

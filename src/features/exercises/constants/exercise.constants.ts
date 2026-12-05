@@ -7,6 +7,7 @@ export const INITIAL_EXERCISE_FILTERS: ExerciseFilters = {
   difficulty: "ALL",
   usage: "ALL",
   sort: "NAME_ASC",
+  category: "ALL",
 };
 
 export const MUSCLE_GROUP_OPTIONS = [
@@ -36,12 +37,6 @@ export const DIFFICULTY_OPTIONS = [
   { label: "Beginner", value: "BEGINNER" },
   { label: "Intermediate", value: "INTERMEDIATE" },
   { label: "Advanced", value: "ADVANCED" },
-];
-
-export const USAGE_OPTIONS = [
-  { label: "Used and unused", value: "ALL" },
-  { label: "Used", value: "USED" },
-  { label: "Not tried yet", value: "UNUSED" },
 ];
 
 export const SORT_OPTIONS = [

@@ -2,9 +2,7 @@ import { Input, Select, Button } from "antd";
 import { Search, RotateCcw } from "lucide-react";
 
 import {
-  EQUIPMENT_OPTIONS,
   DIFFICULTY_OPTIONS,
-  USAGE_OPTIONS,
   SORT_OPTIONS,
 } from "../constants/exercise.constants";
 
@@ -17,7 +15,6 @@ interface ExerciseFiltersProps {
 }
 
 export const ExerciseFilters = ({
-  filters,
   onChange,
   onReset,
 }: ExerciseFiltersProps) => {
@@ -28,7 +25,6 @@ export const ExerciseFilters = ({
         allowClear
         prefix={<Search size={18} />}
         placeholder="Search by name or muscle..."
-        value={filters.search}
         onChange={(e) => onChange({ search: e.target.value })}
         className="xl:flex-1"
       />
@@ -36,15 +32,6 @@ export const ExerciseFilters = ({
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:flex">
         <Select
           size="large"
-          value={filters.equipment}
-          options={EQUIPMENT_OPTIONS}
-          onChange={(equipment) => onChange({ equipment })}
-          className="w-full xl:w-40"
-        />
-
-        <Select
-          size="large"
-          value={filters.difficulty}
           options={DIFFICULTY_OPTIONS}
           onChange={(difficulty) => onChange({ difficulty })}
           className="w-full xl:w-36"
@@ -52,15 +39,6 @@ export const ExerciseFilters = ({
 
         <Select
           size="large"
-          value={filters.usage}
-          options={USAGE_OPTIONS}
-          onChange={(usage) => onChange({ usage })}
-          className="w-full xl:w-40"
-        />
-
-        <Select
-          size="large"
-          value={filters.sort}
           options={SORT_OPTIONS}
           onChange={(sort) => onChange({ sort })}
           className="w-full xl:w-40"

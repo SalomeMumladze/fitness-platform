@@ -20,6 +20,7 @@
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",
     "formik": "^2.4.9",
+    "gifuct-js": "^2.1.2",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

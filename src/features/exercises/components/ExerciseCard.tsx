@@ -9,12 +9,16 @@ interface ExerciseCardProps {
   onFavorite: (id: string) => void;
 }
 
-const formatLabel = (value: string) => value.toLowerCase().replaceAll("_", " ");
-
 const DIFFICULTY_COLORS = {
   BEGINNER: "green",
   INTERMEDIATE: "orange",
   ADVANCED: "red",
+} as const;
+
+const DIFFICULTY_LABELS = {
+  BEGINNER: "დამწყები",
+  INTERMEDIATE: "საშუალო",
+  ADVANCED: "მოწინავე",
 } as const;
 
 export const ExerciseCard = ({
@@ -22,16 +26,30 @@ export const ExerciseCard = ({
   onClick,
   onFavorite,
 }: ExerciseCardProps) => {
+  const primaryMuscles = exercise.muscles.filter(
+    ({ role }) => role === "PRIMARY",
+  );
+
+  const primaryMedia =
+    exercise.media.find(({ isPrimary }) => isPrimary) ?? exercise.media[0];
+
+  const imageUrl =
+    primaryMedia?.thumbnailUrl ??
+    exercise.media.find(({ type }) => type === "IMAGE")?.url ??
+    exercise.media.find(({ type }) => type === "GIF")?.url ??
+    null;
+
   return (
     <Card
       hoverable
-      className="group overflow-hidden"
+      className="group h-full overflow-hidden"
       styles={{ body: { padding: 16 } }}
+      onClick={() => onClick(exercise.id)}
       cover={
         <div className="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
-          {exercise.imageUrl ? (
+          {imageUrl ? (
             <img
-              src={exercise.imageUrl}
+              src={imageUrl}
               alt={exercise.name}
               loading="lazy"
               className="size-full object-contain transition-transform duration-300 group-hover:scale-105"
@@ -59,7 +77,10 @@ export const ExerciseCard = ({
                   }
                 />
               }
-              onClick={() => onFavorite(exercise.id)}
+              onClick={(event) => {
+                event.stopPropagation();
+                onFavorite(exercise.id);
+              }}
             />
           </div>
         </div>
@@ -68,7 +89,10 @@ export const ExerciseCard = ({
       <div className="flex flex-col gap-3">
         <button
           type="button"
-          onClick={() => onClick(exercise.id)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClick(exercise.id);
+          }}
           className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
         >
           <h3 className="text-base font-semibold">{exercise.name}</h3>
@@ -76,13 +100,19 @@ export const ExerciseCard = ({
           <ArrowUpRight size={18} className="shrink-0 text-slate-400" />
         </button>
 
-        <div className="flex flex-wrap gap-1 capitalize">
-          <Tag>{formatLabel(exercise.muscleGroup)}</Tag>
+        <div className="flex flex-wrap gap-1">
+          {primaryMuscles.map(({ id, name }) => (
+            <Tag key={id}>{name}</Tag>
+          ))}
 
-          <Tag>{formatLabel(exercise.equipment)}</Tag>
+          {exercise.equipment.length > 0 ? (
+            exercise.equipment.map(({ id, name }) => <Tag key={id}>{name}</Tag>)
+          ) : (
+            <Tag>ინვენტარის გარეშე</Tag>
+          )}
 
           <Tag color={DIFFICULTY_COLORS[exercise.difficulty]}>
-            {formatLabel(exercise.difficulty)}
+            {DIFFICULTY_LABELS[exercise.difficulty]}
           </Tag>
         </div>
 

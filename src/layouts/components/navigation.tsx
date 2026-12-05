@@ -19,12 +19,7 @@ export const navigationItems: MenuProps["items"] = [
   {
     key: PATHS.APP.EXERCISES,
     label: "Exercises",
-    icon: <SettingOutlined />,
-  },
-  {
-    key: "exercises",
-    label: "Exercises",
-    icon: <Dumbbell size={20} strokeWidth={1.8} />,
+    icon: <Dumbbell size={16} />,
   },
   {
     type: "divider",
