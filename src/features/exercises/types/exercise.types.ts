@@ -1,9 +1,6 @@
 export type Language = "KA" | "EN";
 
-export type ExerciseDifficulty =
-  | "BEGINNER"
-  | "INTERMEDIATE"
-  | "ADVANCED";
+export type ExerciseDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 
 export type ExerciseMediaType = "IMAGE" | "VIDEO" | "GIF";
 
@@ -91,6 +88,7 @@ export interface ExerciseFilters {
   category: string | "ALL";
   muscleGroup: string | "ALL";
   equipment: string | "ALL";
+  muscle: string | "ALL";
   difficulty: ExerciseDifficulty | "ALL";
   usage: ExerciseUsage;
   sort: ExerciseSort;

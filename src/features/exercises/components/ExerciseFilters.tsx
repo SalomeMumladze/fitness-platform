@@ -8,6 +8,7 @@ import {
 import { ExerciseCategories } from "../components/ExerciseCategories";
 import { ExerciseEquipment } from "../components/ExerciseEquipment";
 import type { ExerciseFilters as Filters } from "../types/exercise.types";
+import { ExerciseMuscles } from "./ExerciseMuscles";
 
 interface ExerciseFiltersProps {
   filters: Filters;
@@ -44,6 +45,11 @@ export const ExerciseFilters = ({
           language="EN"
           value={filters.equipment === "ALL" ? null : filters.equipment}
           onChange={(equipment) => onChange({ equipment: equipment ?? "ALL" })}
+        />
+        <ExerciseMuscles
+          language="EN"
+          value={filters.muscle}
+          onChange={(muscle) => onChange({ muscle: muscle ?? "ALL" })}
         />
         <Select
           size="large"
