@@ -1,4 +1,4 @@
-import { Alert, Button, Skeleton } from "antd";
+import { Select } from "antd";
 
 import { useGetExerciseCategoriesQuery } from "../api/exercisesApi";
 import type { Language } from "../types/exercise.types";
@@ -20,32 +20,32 @@ export const ExerciseCategories = ({
     isError,
   } = useGetExerciseCategoriesQuery(language);
 
-  if (isFetching) {
-    return <Skeleton active paragraph={{ rows: 1 }} />;
-  }
+  const options = [
+    {
+      label: language === "KA" ? "ყველა კატეგორია" : "All categories",
+      value: "ALL",
+    },
+    ...categories.map(({ slug, name }) => ({
+      label: name,
+      value: slug,
+    })),
+  ];
 
   if (isError) {
-    return <Alert type="error" message="Failed to load categories." showIcon />;
+    <span className="text-xs text-red-500">Failed to load categories.</span>;
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        type={selectedCategory === null ? "primary" : "default"}
-        onClick={() => onChange(null)}
-      >
-        {language === "KA" ? "ყველა" : "All"}
-      </Button>
-
-      {categories.map((category) => (
-        <Button
-          key={category.id}
-          type={selectedCategory === category.slug ? "primary" : "default"}
-          onClick={() => onChange(category.slug)}
-        >
-          {category.name}
-        </Button>
-      ))}
-    </div>
+    <Select
+      className="w-full"
+      size="large"
+      value={selectedCategory ?? "ALL"}
+      options={options}
+      onChange={(value) => onChange(value === "ALL" ? null : value)}
+      loading={isFetching}
+      disabled={isError}
+      status={isError ? "error" : undefined}
+      showSearch={{ optionFilterProp: "label" }}
+    />
   );
 };

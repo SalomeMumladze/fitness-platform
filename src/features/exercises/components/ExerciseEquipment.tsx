@@ -4,13 +4,13 @@ import { useGetExerciseEquipmentQuery } from "../api/exercisesApi";
 import type { Language } from "../types/exercise.types";
 
 interface ExerciseEquipmentProps {
-  language?: Language;
-  value: string;
-  onChange: (value: string) => void;
+  language: Language;
+  value: string | null;
+  onChange: (equipment: string | null) => void;
 }
 
 export const ExerciseEquipment = ({
-  language = "KA",
+  language,
   value,
   onChange,
 }: ExerciseEquipmentProps) => {
@@ -22,12 +22,8 @@ export const ExerciseEquipment = ({
 
   const options = [
     {
-      label: language === "KA" ? "ყველა ინვენტარი" : "All equipment",
+      label: language === "KA" ? "ინვენტარის გარეშე" : "All equipment",
       value: "ALL",
-    },
-    {
-      label: language === "KA" ? "ინვენტარის გარეშე" : "Bodyweight",
-      value: "BODYWEIGHT",
     },
     ...equipment.map(({ name, slug }) => ({
       label: name,
@@ -35,27 +31,21 @@ export const ExerciseEquipment = ({
     })),
   ];
 
+  if (isError) {
+    <span className="text-xs text-red-500">Failed to load equipment.</span>;
+  }
+
   return (
-    <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-gray-700">
-        {language === "KA" ? "ინვენტარი" : "Equipment"}
-      </label>
-
-      <Select
-        className="w-full"
-        size="large"
-        value={value}
-        options={options}
-        onChange={onChange}
-        loading={isFetching}
-        disabled={isError}
-        status={isError ? "error" : undefined}
-        showSearch={{ optionFilterProp: "label" }}
-      />
-
-      {isError && (
-        <span className="text-xs text-red-500">Failed to load equipment.</span>
-      )}
-    </div>
+    <Select
+      className="w-full"
+      size="large"
+      value={value ?? "ALL"}
+      options={options}
+      onChange={(value) => onChange(value === "ALL" ? null : value)}
+      loading={isFetching}
+      disabled={isError}
+      status={isError ? "error" : undefined}
+      showSearch={{ optionFilterProp: "label" }}
+    />
   );
 };
