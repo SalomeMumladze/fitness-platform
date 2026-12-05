@@ -14,6 +14,7 @@ export const PATHS = {
     PROFILE: "/profile",
     ONBOARDING: "/onboarding",
     EXERCISES: "/exercises",
+    EXERCISE_DETAILS: "/exercises/:id",
   },
 
   GUEST: {

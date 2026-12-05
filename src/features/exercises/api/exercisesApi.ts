@@ -5,10 +5,21 @@ import type {
   Language,
   Equipment,
   Muscle,
+  ExercisesResponse,
+  GetExercisesParams,
+  ExerciseDetails,
+  GetExerciseDetailsParams,
 } from "../types/exercise.types";
 
 export const exercisesApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    getExercises: builder.query<ExercisesResponse, GetExercisesParams>({
+      query: (params) => ({
+        url: "/exercises",
+        params,
+      }),
+    }),
+
     getExerciseCategories: builder.query<ExerciseCategory[], Language>({
       query: (language) => ({
         url: "/exercises/categories",
@@ -29,11 +40,20 @@ export const exercisesApi = api.injectEndpoints({
         params: { language },
       }),
     }),
+
+    getExerciseById: builder.query<ExerciseDetails, GetExerciseDetailsParams>({
+      query: ({ id, language }) => ({
+        url: `/exercises/details/${id}`,
+        params: { language },
+      }),
+    }),
   }),
 });
 
 export const {
+  useGetExercisesQuery,
   useGetExerciseCategoriesQuery,
   useGetExerciseEquipmentQuery,
   useGetExerciseMusclesQuery,
+  useGetExerciseByIdQuery,
 } = exercisesApi;

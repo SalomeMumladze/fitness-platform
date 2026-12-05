@@ -12,6 +12,7 @@ import { authLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
 import SettingsPage from "@/features/settings/pages/SettingsPage";
 import { ExercisesPage } from "@/features/exercises/pages/ExercisesPage";
+import { ExerciseDetailsPage } from "@/features/exercises/pages/ExerciseDetailsPage";
 
 export const appRoutes: RouteObject = {
   id: "app-module",
@@ -21,7 +22,6 @@ export const appRoutes: RouteObject = {
   children: [
     {
       element: <AppLayout />,
-
       children: [
         {
           element: <OnboardingOnlyGuard />,
@@ -36,7 +36,6 @@ export const appRoutes: RouteObject = {
 
         {
           element: <OnboardingGuard />,
-
           children: [
             {
               path: PATHS.APP.DASHBOARD,
@@ -54,12 +53,22 @@ export const appRoutes: RouteObject = {
             },
           ],
         },
+
         {
           element: <OnboardingGuard />,
           children: [
             {
               path: PATHS.APP.EXERCISES,
               element: <ExercisesPage />,
+            },
+          ],
+        },
+        {
+          element: <OnboardingGuard />,
+          children: [
+            {
+              path: PATHS.APP.EXERCISE_DETAILS,
+              element: <ExerciseDetailsPage />,
             },
           ],
         },

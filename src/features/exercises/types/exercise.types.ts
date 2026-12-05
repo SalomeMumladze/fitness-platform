@@ -93,3 +93,71 @@ export interface ExerciseFilters {
   usage: ExerciseUsage;
   sort: ExerciseSort;
 }
+
+export interface ExerciseRelation {
+  slug: string;
+  name: string;
+}
+
+export interface ExerciseListItem {
+  id: string;
+  slug: string;
+  name: string;
+  difficulty: ExerciseDifficulty;
+  thumbnailUrl: string | null;
+  category: ExerciseRelation;
+  primaryMuscles: ExerciseRelation[];
+  equipment: ExerciseRelation[];
+}
+export interface ExercisePagination {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface ExercisesResponse {
+  items: ExerciseListItem[];
+  meta: ExercisePagination;
+}
+
+export interface GetExercisesParams {
+  language: Language;
+  search?: string;
+  category?: string;
+  muscle?: string;
+  equipment?: string;
+  difficulty?: ExerciseDifficulty;
+  sort?: "NAME_ASC" | "NAME_DESC";
+  page?: number;
+  limit?: number;
+}
+
+export interface ExerciseDetails {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+
+  difficulty: ExerciseDifficulty;
+  mechanic: ExerciseMechanic | null;
+  force: ExerciseForce | null;
+  locations: ExerciseLocation[];
+
+  category: ExerciseCategory;
+  muscles: ExerciseMuscle[];
+  equipment: Equipment[];
+  media: ExerciseMedia[];
+
+  instructions: string[];
+  tips: string[];
+  commonMistakes: string[];
+  safetyNotes: string[];
+}
+
+export interface GetExerciseDetailsParams {
+  id: string;
+  language: Language;
+}
