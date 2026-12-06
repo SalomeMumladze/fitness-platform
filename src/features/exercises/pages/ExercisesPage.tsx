@@ -24,7 +24,8 @@ export const ExercisesPage = () => {
     page,
     setPage,
     pageSize,
-  } = useExercises("EN");
+    language,
+  } = useExercises();
 
   return (
     <section className="space-y-6">
@@ -44,7 +45,7 @@ export const ExercisesPage = () => {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <ExerciseCategories
-          language="EN"
+          language={language}
           selectedCategory={filters.category ?? null}
           onChange={(category) =>
             updateFilters({ category: category ?? undefined })
@@ -52,13 +53,13 @@ export const ExercisesPage = () => {
         />
 
         <ExerciseMuscles
-          language="EN"
+          language={language}
           value={filters.muscle ?? null}
           onChange={(muscle) => updateFilters({ muscle: muscle ?? undefined })}
         />
 
         <ExerciseEquipment
-          language="EN"
+          language={language}
           value={filters.equipment ?? null}
           onChange={(equipment) =>
             updateFilters({ equipment: equipment ?? undefined })

@@ -1,23 +1,25 @@
 import { useParams } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query";
 
-import { useGetExerciseByIdQuery } from "../api/exercisesApi";
-import type { Language } from "../types/exercise.types";
+import { useLanguage } from "@/features/language/hooks/useLanguage";
 
-export const useExerciseDetails = (language: Language = "EN") => {
+import { useGetExerciseByIdQuery } from "../api/exercisesApi";
+
+export const useExerciseDetails = () => {
   const { id } = useParams<{ id: string }>();
 
-  // Skip the request when the route parameter is missing.
-  const query = useGetExerciseByIdQuery(
-    id ? { id, language } : skipToken,
-  );
+  const { language } = useLanguage();
 
-  // Expose exercise details and request states.
+  const query = useGetExerciseByIdQuery(id ? { id, language } : skipToken);
+
   return {
+    language,
     exercise: query.currentData,
+
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
+
     error: query.error,
     refetch: query.refetch,
   };

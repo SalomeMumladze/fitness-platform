@@ -1,4 +1,6 @@
-export type Language = "KA" | "EN";
+import type { Language } from "@/features/language/types/language.types";
+
+export type { Language };
 
 export type ExerciseDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 

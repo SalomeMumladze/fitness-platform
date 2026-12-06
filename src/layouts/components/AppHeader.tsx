@@ -6,6 +6,7 @@ import { MobileMenu } from "./MobileMenu";
 import { UserMenu } from "./UserMenu";
 
 import styles from "@/layouts/AppLayout/AppLayout.module.css";
+import { LanguageSwitcher } from "@/features/language/components/LanguageSwitcher";
 
 const { Header } = Layout;
 
@@ -26,6 +27,7 @@ export function AppHeader({ isMobile }: AppHeaderProps) {
           <span className={styles.headerTitle}>My Workspace</span>
         )}
       </div>
+      <LanguageSwitcher />
 
       <div className={styles.headerRight}>
         <Button

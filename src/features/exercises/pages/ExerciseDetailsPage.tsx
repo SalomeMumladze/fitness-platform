@@ -9,15 +9,11 @@ import { ExerciseOverview } from "../components/details/ExerciseOverview";
 import { ExerciseMuscleGroups } from "../components/details/ExerciseMuscleGroups";
 import { ExerciseContent } from "../components/details/ExerciseContent";
 
-import type { Language } from "../types/exercise.types";
-
-const LANGUAGE: Language = "EN";
-
 export const ExerciseDetailsPage = () => {
   const navigate = useNavigate();
 
   const { exercise, isLoading, isFetching, isError, error, refetch } =
-    useExerciseDetails(LANGUAGE);
+    useExerciseDetails();
 
   // Navigate back to the exercise library.
   const goBack = () => navigate("/exercises");
