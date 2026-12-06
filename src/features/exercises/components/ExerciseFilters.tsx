@@ -1,115 +1,85 @@
-import { useCallback } from "react";
+import { ExerciseCategories } from "./ExerciseCategories";
+import { ExerciseMuscles } from "./ExerciseMuscles";
+import { ExerciseEquipment } from "./ExerciseEquipment";
 
-import { useUrlSearchParams } from "@/shared/hooks/useUrlSearchParams";
+import type {
+  Language,
+  ExerciseFilters as ExerciseFilterValues,
+} from "../types/exercise.types";
 
-import {
-  getStringParam,
-  getNumberParam,
-  getEnumParam,
-} from "@/shared/utils/searchParams";
+interface ExerciseFiltersProps {
+  language: Language;
+  filters: ExerciseFilterValues;
+  onChange: (
+    values: Partial<ExerciseFilterValues>,
+  ) => void;
+  vertical?: boolean;
+}
 
-import {
-  DEFAULT_EXERCISE_FILTERS,
-  DEFAULT_EXERCISE_SEARCH_PARAMS,
-  DEFAULT_EXERCISE_VIEW,
-  EXERCISE_DIFFICULTIES,
-  EXERCISE_SORT_OPTIONS,
-  EXERCISE_VIEW_OPTIONS,
-} from "../constants/exercise.constants";
+export const ExerciseFilters = ({
+  language,
+  filters,
+  onChange,
+  vertical = false,
+}: ExerciseFiltersProps) => {
+  return (
+    <div
+      className={
+        vertical
+          ? "flex flex-col gap-5"
+          : "grid grid-cols-3 gap-3"
+      }
+    >
+      {/* Category filter */}
+      <div className="space-y-2">
+        <span className="block text-sm font-medium">
+          Category
+        </span>
 
-import type { ExerciseFilters, ExerciseView } from "../types/exercise.types";
+        <ExerciseCategories
+          language={language}
+          selectedCategory={filters.category}
+          onChange={(category) =>
+            onChange({
+              category: category ?? "ALL",
+            })
+          }
+        />
+      </div>
 
-export const useExerciseFilters = () => {
-  const { params, updateParams, clearParams } = useUrlSearchParams();
+      {/* Muscle filter */}
+      <div className="space-y-2">
+        <span className="block text-sm font-medium">
+          Muscle group
+        </span>
 
-  // Read filters from the current URL.
-  const filters: ExerciseFilters = {
-    ...DEFAULT_EXERCISE_FILTERS,
+        <ExerciseMuscles
+          language={language}
+          value={filters.muscle}
+          onChange={(muscle) =>
+            onChange({
+              muscle: muscle ?? "ALL",
+            })
+          }
+        />
+      </div>
 
-    search: getStringParam(params, "search"),
+      {/* Equipment filter */}
+      <div className="space-y-2">
+        <span className="block text-sm font-medium">
+          Equipment
+        </span>
 
-    category: getStringParam(params, "category") || "ALL",
-
-    muscle: getStringParam(params, "muscle") || "ALL",
-
-    equipment: getStringParam(params, "equipment") || "ALL",
-
-    difficulty: getEnumParam(
-      params,
-      "difficulty",
-      EXERCISE_DIFFICULTIES,
-      "ALL",
-    ),
-
-    sort: getEnumParam(params, "sort", EXERCISE_SORT_OPTIONS, "NAME_ASC"),
-  };
-
-  const page = getNumberParam(params, "page", 1);
-
-  const view = getEnumParam(
-    params,
-    "view",
-    EXERCISE_VIEW_OPTIONS,
-    DEFAULT_EXERCISE_VIEW,
+        <ExerciseEquipment
+          language={language}
+          value={filters.equipment}
+          onChange={(equipment) =>
+            onChange({
+              equipment: equipment ?? "ALL",
+            })
+          }
+        />
+      </div>
+    </div>
   );
-
-  // Update filters and reset pagination.
-  const updateFilters = useCallback(
-    (values: Partial<ExerciseFilters>) => {
-      updateParams(
-        { ...values },
-        { ...DEFAULT_EXERCISE_SEARCH_PARAMS },
-        { resetKeys: ["page"] },
-      );
-    },
-    [updateParams],
-  );
-
-  // Update the search parameter.
-  const setSearch = useCallback(
-    (search: string) => {
-      updateFilters({ search });
-    },
-    [updateFilters],
-  );
-
-  // Update pagination.
-  const setPage = useCallback(
-    (page: number) => {
-      updateParams({ page }, { page: 1 });
-    },
-    [updateParams],
-  );
-
-  // Update the selected layout.
-  const setView = useCallback(
-    (view: ExerciseView) => {
-      updateParams({ view }, { view: DEFAULT_EXERCISE_VIEW });
-    },
-    [updateParams],
-  );
-
-  // Clear all exercise filters while preserving the layout.
-  const resetFilters = useCallback(() => {
-    clearParams([...Object.keys(DEFAULT_EXERCISE_FILTERS), "page"]);
-  }, [clearParams]);
-
-  return {
-    filters,
-
-    search: filters.search,
-    setSearch,
-
-    page,
-    setPage,
-
-    view,
-    setView,
-
-    isGrid: view === "grid",
-    isList: view === "list",
-
-    updateFilters,
-    resetFilters,
-  };
 };

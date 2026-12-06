@@ -9,6 +9,7 @@ import { ExerciseMuscleGroups } from "../components/details/ExerciseMuscleGroups
 import { ExerciseContent } from "../components/details/ExerciseContent";
 
 import { useNavigate, useLocation } from "react-router-dom";
+import { PATHS } from "@/router/path";
 
 export const ExerciseDetailsPage = () => {
   const navigate = useNavigate();
@@ -17,18 +18,22 @@ export const ExerciseDetailsPage = () => {
   const { exercise, isLoading, isFetching, isError, error, refetch } =
     useExerciseDetails();
 
+  // Return to the original library history entry.
   const goBack = () => {
     const from = location.state?.from;
 
-    if (
+    const hasLibraryOrigin =
       typeof from === "string" &&
-      (from === "/exercises" || from.startsWith("/exercises?"))
-    ) {
-      navigate(from, { replace: true });
+      (from === PATHS.APP.EXERCISES || from.startsWith(PATHS.APP.EXERCISES));
+
+    if (hasLibraryOrigin) {
+      navigate(-1);
       return;
     }
 
-    navigate("/exercises", { replace: true });
+    navigate(PATHS.APP.EXERCISES, {
+      replace: true,
+    });
   };
 
   if (isLoading || (isFetching && !exercise)) {
