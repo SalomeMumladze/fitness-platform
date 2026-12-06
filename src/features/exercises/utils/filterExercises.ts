@@ -19,8 +19,8 @@ export const filterExercises = (
       filters.category === "ALL" || exercise.category.slug === filters.category;
 
     const matchesMuscle =
-      filters.muscleGroup === "ALL" ||
-      exercise.muscles.some(({ slug }) => slug === filters.muscleGroup);
+      filters.muscle === "ALL" ||
+      exercise.muscles.some(({ slug }) => slug === filters.muscle);
 
     const matchesEquipment =
       filters.equipment === "ALL" ||

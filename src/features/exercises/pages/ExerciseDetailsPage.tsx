@@ -1,6 +1,5 @@
 import { Alert, Button, Result, Skeleton } from "antd";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 import { useExerciseDetails } from "../hooks/useExerciseDetails";
 
@@ -9,16 +8,29 @@ import { ExerciseOverview } from "../components/details/ExerciseOverview";
 import { ExerciseMuscleGroups } from "../components/details/ExerciseMuscleGroups";
 import { ExerciseContent } from "../components/details/ExerciseContent";
 
+import { useNavigate, useLocation } from "react-router-dom";
+
 export const ExerciseDetailsPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { exercise, isLoading, isFetching, isError, error, refetch } =
     useExerciseDetails();
 
-  // Navigate back to the exercise library.
-  const goBack = () => navigate("/exercises");
+  const goBack = () => {
+    const from = location.state?.from;
 
-  // Display a loading skeleton while fetching details.
+    if (
+      typeof from === "string" &&
+      (from === "/exercises" || from.startsWith("/exercises?"))
+    ) {
+      navigate(from, { replace: true });
+      return;
+    }
+
+    navigate("/exercises", { replace: true });
+  };
+
   if (isLoading || (isFetching && !exercise)) {
     return (
       <div className="space-y-6">
@@ -29,7 +41,6 @@ export const ExerciseDetailsPage = () => {
     );
   }
 
-  // Handle missing exercises.
   if (error && "status" in error && error.status === 404) {
     return (
       <Result
@@ -45,7 +56,6 @@ export const ExerciseDetailsPage = () => {
     );
   }
 
-  // Handle unexpected request errors.
   if (isError) {
     return (
       <Alert
@@ -73,28 +83,23 @@ export const ExerciseDetailsPage = () => {
 
   return (
     <section className="space-y-6">
-      {/* Page navigation */}
       <Button type="text" icon={<ArrowLeft size={18} />} onClick={goBack}>
         Back to exercises
       </Button>
 
-      {/* Exercise heading */}
       <div>
         <p className="mb-1 text-sm text-gray-500">{exercise.category.name}</p>
 
         <h1 className="text-3xl font-bold">{exercise.name}</h1>
       </div>
 
-      {/* Responsive exercise details layout */}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        {/* Exercise preview and instructions */}
         <div className="min-w-0 space-y-6 xl:col-span-2">
           <ExercisePreview name={exercise.name} media={exercise.media} />
 
           <ExerciseContent exercise={exercise} />
         </div>
 
-        {/* Exercise metadata and muscle groups */}
         <aside className="min-w-0 space-y-4">
           <ExerciseOverview exercise={exercise} />
 

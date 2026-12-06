@@ -1,54 +1,50 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/features/language/hooks/useLanguage";
 
 import { useGetExercisesQuery } from "../api/exercisesApi";
+import { useExerciseFilters } from "./useExerciseFilters";
 
-import type {
-  ExerciseFilters,
-  GetExercisesParams,
-} from "../types/exercise.types";
+import {
+  EXERCISE_PAGE_SIZE,
+  EXERCISE_SEARCH_DELAY,
+} from "../constants/exercise.constants";
 
-const DEFAULT_FILTERS: ExerciseFilters = {
-  search: "",
-  category: "ALL",
-  muscle: "ALL",
-  equipment: "ALL",
-  difficulty: "ALL",
-  usage: "ALL",
-  muscleGroup: "ALL",
-  sort: "NAME_ASC",
-};
-
-const PAGE_SIZE = 30;
-const SEARCH_DELAY = 400;
+import type { GetExercisesParams } from "../types/exercise.types";
 
 export const useExercises = () => {
   const { language } = useLanguage();
 
-  const [filters, setFilters] = useState<ExerciseFilters>(DEFAULT_FILTERS);
+  const filterState = useExerciseFilters();
 
-  const [page, setPage] = useState(1);
+  const { filters, page, setPage, search } = filterState;
 
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState(search.trim());
 
-  // Debounce search to reduce unnecessary API requests.
+  const previousLanguage = useRef(language);
+
+  // Debounce search requests.
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setDebouncedSearch(filters.search.trim());
-    }, SEARCH_DELAY);
+      setDebouncedSearch(search.trim());
+    }, EXERCISE_SEARCH_DELAY);
 
     return () => clearTimeout(timeout);
-  }, [filters.search]);
+  }, [search]);
 
-  // Reset pagination when the application language changes.
+  // Reset pagination when the language changes.
   useEffect(() => {
-    setPage(1);
-  }, [language]);
+    if (previousLanguage.current === language) return;
 
-  // Build localized exercise query parameters.
+    previousLanguage.current = language;
+
+    setPage(1);
+  }, [language, setPage]);
+
+  // Build API query parameters.
   const params: GetExercisesParams = {
     language,
+
     search: debouncedSearch || undefined,
 
     category: filters.category === "ALL" ? undefined : filters.category,
@@ -62,30 +58,16 @@ export const useExercises = () => {
     sort: filters.sort === "NAME_DESC" ? "NAME_DESC" : "NAME_ASC",
 
     page,
-    limit: PAGE_SIZE,
+    limit: EXERCISE_PAGE_SIZE,
   };
 
   const query = useGetExercisesQuery(params);
 
-  // Update filters and reset pagination.
-  const updateFilters = (values: Partial<ExerciseFilters>) => {
-    setFilters((previous) => ({
-      ...previous,
-      ...values,
-    }));
-
-    setPage(1);
-  };
-
-  // Restore default filters.
-  const resetFilters = () => {
-    setFilters(DEFAULT_FILTERS);
-    setDebouncedSearch("");
-    setPage(1);
-  };
-
   return {
+    ...filterState,
+
     language,
+
     exercises: query.currentData?.items ?? [],
     pagination: query.currentData?.meta,
 
@@ -95,12 +77,6 @@ export const useExercises = () => {
 
     refetch: query.refetch,
 
-    filters,
-    updateFilters,
-    resetFilters,
-
-    page,
-    setPage,
-    pageSize: PAGE_SIZE,
+    pageSize: EXERCISE_PAGE_SIZE,
   };
 };

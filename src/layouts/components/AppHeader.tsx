@@ -27,17 +27,15 @@ export function AppHeader({ isMobile }: AppHeaderProps) {
           <span className={styles.headerTitle}>My Workspace</span>
         )}
       </div>
-      <LanguageSwitcher />
 
       <div className={styles.headerRight}>
+        <LanguageSwitcher />
         <Button
           type="text"
           size="large"
           icon={<BellOutlined />}
           aria-label="Notifications"
-          disabled
         />
-
         <UserMenu />
       </div>
     </Header>

@@ -14,6 +14,13 @@ export type ExerciseMechanic = "COMPOUND" | "ISOLATION";
 
 export type ExerciseForce = "PUSH" | "PULL" | "STATIC";
 
+export type ExerciseView = "list" | "grid";
+
+export interface ExerciseSearchParams extends ExerciseFilters {
+  page: number;
+  view: ExerciseView;
+}
+
 export type ExerciseSort =
   | "NAME_ASC"
   | "NAME_DESC"
@@ -87,10 +94,9 @@ export interface Exercise {
 
 export interface ExerciseFilters {
   search: string;
-  category: string | "ALL";
-  muscleGroup: string | "ALL";
-  equipment: string | "ALL";
-  muscle: string | "ALL";
+  category: string;
+  muscle: string;
+  equipment: string;
   difficulty: ExerciseDifficulty | "ALL";
   usage: ExerciseUsage;
   sort: ExerciseSort;

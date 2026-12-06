@@ -1,86 +1,150 @@
-import { Alert, Button, Empty, Input, Pagination, Spin } from "antd";
+import {
+  Alert,
+  Button,
+  Input,
+  Pagination,
+  Spin,
+} from "antd";
+
 import { Search, RotateCcw } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+
+import {
+  generatePath,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 
 import { useExercises } from "../hooks/useExercises";
-import { ExerciseCard } from "../components/ExerciseCard";
+
+import { ExerciseList } from "../components/ExerciseList";
+import { ExerciseViewSwitcher } from "../components/ExerciseViewSwitcher";
 import { ExerciseCategories } from "../components/ExerciseCategories";
 import { ExerciseEquipment } from "../components/ExerciseEquipment";
 import { ExerciseMuscles } from "../components/ExerciseMuscles";
 
 export const ExercisesPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const {
+    language,
     exercises,
     pagination,
+
     filters,
     updateFilters,
     resetFilters,
+
+    search,
+    setSearch,
+
+    view,
+    setView,
+
+    page,
+    setPage,
+    pageSize,
+
     isLoading,
     isFetching,
     isError,
     refetch,
-    page,
-    setPage,
-    pageSize,
-    language,
   } = useExercises();
+
+  const total = pagination?.total ?? 0;
+
+  // Preserve the library URL when opening exercise details.
+  const handleExerciseClick = (id: string) => {
+    navigate(
+      generatePath("/exercises/:id", { id }),
+      {
+        state: {
+          from: `${location.pathname}${location.search}`,
+        },
+      },
+    );
+  };
 
   return (
     <section className="space-y-6">
+      {/* Page heading */}
       <div>
-        <h1 className="text-2xl font-bold">Exercises</h1>
-        <p className="mt-1 text-gray-500">Browse and discover new exercises.</p>
+        <h1 className="text-2xl font-bold">
+          Exercises
+        </h1>
+
+        <p className="mt-1 text-gray-500">
+          Browse and discover new exercises.
+        </p>
       </div>
 
+      {/* Exercise search */}
       <Input
         size="large"
         prefix={<Search size={18} />}
         placeholder="Search exercises..."
-        value={filters.search}
-        onChange={(event) => updateFilters({ search: event.target.value })}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
         allowClear
+        maxLength={100}
       />
 
+      {/* Exercise filters */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <ExerciseCategories
           language={language}
-          selectedCategory={filters.category ?? null}
+          selectedCategory={filters.category}
           onChange={(category) =>
-            updateFilters({ category: category ?? undefined })
+            updateFilters({
+              category: category ?? "ALL",
+            })
           }
         />
 
         <ExerciseMuscles
           language={language}
-          value={filters.muscle ?? null}
-          onChange={(muscle) => updateFilters({ muscle: muscle ?? undefined })}
+          value={filters.muscle}
+          onChange={(muscle) =>
+            updateFilters({
+              muscle: muscle ?? "ALL",
+            })
+          }
         />
 
         <ExerciseEquipment
           language={language}
-          value={filters.equipment ?? null}
+          value={filters.equipment}
           onChange={(equipment) =>
-            updateFilters({ equipment: equipment ?? undefined })
+            updateFilters({
+              equipment: equipment ?? "ALL",
+            })
           }
         />
       </div>
 
-      <div className="flex items-center justify-between">
+      {/* Results toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-sm text-gray-500">
-          {pagination?.total ?? 0} ვარჯიში
+          {total} {total === 1 ? "exercise" : "exercises"}
         </span>
 
-        <Button
-          type="text"
-          icon={<RotateCcw size={16} />}
-          onClick={resetFilters}
-        >
-          Reset
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            type="text"
+            icon={<RotateCcw size={16} />}
+            onClick={resetFilters}
+          >
+            Reset filters
+          </Button>
+
+          <ExerciseViewSwitcher
+            value={view}
+            onChange={setView}
+          />
+        </div>
       </div>
 
+      {/* Exercise results */}
       {isError ? (
         <Alert
           type="error"
@@ -95,29 +159,25 @@ export const ExercisesPage = () => {
       ) : (
         <Spin spinning={isLoading || isFetching}>
           <div className="min-h-40">
-            {exercises.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {exercises.map((exercise) => (
-                  <ExerciseCard
-                    key={exercise.id}
-                    exercise={exercise}
-                    onClick={() => navigate(`/exercises/${exercise.id}`)}
-                  />
-                ))}
-              </div>
-            ) : (
-              !isFetching && <Empty description="No exercises found." />
-            )}
+            {!isLoading &&
+              (exercises.length > 0 || !isFetching) && (
+                <ExerciseList
+                  exercises={exercises}
+                  view={view}
+                  onExerciseClick={handleExerciseClick}
+                />
+              )}
           </div>
         </Spin>
       )}
 
-      {!isError && (pagination?.total ?? 0) > pageSize && (
+      {/* Pagination */}
+      {!isError && total > pageSize && (
         <div className="flex justify-center">
           <Pagination
             current={page}
             pageSize={pageSize}
-            total={pagination?.total ?? 0}
+            total={total}
             onChange={setPage}
             showSizeChanger={false}
             disabled={isFetching}
