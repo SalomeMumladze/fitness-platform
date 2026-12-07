@@ -6,6 +6,8 @@ import {
   getStringParam,
   getNumberParam,
   getEnumParam,
+  getArrayParam,
+  getEnumArrayParam,
 } from "@/shared/utils/searchParams";
 
 import {
@@ -13,6 +15,10 @@ import {
   DEFAULT_EXERCISE_SEARCH_PARAMS,
   DEFAULT_EXERCISE_VIEW,
   EXERCISE_DIFFICULTIES,
+  EXERCISE_MUSCLE_ROLES,
+  EXERCISE_LOCATIONS,
+  EXERCISE_MECHANICS,
+  EXERCISE_FORCES,
   EXERCISE_SORT_OPTIONS,
   EXERCISE_VIEW_OPTIONS,
 } from "../constants/exercise.constants";
@@ -22,29 +28,33 @@ import type { ExerciseFilters, ExerciseView } from "../types/exercise.types";
 export const useExerciseFilters = () => {
   const { params, updateParams, clearParams } = useUrlSearchParams();
 
-  // Read exercise filters from URL search parameters.
+  // Read all filters from the URL.
   const filters: ExerciseFilters = {
     ...DEFAULT_EXERCISE_FILTERS,
-
     search: getStringParam(params, "search"),
-
     category: getStringParam(params, "category") || "ALL",
-
-    muscle: getStringParam(params, "muscle") || "ALL",
-
-    equipment: getStringParam(params, "equipment") || "ALL",
-
+    muscle: getArrayParam(params, "muscle").filter((value) => value !== "ALL"),
+    equipment: getArrayParam(params, "equipment").filter(
+      (value) => value !== "ALL",
+    ),
     difficulty: getEnumParam(
       params,
       "difficulty",
       EXERCISE_DIFFICULTIES,
       "ALL",
     ),
-
+    muscleRole: getEnumParam(
+      params,
+      "muscleRole",
+      EXERCISE_MUSCLE_ROLES,
+      "ALL",
+    ),
+    location: getEnumArrayParam(params, "location", EXERCISE_LOCATIONS),
+    mechanic: getEnumParam(params, "mechanic", EXERCISE_MECHANICS, "ALL"),
+    force: getEnumParam(params, "force", EXERCISE_FORCES, "ALL"),
     sort: getEnumParam(params, "sort", EXERCISE_SORT_OPTIONS, "NAME_ASC"),
   };
 
-  // Read pagination and layout preferences.
   const page = getNumberParam(params, "page", 1);
 
   const view = getEnumParam(
@@ -66,7 +76,7 @@ export const useExerciseFilters = () => {
     [updateParams],
   );
 
-  // Update the search value.
+  // Update search.
   const setSearch = useCallback(
     (search: string) => {
       updateFilters({ search });
@@ -74,7 +84,7 @@ export const useExerciseFilters = () => {
     [updateFilters],
   );
 
-  // Update pagination without modifying filters.
+  // Update pagination.
   const setPage = useCallback(
     (page: number) => {
       updateParams({ page }, { page: 1 });
@@ -82,7 +92,7 @@ export const useExerciseFilters = () => {
     [updateParams],
   );
 
-  // Update the layout without resetting pagination.
+  // Update the layout.
   const setView = useCallback(
     (view: ExerciseView) => {
       updateParams({ view }, { view: DEFAULT_EXERCISE_VIEW });
@@ -95,8 +105,21 @@ export const useExerciseFilters = () => {
     clearParams([...Object.keys(DEFAULT_EXERCISE_FILTERS), "page"]);
   }, [clearParams]);
 
+  // Count active filter groups.
+  const activeFilterCount = [
+    filters.category !== "ALL",
+    filters.muscle.length > 0,
+    filters.equipment.length > 0,
+    filters.difficulty !== "ALL",
+    filters.muscleRole !== "ALL",
+    filters.location.length > 0,
+    filters.mechanic !== "ALL",
+    filters.force !== "ALL",
+  ].filter(Boolean).length;
+
   return {
     filters,
+    activeFilterCount,
 
     search: filters.search,
     setSearch,

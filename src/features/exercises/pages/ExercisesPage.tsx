@@ -22,11 +22,11 @@ export const ExercisesPage = () => {
 
   const {
     language,
-
     exercises,
     pagination,
 
     filters,
+    activeFilterCount,
     updateFilters,
     resetFilters,
 
@@ -51,11 +51,6 @@ export const ExercisesPage = () => {
   const showSkeleton = isLoading || (isFetching && !pagination);
 
   // Count active filters supported by the current UI.
-  const activeFilterCount = [
-    filters.category,
-    filters.muscle,
-    filters.equipment,
-  ].filter((value) => value !== "ALL").length;
 
   // Restore scroll after the current results are available.
   const { saveScrollPosition } = useScrollRestoration({

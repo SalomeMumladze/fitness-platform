@@ -1,12 +1,13 @@
 import { Select } from "antd";
 
 import { useGetExerciseEquipmentQuery } from "../api/exercisesApi";
+
 import type { Language } from "../types/exercise.types";
 
 interface ExerciseEquipmentProps {
   language: Language;
-  value: string | null;
-  onChange: (equipment: string | null) => void;
+  value: string[];
+  onChange: (value: string[]) => void;
 }
 
 export const ExerciseEquipment = ({
@@ -22,30 +23,34 @@ export const ExerciseEquipment = ({
 
   const options = [
     {
-      label: language === "KA" ? "ინვენტარის გარეშე" : "All equipment",
-      value: "ALL",
+      label: language === "KA" ? "ინვენტარის გარეშე" : "Bodyweight",
+      value: "BODYWEIGHT",
     },
-    ...equipment.map(({ name, slug }) => ({
-      label: name,
-      value: slug,
+
+    ...equipment.map((item) => ({
+      label: item.name,
+      value: item.slug,
     })),
   ];
 
-  if (isError) {
-    <span className="text-xs text-red-500">Failed to load equipment.</span>;
-  }
-
   return (
-    <Select
-      className="w-full"
+    <Select<string[]>
+      mode="multiple"
       size="large"
-      value={value ?? "ALL"}
+      className="w-full"
+      aria-label="Equipment"
+      placeholder="All equipment"
+      value={value}
       options={options}
-      onChange={(value) => onChange(value === "ALL" ? null : value)}
+      onChange={onChange}
       loading={isFetching}
       disabled={isError}
       status={isError ? "error" : undefined}
-      showSearch={{ optionFilterProp: "label" }}
+      showSearch={{
+        optionFilterProp: "label",
+      }}
+      maxTagCount="responsive"
+      allowClear
     />
   );
 };

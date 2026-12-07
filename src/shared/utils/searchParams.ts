@@ -1,6 +1,9 @@
-import type { SearchParamValues } from "../types/searchParams";
+import type {
+  SearchParamValue,
+  SearchParamValues,
+} from "../types/searchParams.types";
 
-// Read a string parameter with a fallback value.
+// Read a string parameter.
 export const getStringParam = (
   params: URLSearchParams,
   key: string,
@@ -9,7 +12,7 @@ export const getStringParam = (
   return params.get(key) ?? fallback;
 };
 
-// Read and validate a positive integer parameter.
+// Read a positive integer parameter.
 export const getNumberParam = (
   params: URLSearchParams,
   key: string,
@@ -34,7 +37,7 @@ export const getBooleanParam = (
   return fallback;
 };
 
-// Read a parameter from a predefined set of values.
+// Read a validated enum parameter.
 export const getEnumParam = <T extends string>(
   params: URLSearchParams,
   key: string,
@@ -46,7 +49,47 @@ export const getEnumParam = <T extends string>(
   return allowedValues.find((item) => item === value) ?? fallback;
 };
 
-// Update parameters and remove empty or default values.
+// Read unique comma-separated values.
+export const getArrayParam = (
+  params: URLSearchParams,
+  key: string,
+): string[] => {
+  return [
+    ...new Set(
+      params
+        .getAll(key)
+        .flatMap((value) => value.split(","))
+        .map((value) => value.trim())
+        .filter(Boolean),
+    ),
+  ];
+};
+
+// Read an array of validated enum values.
+export const getEnumArrayParam = <T extends string>(
+  params: URLSearchParams,
+  key: string,
+  allowedValues: readonly T[],
+): T[] => {
+  const values = getArrayParam(params, key);
+
+  return allowedValues.filter((value) => values.includes(value));
+};
+
+// Serialize primitive and array values.
+const serializeValue = (value: SearchParamValue): string => {
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  if (Array.isArray(value)) {
+    return [...new Set(value.map(String))].filter(Boolean).sort().join(",");
+  }
+
+  return String(value);
+};
+
+// Merge values and remove empty or default parameters.
 export const mergeSearchParams = (
   current: URLSearchParams,
   values: SearchParamValues,
@@ -55,23 +98,22 @@ export const mergeSearchParams = (
   const params = new URLSearchParams(current);
 
   Object.entries(values).forEach(([key, value]) => {
-    if (
-      value === undefined ||
-      value === null ||
-      value === "" ||
-      value === defaults[key]
-    ) {
+    const serialized = serializeValue(value);
+
+    const defaultValue = serializeValue(defaults[key]);
+
+    if (!serialized || serialized === defaultValue) {
       params.delete(key);
       return;
     }
 
-    params.set(key, String(value));
+    params.set(key, serialized);
   });
 
   return params;
 };
 
-// Remove specific parameters without affecting other values.
+// Remove selected parameters.
 export const removeSearchParams = (
   current: URLSearchParams,
   keys: string[],

@@ -6,7 +6,7 @@ import { mergeSearchParams, removeSearchParams } from "../utils/searchParams";
 import type {
   UpdateSearchParamsOptions,
   SearchParamValues,
-} from "../types/searchParams";
+} from "../types/searchParams.types";
 
 export const useUrlSearchParams = () => {
   const [params, setParams] = useSearchParams();

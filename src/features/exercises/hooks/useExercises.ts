@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/features/language/hooks/useLanguage";
 
 import { useGetExercisesQuery } from "../api/exercisesApi";
+
 import { useExerciseFilters } from "./useExerciseFilters";
 
 import {
@@ -32,7 +33,7 @@ export const useExercises = () => {
     return () => clearTimeout(timeout);
   }, [search]);
 
-  // Reset pagination when the language changes.
+  // Reset pagination when language changes.
   useEffect(() => {
     if (previousLanguage.current === language) return;
 
@@ -41,7 +42,7 @@ export const useExercises = () => {
     setPage(1);
   }, [language, setPage]);
 
-  // Build API query parameters.
+  // Build server-side filter parameters.
   const params: GetExercisesParams = {
     language,
 
@@ -49,11 +50,21 @@ export const useExercises = () => {
 
     category: filters.category === "ALL" ? undefined : filters.category,
 
-    muscle: filters.muscle === "ALL" ? undefined : filters.muscle,
+    muscle: filters.muscle.length ? filters.muscle.join(",") : undefined,
 
-    equipment: filters.equipment === "ALL" ? undefined : filters.equipment,
+    equipment: filters.equipment.length
+      ? filters.equipment.join(",")
+      : undefined,
 
     difficulty: filters.difficulty === "ALL" ? undefined : filters.difficulty,
+
+    muscleRole: filters.muscleRole === "ALL" ? undefined : filters.muscleRole,
+
+    location: filters.location.length ? filters.location.join(",") : undefined,
+
+    mechanic: filters.mechanic === "ALL" ? undefined : filters.mechanic,
+
+    force: filters.force === "ALL" ? undefined : filters.force,
 
     sort: filters.sort === "NAME_DESC" ? "NAME_DESC" : "NAME_ASC",
 

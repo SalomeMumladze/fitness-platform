@@ -95,9 +95,13 @@ export interface Exercise {
 export interface ExerciseFilters {
   search: string;
   category: string;
-  muscle: string;
-  equipment: string;
+  muscle: string[];
+  equipment: string[];
   difficulty: ExerciseDifficulty | "ALL";
+  muscleRole: ExerciseMuscleRole | "ALL";
+  location: ExerciseLocation[];
+  mechanic: ExerciseMechanic | "ALL";
+  force: ExerciseForce | "ALL";
   usage: ExerciseUsage;
   sort: ExerciseSort;
 }
@@ -138,6 +142,10 @@ export interface GetExercisesParams {
   muscle?: string;
   equipment?: string;
   difficulty?: ExerciseDifficulty;
+  muscleRole?: ExerciseMuscleRole;
+  location?: string;
+  mechanic?: ExerciseMechanic;
+  force?: ExerciseForce;
   sort?: "NAME_ASC" | "NAME_DESC";
   page?: number;
   limit?: number;
@@ -168,4 +176,9 @@ export interface ExerciseDetails {
 export interface GetExerciseDetailsParams {
   id: string;
   language: Language;
+}
+
+export interface ExerciseSearchParams extends ExerciseFilters {
+  page: number;
+  view: ExerciseView;
 }
