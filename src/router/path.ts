@@ -6,6 +6,7 @@ export const PATHS = {
     REGISTER: "/register",
     FORGOT_PASSWORD: "/forgot-password",
     RESET_PASSWORD: "/reset-password",
+    OAUTH_CALLBACK: "/auth/callback",
   },
 
   APP: {

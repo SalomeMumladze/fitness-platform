@@ -88,4 +88,5 @@ export const {
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useDeleteAccountMutation,
+  useRefreshMutation,
 } = authApi;

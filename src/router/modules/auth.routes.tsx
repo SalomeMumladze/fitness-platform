@@ -7,6 +7,7 @@ import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
 import { GuestGuard } from "../guards/GuestGuard";
 import { guestLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
+import { OAuthCallbackPage } from "@/features/auth/pages/OAuthCallbackPage";
 
 export const authRoutes: RouteObject = {
   id: "auth-module",
@@ -29,6 +30,10 @@ export const authRoutes: RouteObject = {
     {
       path: PATHS.AUTH.RESET_PASSWORD,
       element: <ResetPasswordPage />,
+    },
+    {
+      path: PATHS.AUTH.OAUTH_CALLBACK,
+      element: <OAuthCallbackPage />,
     },
   ],
 };

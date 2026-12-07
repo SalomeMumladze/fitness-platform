@@ -1,5 +1,6 @@
 import { AuthLayout } from "@/features/auth/components/layout";
 import { RegisterForm } from "@/features/auth/components/forms/RegisterForm";
+import { SocialAuthButtons } from "../components/SocialAuthButtons";
 
 export function RegisterPage() {
   return (
@@ -20,6 +21,7 @@ export function RegisterPage() {
         ],
       }}
     >
+      <SocialAuthButtons />
       <RegisterForm />
     </AuthLayout>
   );
