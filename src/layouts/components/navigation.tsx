@@ -1,6 +1,10 @@
 import type { MenuProps } from "antd";
 
-import { DashboardOutlined, SettingOutlined } from "@ant-design/icons";
+import {
+  DashboardOutlined,
+  SettingOutlined,
+  UserAddOutlined,
+} from "@ant-design/icons";
 import { Dumbbell } from "lucide-react";
 
 import { PATHS } from "@/router/path";
@@ -12,16 +16,21 @@ export const navigationItems: MenuProps["items"] = [
     label: "Dashboard",
   },
   {
-    key: PATHS.APP.SETTINGS,
-    label: "Settings",
-    icon: <SettingOutlined />,
-  },
-  {
     key: PATHS.APP.EXERCISES,
     label: "Exercises",
     icon: <Dumbbell size={16} />,
   },
   {
     type: "divider",
+  },
+  {
+    key: PATHS.APP.PROFILE,
+    label: "Profile",
+    icon: <UserAddOutlined />,
+  },
+  {
+    key: PATHS.APP.SETTINGS,
+    label: "Settings",
+    icon: <SettingOutlined />,
   },
 ];
