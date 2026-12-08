@@ -11,7 +11,7 @@ import type {
 } from "../types/food.types";
 
 const foodBaseApi = api.enhanceEndpoints({
-  addTagTypes: ["FavoriteFoods", "Food"],
+  addTagTypes: ["FavoriteFoods", "Foods"],
 });
 
 export const foodApi = foodBaseApi.injectEndpoints({
@@ -31,7 +31,7 @@ export const foodApi = foodBaseApi.injectEndpoints({
         url: "/foods/categories",
         params: { language },
       }),
-      providesTags: ["Food"],
+      providesTags: ["Foods"],
     }),
 
     getFoodById: builder.query<FoodDetails, GetFoodDetailsParams>({
@@ -39,7 +39,7 @@ export const foodApi = foodBaseApi.injectEndpoints({
         url: `/foods/details/${id}`,
         params: { language },
       }),
-      providesTags: ["Food"],
+      providesTags: ["Foods"],
     }),
 
     getFavoriteFoods: builder.query<string[], void>({

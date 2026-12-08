@@ -1,6 +1,8 @@
-import { Card, Tag, Typography } from "antd";
+import { Card, Tag } from "antd";
 
-import { PictureOutlined, CheckCircleFilled } from "@ant-design/icons";
+import { BadgeCheck } from "lucide-react";
+
+import { CustomFoodImage } from "../custom/CustomFoodImage";
 
 import type { FoodDetails } from "../../types/food.types";
 
@@ -8,42 +10,51 @@ interface FoodOverviewProps {
   food: FoodDetails;
 }
 
-export const FoodOverview = ({ food }: FoodOverviewProps) => (
-  <Card>
-    <div className="space-y-4">
-      <div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gray-50">
-        {food.imageUrl ? (
-          <img
-            src={food.imageUrl}
-            alt={food.name}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <PictureOutlined className="text-7xl text-gray-300" />
+export const FoodOverview = ({ food }: FoodOverviewProps) => {
+  return (
+    <Card>
+      <div className="flex flex-col gap-5">
+      
+        <CustomFoodImage
+          foodId={food.id}
+          imageUrl={food.imageUrl}
+          name={food.name}
+          isCustom={food.isCustom}
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Tag>{food.category.name}</Tag>
+
+          <Tag>{food.preparation.replaceAll("_", " ")}</Tag>
+
+          {food.isCustom && <Tag color="blue">Custom</Tag>}
+
+          {food.isVerified && (
+            <Tag color="success">
+              <span className="inline-flex items-center gap-1">
+                <BadgeCheck size={14} />
+                Verified
+              </span>
+            </Tag>
+          )}
+        </div>
+
+        {food.brand && (
+          <div>
+            <p className="text-sm text-gray-500">Brand</p>
+
+            <p className="font-medium">{food.brand}</p>
+          </div>
+        )}
+
+        {food.description && (
+          <div>
+            <h3 className="mb-2 font-semibold">Description</h3>
+
+            <p className="leading-relaxed text-gray-600">{food.description}</p>
+          </div>
         )}
       </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Tag>{food.category.name}</Tag>
-
-        <Tag>{food.preparation}</Tag>
-
-        {food.isVerified && (
-          <Tag color="success" icon={<CheckCircleFilled />}>
-            Verified
-          </Tag>
-        )}
-      </div>
-
-      {food.brand && (
-        <Typography.Text type="secondary">{food.brand}</Typography.Text>
-      )}
-
-      {food.description && (
-        <Typography.Paragraph className="mb-0!">
-          {food.description}
-        </Typography.Paragraph>
-      )}
-    </div>
-  </Card>
-);
+    </Card>
+  );
+};

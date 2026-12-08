@@ -4,6 +4,8 @@ import type {
   CreateCustomFoodPayload,
   UpdateCustomFoodParams,
   CustomFoodResponse,
+  CustomFoodImageResponse,
+  UploadCustomFoodImageParams,
 } from "../types/custom-food.types";
 
 const customFoodBaseApi = api.enhanceEndpoints({
@@ -55,6 +57,35 @@ export const customFoodApi = customFoodBaseApi.injectEndpoints({
         { type: "FoodDetails", id },
       ],
     }),
+    uploadCustomFoodImage: builder.mutation<
+      CustomFoodImageResponse,
+      UploadCustomFoodImageParams
+    >({
+      query: ({ foodId, file }) => {
+        const body = new FormData();
+
+        body.append("image", file);
+
+        return {
+          url: `/foods/custom/${foodId}/image`,
+          method: "POST",
+          body,
+        };
+      },
+
+      invalidatesTags: (result, _error, { foodId }) =>
+        result ? ["Foods", { type: "FoodDetails", id: foodId }] : [],
+    }),
+
+    deleteCustomFoodImage: builder.mutation<CustomFoodImageResponse, string>({
+      query: (foodId) => ({
+        url: `/foods/custom/${foodId}/image`,
+        method: "DELETE",
+      }),
+
+      invalidatesTags: (result, _error, foodId) =>
+        result ? ["Foods", { type: "FoodDetails", id: foodId }] : [],
+    }),
   }),
 });
 
@@ -62,4 +93,6 @@ export const {
   useCreateCustomFoodMutation,
   useUpdateCustomFoodMutation,
   useDeleteCustomFoodMutation,
+  useUploadCustomFoodImageMutation,
+  useDeleteCustomFoodImageMutation,
 } = customFoodApi;

@@ -38,3 +38,13 @@ export interface UpdateCustomFoodParams {
 export interface CustomFoodResponse {
   id: string;
 }
+
+export interface UploadCustomFoodImageParams {
+  foodId: string;
+  file: File;
+}
+
+export interface CustomFoodImageResponse {
+  id: string;
+  imageUrl: string | null;
+}
