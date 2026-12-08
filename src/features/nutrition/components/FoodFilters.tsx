@@ -115,6 +115,16 @@ export const FoodFilters = ({
             Favorite foods only
           </span>
         </Checkbox>
+        <Checkbox
+          checked={filters.customOnly ?? false}
+          onChange={(event) =>
+            onChange({
+              customOnly: event.target.checked,
+            })
+          }
+        >
+          My custom foods
+        </Checkbox>
       </div>
 
       {/* Advanced filter toggle */}

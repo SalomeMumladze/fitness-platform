@@ -16,10 +16,14 @@ import { FoodFilters } from "../components/FoodFilters";
 import { FilterDrawer } from "@/components/FilterDrawer";
 
 import { ListToolbar } from "@/components/ListToolbar";
+import { Plus } from "lucide-react";
+
+import { CustomFoodModal } from "../components/custom/CustomFoodModal";
 
 export const FoodLibraryPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [customFoodOpen, setCustomFoodOpen] = useState(false);
 
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
@@ -74,12 +78,22 @@ export const FoodLibraryPage = () => {
   return (
     <section className="space-y-6">
       {/* Page heading */}
-      <div>
-        <h1 className="text-2xl font-bold">Food Library</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Food Library</h1>
 
-        <p className="mt-1 text-gray-500">
-          Explore foods and discover their nutritional values.
-        </p>
+          <p className="text-gray-500">
+            Explore foods and nutritional information.
+          </p>
+        </div>
+
+        <Button
+          type="primary"
+          icon={<Plus size={18} />}
+          onClick={() => setCustomFoodOpen(true)}
+        >
+          Create food
+        </Button>
       </div>
 
       <ListToolbar
@@ -155,6 +169,10 @@ export const FoodLibraryPage = () => {
           />
         </div>
       )}
+      <CustomFoodModal
+        open={customFoodOpen}
+        onClose={() => setCustomFoodOpen(false)}
+      />
     </section>
   );
 };

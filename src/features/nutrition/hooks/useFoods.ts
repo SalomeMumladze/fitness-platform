@@ -56,7 +56,8 @@ export const useFoods = () => {
     maxFat: filters.maxFat,
 
     favoritesOnly: filters.favoritesOnly === true ? true : undefined,
-
+    customOnly: filters.customOnly === true ? true : undefined,
+    
     sortBy: filters.sortBy,
     sortOrder: filters.sortOrder,
 

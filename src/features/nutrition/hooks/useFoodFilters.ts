@@ -48,6 +48,7 @@ export const useFoodFilters = () => {
     sortOrder: getEnumParam(params, "sortOrder", FOOD_SORT_ORDERS, "desc"),
 
     favoritesOnly: getBooleanParam(params, "favoritesOnly", false),
+    customOnly: getBooleanParam(params, "customOnly", false),
   };
 
   const page = Math.min(10000, getNumberParam(params, "page", 1));
@@ -109,6 +110,7 @@ export const useFoodFilters = () => {
     filters.maxCarbohydrates !== undefined,
     filters.maxFat !== undefined,
     filters.favoritesOnly === true,
+    filters.customOnly === true,
   ].filter(Boolean).length;
 
   return {

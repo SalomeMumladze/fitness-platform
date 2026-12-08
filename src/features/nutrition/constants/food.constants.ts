@@ -16,6 +16,7 @@ export const DEFAULT_FOOD_FILTERS: FoodFilters = {
   minProtein: undefined,
   maxCarbohydrates: undefined,
   maxFat: undefined,
+  customOnly: false,
 
   sortBy: "createdAt",
   sortOrder: "desc",

@@ -75,6 +75,7 @@ export interface Food extends FoodNutrition {
   servingGrams: number;
   isVerified: boolean;
   category: FoodCategory;
+  isCustom: boolean;
 }
 
 export interface FoodNutrient {
@@ -120,6 +121,7 @@ export interface FoodFilters {
   maxCarbohydrates?: number;
   maxFat?: number;
   favoritesOnly?: boolean;
+  customOnly?: boolean;
 
   sortBy: FoodSort;
   sortOrder: FoodSortOrder;
@@ -156,6 +158,7 @@ export interface GetFoodsParams {
   maxCarbohydrates?: number;
   maxFat?: number;
   favoritesOnly?: boolean;
+  customOnly?: boolean;
 
   sortBy?: FoodSort;
   sortOrder?: FoodSortOrder;

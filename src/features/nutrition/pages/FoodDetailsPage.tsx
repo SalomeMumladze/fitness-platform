@@ -1,4 +1,4 @@
-import { Alert, Button, Result, Skeleton } from "antd";
+import { Alert, Button, Result, Skeleton, Tag } from "antd";
 
 import { ArrowLeftOutlined } from "@ant-design/icons";
 
@@ -10,6 +10,7 @@ import { useFoodDetails } from "../hooks/useFoodDetails";
 
 import { FoodDetailsContent } from "../components/detaills/FoodDetailsContent";
 import { FavoriteFoodButton } from "../components/FavoriteFoodButton";
+import { CustomFoodActions } from "../components/custom/customFoodActions";
 
 export const FoodDetailsPage = () => {
   const navigate = useNavigate();
@@ -100,7 +101,19 @@ export const FoodDetailsPage = () => {
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-bold">{food.name}</h1>
 
-          <FavoriteFoodButton foodId={food.id} />
+          <div className="flex items-center gap-2">
+            <FavoriteFoodButton foodId={food.id} />
+            {food.isCustom && <Tag color="blue">Custom</Tag>}
+
+            <CustomFoodActions
+              food={food}
+              onDeleted={() =>
+                navigate(PATHS.APP.FOOD_LIBRARY, {
+                  replace: true,
+                })
+              }
+            />
+          </div>
         </div>
       </div>
 

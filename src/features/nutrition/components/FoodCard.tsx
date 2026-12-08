@@ -23,8 +23,13 @@ export const FoodCard = ({ food, view, onClick }: FoodCardProps) => {
 
   return (
     <div className="relative h-full">
-      <div className="absolute right-3 top-3 z-10 rounded-full bg-white shadow-sm">
-        <FavoriteFoodButton foodId={food.id} />
+      <div className="absolute right-3 top-3 z-10  grid items-center ">
+        <div className="grid gap-2">
+          <div className=" rounded-full bg-white shadow-sm w-fit ml-auto">
+            <FavoriteFoodButton foodId={food.id} />
+          </div>
+          {food.isCustom && <Tag color="blue">Custom</Tag>}
+        </div>
       </div>
       <button
         type="button"
@@ -104,7 +109,7 @@ export const FoodCard = ({ food, view, onClick }: FoodCardProps) => {
             </div>
           </div>
         </Card>
-    </button>
+      </button>
     </div>
   );
 };
