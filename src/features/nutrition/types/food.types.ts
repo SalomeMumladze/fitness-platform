@@ -1,8 +1,9 @@
 import type { Language } from "@/features/language/types/language.types";
+import type { ListView } from "@/shared/types/view.types";
 
 export type { Language };
 
-export type FoodView = "grid" | "list";
+export type FoodView = ListView;
 
 export type FoodPreparation =
   | "RAW"
@@ -118,6 +119,7 @@ export interface FoodFilters {
   minProtein?: number;
   maxCarbohydrates?: number;
   maxFat?: number;
+  favoritesOnly?: boolean;
 
   sortBy: FoodSort;
   sortOrder: FoodSortOrder;
@@ -153,6 +155,7 @@ export interface GetFoodsParams {
   minProtein?: number;
   maxCarbohydrates?: number;
   maxFat?: number;
+  favoritesOnly?: boolean;
 
   sortBy?: FoodSort;
   sortOrder?: FoodSortOrder;
@@ -164,4 +167,9 @@ export interface GetFoodsParams {
 export interface GetFoodDetailsParams {
   id: string;
   language: Language;
+}
+
+export interface FavoriteFoodResponse {
+  foodId: string;
+  isFavorite: boolean;
 }

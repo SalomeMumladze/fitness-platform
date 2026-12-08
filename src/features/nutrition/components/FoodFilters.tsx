@@ -1,12 +1,13 @@
 import { useState } from "react";
 
-import { Button, InputNumber, Select } from "antd";
+import { Button, InputNumber, Select, Checkbox } from "antd";
 
 import { FilterOutlined, DownOutlined, UpOutlined } from "@ant-design/icons";
 
 import { FoodCategories } from "./FoodCategories";
 
 import { PREPARATION_OPTIONS } from "../constants/food.constants";
+import { Heart } from "lucide-react";
 
 import type {
   Language,
@@ -51,7 +52,11 @@ export const FoodFilters = ({
           <FoodCategories
             language={language}
             selectedCategory={filters.category}
-            onChange={(category) => onChange({ category })}
+            onChange={(category) =>
+              onChange({
+                category: category ?? "ALL",
+              })
+            }
           />
         </div>
 
@@ -96,6 +101,20 @@ export const FoodFilters = ({
             onChange={(sortOrder) => onChange({ sortOrder })}
           />
         </div>
+        <Checkbox
+          checked={filters.favoritesOnly ?? false}
+          onChange={(event) =>
+            onChange({
+              favoritesOnly: event.target.checked,
+            })
+          }
+          className="flex items-center"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Heart size={16} />
+            Favorite foods only
+          </span>
+        </Checkbox>
       </div>
 
       {/* Advanced filter toggle */}

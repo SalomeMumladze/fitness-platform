@@ -1,30 +1,25 @@
+import type { ReactNode } from "react";
+
 import { Button, Drawer } from "antd";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 
-import { ExerciseFilters } from "./ExerciseFilters";
-
-import type {
-  Language,
-  ExerciseFilters as ExerciseFilterValues,
-} from "../types/exercise.types";
-
-interface ExerciseFilterDrawerProps {
+interface FilterDrawerProps {
   open: boolean;
-  language: Language;
-  filters: ExerciseFilterValues;
   onClose: () => void;
   onReset: () => void;
-  onChange: (values: Partial<ExerciseFilterValues>) => void;
+  children: ReactNode;
+  title?: string;
+  submitLabel?: string;
 }
 
-export const ExerciseFilterDrawer = ({
+export const FilterDrawer = ({
   open,
-  language,
-  filters,
   onClose,
   onReset,
-  onChange,
-}: ExerciseFilterDrawerProps) => {
+  children,
+  title = "Filters",
+  submitLabel = "Show results",
+}: FilterDrawerProps) => {
   return (
     <Drawer
       open={open}
@@ -35,7 +30,7 @@ export const ExerciseFilterDrawer = ({
       title={
         <div className="flex items-center gap-2">
           <SlidersHorizontal size={18} />
-          <span>Filters</span>
+          <span>{title}</span>
         </div>
       }
       styles={{
@@ -60,17 +55,12 @@ export const ExerciseFilterDrawer = ({
           </Button>
 
           <Button type="primary" size="large" block onClick={onClose}>
-            Show exercises
+            {submitLabel}
           </Button>
         </div>
       }
     >
-      <ExerciseFilters
-        language={language}
-        filters={filters}
-        onChange={onChange}
-        vertical
-      />
+      {children}
     </Drawer>
   );
 };

@@ -7,15 +7,23 @@ import type {
   GetFoodsParams,
   FoodDetails,
   GetFoodDetailsParams,
+  FavoriteFoodResponse,
 } from "../types/food.types";
 
-export const foodApi = api.injectEndpoints({
+const foodBaseApi = api.enhanceEndpoints({
+  addTagTypes: ["FavoriteFoods", "Food"],
+});
+
+export const foodApi = foodBaseApi.injectEndpoints({
   endpoints: (builder) => ({
     getFoods: builder.query<FoodsResponse, GetFoodsParams>({
       query: (params) => ({
         url: "/foods",
         params,
       }),
+
+      providesTags: (_result, _error, params) =>
+        params.favoritesOnly ? ["FavoriteFoods"] : [],
     }),
 
     getFoodCategories: builder.query<FoodCategory[], Language>({
@@ -23,6 +31,7 @@ export const foodApi = api.injectEndpoints({
         url: "/foods/categories",
         params: { language },
       }),
+      providesTags: ["Food"],
     }),
 
     getFoodById: builder.query<FoodDetails, GetFoodDetailsParams>({
@@ -30,6 +39,28 @@ export const foodApi = api.injectEndpoints({
         url: `/foods/details/${id}`,
         params: { language },
       }),
+      providesTags: ["Food"],
+    }),
+
+    getFavoriteFoods: builder.query<string[], void>({
+      query: () => "/foods/favorites",
+      providesTags: ["FavoriteFoods"],
+    }),
+
+    addFavoriteFood: builder.mutation<FavoriteFoodResponse, string>({
+      query: (foodId) => ({
+        url: `/foods/favorites/${foodId}`,
+        method: "PUT",
+      }),
+      invalidatesTags: ["FavoriteFoods"],
+    }),
+
+    removeFavoriteFood: builder.mutation<FavoriteFoodResponse, string>({
+      query: (foodId) => ({
+        url: `/foods/favorites/${foodId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["FavoriteFoods"],
     }),
   }),
 });
@@ -38,4 +69,7 @@ export const {
   useGetFoodsQuery,
   useGetFoodCategoriesQuery,
   useGetFoodByIdQuery,
+  useGetFavoriteFoodsQuery,
+  useAddFavoriteFoodMutation,
+  useRemoveFavoriteFoodMutation,
 } = foodApi;

@@ -1,42 +1,51 @@
 import { Badge, Button, Input } from "antd";
+import { Search, RotateCcw, Filter } from "lucide-react";
 
-import { Search, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { ViewSwitcher } from "./ViewSwitcher";
 
-import { ExerciseViewSwitcher } from "./ExerciseViewSwitcher";
+import type { ListView } from "@/shared/types/view.types";
 
-import type { ExerciseView } from "../types/exercise.types";
-
-interface ExerciseToolbarProps {
+interface ListToolbarProps {
   search: string;
-  view: ExerciseView;
+  view: ListView;
   total: number;
   activeFilterCount: number;
   isFetching: boolean;
+
+  searchPlaceholder: string;
+  singularLabel: string;
+  pluralLabel: string;
+
   onSearchChange: (value: string) => void;
-  onViewChange: (view: ExerciseView) => void;
+  onViewChange: (view: ListView) => void;
   onOpenFilters: () => void;
   onReset: () => void;
 }
 
-export const ExerciseToolbar = ({
+export const ListToolbar = ({
   search,
   view,
   total,
   activeFilterCount,
   isFetching,
+
+  searchPlaceholder,
+  singularLabel,
+  pluralLabel,
+
   onSearchChange,
   onViewChange,
   onOpenFilters,
   onReset,
-}: ExerciseToolbarProps) => {
+}: ListToolbarProps) => {
   return (
     <div className="space-y-4">
-      {/* Search and mobile filter button */}
+      {/* Search and mobile filter controls */}
       <div className="flex items-center gap-3">
         <Input
           size="large"
           prefix={<Search size={18} />}
-          placeholder="Search exercises..."
+          placeholder={searchPlaceholder}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           allowClear
@@ -49,7 +58,7 @@ export const ExerciseToolbar = ({
             <Button
               size="large"
               aria-label="Open filters"
-              icon={<SlidersHorizontal size={18} />}
+              icon={<Filter size={18} />}
               onClick={onOpenFilters}
             />
           </Badge>
@@ -60,8 +69,8 @@ export const ExerciseToolbar = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span aria-live="polite" className="text-sm text-gray-500">
           {isFetching
-            ? "Updating exercises..."
-            : `${total} ${total === 1 ? "exercise" : "exercises"}`}
+            ? `Updating ${pluralLabel}...`
+            : `${total} ${total === 1 ? singularLabel : pluralLabel}`}
         </span>
 
         <div className="flex items-center gap-2">
@@ -76,7 +85,7 @@ export const ExerciseToolbar = ({
             </Button>
           </div>
 
-          <ExerciseViewSwitcher value={view} onChange={onViewChange} />
+          <ViewSwitcher value={view} onChange={onViewChange} />
         </div>
       </div>
     </div>

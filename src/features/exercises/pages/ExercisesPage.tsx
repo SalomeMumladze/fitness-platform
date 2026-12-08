@@ -9,9 +9,10 @@ import { useExercises } from "../hooks/useExercises";
 
 import { ExerciseList } from "../components/ExerciseList";
 import { ExerciseListSkeleton } from "../components/ExerciseListSkeleton";
-import { ExerciseToolbar } from "../components/ExerciseToolbar";
 import { ExerciseFilters } from "../components/ExerciseFilters";
-import { ExerciseFilterDrawer } from "../components/ExerciseFilterDrawer";
+import { FilterDrawer } from "@/components/FilterDrawer";
+
+import { ListToolbar } from "@/components/ListToolbar";
 
 export const ExercisesPage = () => {
   const navigate = useNavigate();
@@ -71,20 +72,15 @@ export const ExercisesPage = () => {
 
   return (
     <section className="space-y-6">
-      {/* Page heading */}
-      <div>
-        <h1 className="text-2xl font-bold">Exercises</h1>
-
-        <p className="mt-1 text-gray-500">Browse and discover new exercises.</p>
-      </div>
-
-      {/* Search and layout controls */}
-      <ExerciseToolbar
+      <ListToolbar
         search={search}
         view={view}
         total={total}
         activeFilterCount={activeFilterCount}
         isFetching={isFetching}
+        searchPlaceholder="Search exercises..."
+        singularLabel="exercise"
+        pluralLabel="exercises"
         onSearchChange={setSearch}
         onViewChange={setView}
         onOpenFilters={() => setIsFilterDrawerOpen(true)}
@@ -100,15 +96,19 @@ export const ExercisesPage = () => {
         />
       </div>
 
-      {/* Mobile filters */}
-      <ExerciseFilterDrawer
+      <FilterDrawer
         open={isFilterDrawerOpen}
-        language={language}
-        filters={filters}
-        onChange={updateFilters}
-        onReset={resetFilters}
         onClose={() => setIsFilterDrawerOpen(false)}
-      />
+        onReset={resetFilters}
+        submitLabel="Show exercises"
+      >
+        <ExerciseFilters
+          language={language}
+          filters={filters}
+          onChange={updateFilters}
+          vertical
+        />
+      </FilterDrawer>
 
       {/* Error state */}
       {isError ? (

@@ -12,9 +12,10 @@ import { useFoods } from "../hooks/useFoods";
 
 import { FoodList } from "../components/FoodList";
 import { FoodListSkeleton } from "../components/FoodListSkeleton";
-import { FoodToolbar } from "../components/FoodToolbar";
 import { FoodFilters } from "../components/FoodFilters";
-import { FoodFilterDrawer } from "../components/FoodFilterDrawer";
+import { FilterDrawer } from "@/components/FilterDrawer";
+
+import { ListToolbar } from "@/components/ListToolbar";
 
 export const FoodLibraryPage = () => {
   const navigate = useNavigate();
@@ -81,13 +82,15 @@ export const FoodLibraryPage = () => {
         </p>
       </div>
 
-      {/* Search and layout controls */}
-      <FoodToolbar
+      <ListToolbar
         search={search}
         view={view}
         total={total}
         activeFilterCount={activeFilterCount}
         isFetching={isFetching}
+        searchPlaceholder="Search foods..."
+        singularLabel="food"
+        pluralLabel="foods"
         onSearchChange={setSearch}
         onViewChange={setView}
         onOpenFilters={() => setIsFilterDrawerOpen(true)}
@@ -104,14 +107,19 @@ export const FoodLibraryPage = () => {
       </div>
 
       {/* Mobile filters */}
-      <FoodFilterDrawer
+      <FilterDrawer
         open={isFilterDrawerOpen}
-        language={language}
-        filters={filters}
-        onChange={updateFilters}
-        onReset={resetFilters}
         onClose={() => setIsFilterDrawerOpen(false)}
-      />
+        onReset={resetFilters}
+        submitLabel="Show foods"
+      >
+        <FoodFilters
+          language={language}
+          filters={filters}
+          onChange={updateFilters}
+          vertical
+        />
+      </FilterDrawer>
 
       {/* Error and loading states */}
       {isError ? (

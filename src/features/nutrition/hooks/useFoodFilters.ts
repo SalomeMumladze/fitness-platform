@@ -7,6 +7,7 @@ import {
   getNumberParam,
   getEnumParam,
   getOptionalNumberParam,
+  getBooleanParam,
 } from "@/shared/utils/searchParams";
 
 import {
@@ -45,6 +46,8 @@ export const useFoodFilters = () => {
     sortBy: getEnumParam(params, "sortBy", FOOD_SORT_OPTIONS, "createdAt"),
 
     sortOrder: getEnumParam(params, "sortOrder", FOOD_SORT_ORDERS, "desc"),
+
+    favoritesOnly: getBooleanParam(params, "favoritesOnly", false),
   };
 
   const page = Math.min(10000, getNumberParam(params, "page", 1));
@@ -105,6 +108,7 @@ export const useFoodFilters = () => {
     filters.minProtein !== undefined,
     filters.maxCarbohydrates !== undefined,
     filters.maxFat !== undefined,
+    filters.favoritesOnly === true,
   ].filter(Boolean).length;
 
   return {

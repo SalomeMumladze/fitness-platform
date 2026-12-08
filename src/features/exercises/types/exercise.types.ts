@@ -1,4 +1,5 @@
 import type { Language } from "@/features/language/types/language.types";
+import type { ListView } from "@/shared/types/view.types";
 
 export type { Language };
 
@@ -14,7 +15,7 @@ export type ExerciseMechanic = "COMPOUND" | "ISOLATION";
 
 export type ExerciseForce = "PUSH" | "PULL" | "STATIC";
 
-export type ExerciseView = "list" | "grid";
+export type ExerciseView = ListView;
 
 export interface ExerciseSearchParams extends ExerciseFilters {
   page: number;

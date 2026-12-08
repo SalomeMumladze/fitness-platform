@@ -9,6 +9,7 @@ import { PATHS } from "@/router/path";
 import { useFoodDetails } from "../hooks/useFoodDetails";
 
 import { FoodDetailsContent } from "../components/detaills/FoodDetailsContent";
+import { FavoriteFoodButton } from "../components/FavoriteFoodButton";
 
 export const FoodDetailsPage = () => {
   const navigate = useNavigate();
@@ -96,8 +97,11 @@ export const FoodDetailsPage = () => {
 
       <div>
         <p className="mb-1 text-sm text-gray-500">{food.category.name}</p>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-bold">{food.name}</h1>
 
-        <h1 className="text-3xl font-bold">{food.name}</h1>
+          <FavoriteFoodButton foodId={food.id} />
+        </div>
       </div>
 
       <FoodDetailsContent key={food.id} food={food} />
