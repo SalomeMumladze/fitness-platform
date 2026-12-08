@@ -8,7 +8,8 @@ import { PersonalSummary } from "./PersonalSummary";
 import { WorkoutSummary } from "./WorkoutSummary";
 import { LifestyleSummary } from "./LifestyleSummary";
 
-import type { OnboardingValues } from "../../../types/onboarding.types";
+import type { OnboardingValues } from "@/features/onboarding/types/onboarding.types";
+import { BMISummary } from "../../BMISummary";
 
 export const SummaryStep = () => {
   const { values } = useFormikContext<OnboardingValues>();
@@ -21,7 +22,9 @@ export const SummaryStep = () => {
         description="Review your information before completing your fitness profile."
       />
 
-      <div className="space-y-4">
+      <div className="grid gap-6">
+        <BMISummary />
+
         <PersonalSummary values={values} />
 
         <WorkoutSummary values={values} />
