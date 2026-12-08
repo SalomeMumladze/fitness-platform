@@ -13,6 +13,8 @@ import { ExerciseDetailsPage } from "@/features/exercises/pages/ExerciseDetailsP
 import { AuthGuard } from "../guards/AuthGuard";
 import { OnboardingGuard } from "../guards/OnboardingGuard";
 import { OnboardingOnlyGuard } from "../guards/OnboardingOnlyGuard";
+import { FoodLibraryPage } from "@/features/nutrition/pages/FoodLibraryPage";
+import { FoodDetailsPage } from "@/features/nutrition/pages/FoodDetailsPage";
 
 import { authLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
@@ -66,6 +68,18 @@ export const appRoutes: RouteObject = {
             {
               path: PATHS.APP.EXERCISE_DETAILS,
               element: <ExerciseDetailsPage />,
+            },
+            {
+              path: PATHS.APP.NUTRITION,
+              element: <Navigate to={PATHS.APP.FOOD_LIBRARY} replace />,
+            },
+            {
+              path: PATHS.APP.FOOD_LIBRARY,
+              element: <FoodLibraryPage />,
+            },
+            {
+              path: PATHS.APP.FOOD_DETAILS,
+              element: <FoodDetailsPage />,
             },
           ],
         },

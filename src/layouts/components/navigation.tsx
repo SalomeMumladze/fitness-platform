@@ -4,6 +4,10 @@ import {
   DashboardOutlined,
   SettingOutlined,
   UserAddOutlined,
+  AppleOutlined,
+  ArrowLeftOutlined,
+  CheckCircleFilled,
+  ExportOutlined,
 } from "@ant-design/icons";
 import { Dumbbell } from "lucide-react";
 
@@ -32,5 +36,40 @@ export const navigationItems: MenuProps["items"] = [
     key: PATHS.APP.SETTINGS,
     label: "Settings",
     icon: <SettingOutlined />,
+  },
+  {
+    key: PATHS.APP.FOOD_LIBRARY,
+    icon: <AppleOutlined size={18} />,
+    label: "Food Library",
+  },
+  {
+    key: PATHS.APP.FOOD_DIARY,
+    icon: <ArrowLeftOutlined size={18} />,
+    label: "Food Diary",
+    disabled: true,
+  },
+  {
+    key: PATHS.APP.MEAL_PLANS,
+    icon: <CheckCircleFilled size={18} />,
+    label: "Meal Plans",
+    disabled: true,
+  },
+  {
+    key: PATHS.APP.RECIPES,
+    icon: <ExportOutlined size={18} />,
+    label: "Recipes",
+    disabled: true,
+  },
+  {
+    key: PATHS.APP.WATER_TRACKER,
+    icon: <ExportOutlined size={18} />,
+    label: "Water Tracker",
+    disabled: true,
+  },
+  {
+    key: PATHS.APP.SHOPPING_LIST,
+    icon: <ExportOutlined size={18} />,
+    label: "Shopping List",
+    disabled: true,
   },
 ];

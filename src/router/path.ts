@@ -16,6 +16,14 @@ export const PATHS = {
     ONBOARDING: "/onboarding",
     EXERCISES: "/exercises",
     EXERCISE_DETAILS: "/exercises/:id",
+    NUTRITION: "/nutrition",
+    FOOD_LIBRARY: "/nutrition/foods",
+    FOOD_DETAILS: "/nutrition/foods/:id",
+    FOOD_DIARY: "/nutrition/diary",
+    MEAL_PLANS: "/nutrition/meal-plans",
+    RECIPES: "/nutrition/recipes",
+    WATER_TRACKER: "/nutrition/water",
+    SHOPPING_LIST: "/nutrition/shopping-list",
   },
 
   GUEST: {

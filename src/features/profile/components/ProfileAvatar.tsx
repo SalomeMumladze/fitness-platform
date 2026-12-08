@@ -119,7 +119,7 @@ export const ProfileAvatar = ({ avatarUrl }: ProfileAvatarProps) => {
           cropShape="round"
           rotationSlider
           zoomSlider
-          reset
+          showReset
           showGrid
           quality={0.9}
           minZoom={1}

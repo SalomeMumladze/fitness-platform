@@ -124,3 +124,17 @@ export const removeSearchParams = (
 
   return params;
 };
+
+// Read an optional non-negative decimal parameter.
+export const getOptionalNumberParam = (
+  params: URLSearchParams,
+  key: string,
+): number | undefined => {
+  const rawValue = params.get(key);
+
+  if (!rawValue?.trim()) return undefined;
+
+  const value = Number(rawValue);
+
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+};

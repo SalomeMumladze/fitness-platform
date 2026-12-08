@@ -3,8 +3,7 @@ import { useState } from "react";
 import { Alert, Button, Pagination } from "antd";
 
 import { generatePath, useLocation, useNavigate } from "react-router-dom";
-
-import { useScrollRestoration } from "../hooks/useScrollRestoration";
+import { useScrollRestoration } from "@/shared/hooks/useScrollRestoration";
 
 import { useExercises } from "../hooks/useExercises";
 
