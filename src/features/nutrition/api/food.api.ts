@@ -23,7 +23,7 @@ export const foodApi = foodBaseApi.injectEndpoints({
       }),
 
       providesTags: (_result, _error, params) =>
-        params.favoritesOnly ? ["FavoriteFoods"] : [],
+        params.favoritesOnly ? ["Foods", "FavoriteFoods"] : ["Foods"],
     }),
 
     getFoodCategories: builder.query<FoodCategory[], Language>({

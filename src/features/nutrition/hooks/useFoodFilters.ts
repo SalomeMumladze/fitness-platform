@@ -15,43 +15,55 @@ import {
   DEFAULT_FOOD_SEARCH_PARAMS,
   DEFAULT_FOOD_VIEW,
   FOOD_PREPARATIONS,
+  FOOD_SOURCES,
+  FOOD_DATA_TYPES,
   FOOD_SORT_OPTIONS,
   FOOD_SORT_ORDERS,
   FOOD_VIEW_OPTIONS,
+  FOOD_NUTRITION_RANGES,
 } from "../constants/food.constants";
 
-import type { FoodFilters, FoodView } from "../types/food.types";
+import type {
+  FoodFilters,
+  FoodView,
+  FoodNutritionFilters,
+} from "../types/food.types";
 
 export const useFoodFilters = () => {
   const { params, updateParams, clearParams } = useUrlSearchParams();
 
-  // Read all filters from the URL.
+  const nutritionFilters: FoodNutritionFilters = {};
+
+  for (const { min, max } of FOOD_NUTRITION_RANGES) {
+    nutritionFilters[min] = getOptionalNumberParam(params, min);
+    nutritionFilters[max] = getOptionalNumberParam(params, max);
+  }
+
   const filters: FoodFilters = {
     ...DEFAULT_FOOD_FILTERS,
+    ...nutritionFilters,
 
     search: getStringParam(params, "search"),
-
     category: getStringParam(params, "category") || "ALL",
 
+    source: getEnumParam(params, "source", FOOD_SOURCES, "ALL"),
+
+    dataType: getEnumParam(params, "dataType", FOOD_DATA_TYPES, "ALL"),
+
     preparation: getEnumParam(params, "preparation", FOOD_PREPARATIONS, "ALL"),
-
-    maxCalories: getOptionalNumberParam(params, "maxCalories"),
-
-    minProtein: getOptionalNumberParam(params, "minProtein"),
-
-    maxCarbohydrates: getOptionalNumberParam(params, "maxCarbohydrates"),
-
-    maxFat: getOptionalNumberParam(params, "maxFat"),
 
     sortBy: getEnumParam(params, "sortBy", FOOD_SORT_OPTIONS, "createdAt"),
 
     sortOrder: getEnumParam(params, "sortOrder", FOOD_SORT_ORDERS, "desc"),
 
     favoritesOnly: getBooleanParam(params, "favoritesOnly", false),
+
     customOnly: getBooleanParam(params, "customOnly", false),
+
+    verifiedOnly: getBooleanParam(params, "verifiedOnly", false),
   };
 
-  const page = Math.min(10000, getNumberParam(params, "page", 1));
+  const page = Math.max(1, Math.min(10000, getNumberParam(params, "page", 1)));
 
   const view = getEnumParam(
     params,
@@ -60,7 +72,6 @@ export const useFoodFilters = () => {
     DEFAULT_FOOD_VIEW,
   );
 
-  // Update filters and reset pagination.
   const updateFilters = useCallback(
     (values: Partial<FoodFilters>) => {
       updateParams(
@@ -72,15 +83,11 @@ export const useFoodFilters = () => {
     [updateParams],
   );
 
-  // Update search.
   const setSearch = useCallback(
-    (search: string) => {
-      updateFilters({ search });
-    },
+    (search: string) => updateFilters({ search }),
     [updateFilters],
   );
 
-  // Update pagination.
   const setPage = useCallback(
     (page: number) => {
       updateParams({ page }, { page: 1 });
@@ -88,7 +95,6 @@ export const useFoodFilters = () => {
     [updateParams],
   );
 
-  // Update the layout.
   const setView = useCallback(
     (view: FoodView) => {
       updateParams({ view }, { view: DEFAULT_FOOD_VIEW });
@@ -96,21 +102,23 @@ export const useFoodFilters = () => {
     [updateParams],
   );
 
-  // Reset filters while preserving the selected layout.
   const resetFilters = useCallback(() => {
     clearParams([...Object.keys(DEFAULT_FOOD_FILTERS), "page"]);
   }, [clearParams]);
 
-  // Count active filter groups.
   const activeFilterCount = [
     filters.category !== "ALL",
+    filters.source !== "ALL",
+    filters.dataType !== "ALL",
     filters.preparation !== "ALL",
-    filters.maxCalories !== undefined,
-    filters.minProtein !== undefined,
-    filters.maxCarbohydrates !== undefined,
-    filters.maxFat !== undefined,
     filters.favoritesOnly === true,
     filters.customOnly === true,
+    filters.verifiedOnly === true,
+
+    ...FOOD_NUTRITION_RANGES.map(
+      ({ min, max }) =>
+        filters[min] !== undefined || filters[max] !== undefined,
+    ),
   ].filter(Boolean).length;
 
   return {

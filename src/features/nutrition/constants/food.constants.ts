@@ -10,13 +10,26 @@ import type {
 export const DEFAULT_FOOD_FILTERS: FoodFilters = {
   search: "",
   category: "ALL",
+  source: "ALL",
+  dataType: "ALL",
   preparation: "ALL",
 
+  minCalories: undefined,
   maxCalories: undefined,
   minProtein: undefined,
+  maxProtein: undefined,
+  minCarbohydrates: undefined,
   maxCarbohydrates: undefined,
+  minFat: undefined,
   maxFat: undefined,
+  minFiber: undefined,
+  maxFiber: undefined,
+  minSugar: undefined,
+  maxSugar: undefined,
+
+  favoritesOnly: false,
   customOnly: false,
+  verifiedOnly: false,
 
   sortBy: "createdAt",
   sortOrder: "desc",
@@ -30,6 +43,26 @@ export const DEFAULT_FOOD_SEARCH_PARAMS: FoodSearchParams = {
   view: DEFAULT_FOOD_VIEW,
 };
 
+export const FOOD_DATA_TYPES = [
+  "ALL",
+  "FOUNDATION",
+  "SR_LEGACY",
+  "SURVEY",
+  "BRANDED",
+  "CUSTOM",
+  "OTHER",
+] as const;
+
+export const FOOD_SOURCES = [
+  "ALL",
+  "USDA",
+  "OPEN_FOOD_FACTS",
+  "GEORGIAN",
+  "CUSTOM",
+  "VERIFIED_RECIPE",
+  "LOCAL_REFERENCE",
+] as const;
+
 export const FOOD_PREPARATIONS = [
   "ALL",
   "RAW",
@@ -41,6 +74,7 @@ export const FOOD_PREPARATIONS = [
   "DRIED",
   "PROCESSED",
   "OTHER",
+  "UNKNOWN",
 ] as const;
 
 export const FOOD_SORT_OPTIONS = [
@@ -49,6 +83,8 @@ export const FOOD_SORT_OPTIONS = [
   "protein",
   "carbohydrates",
   "fat",
+  "fiber",
+  "sugar",
 ] as const;
 
 export const FOOD_SORT_ORDERS = ["asc", "desc"] as const;
@@ -108,3 +144,75 @@ export const NUTRIENT_UNITS: Record<NutrientUnit, string> = {
   MG: "mg",
   MCG: "µg",
 };
+
+export const FOOD_SOURCE_OPTIONS = [
+  { label: "All sources", value: "ALL" },
+  // { label: "USDA", value: "USDA" },
+  { label: "Georgian cuisine", value: "GEORGIAN" },
+  // { label: "Open Food Facts", value: "OPEN_FOOD_FACTS" },
+  { label: "Custom foods", value: "CUSTOM" },
+  // { label: "Verified recipes", value: "VERIFIED_RECIPE" },
+  // {
+  //   label: "Local foods",
+  //   value: "LOCAL_REFERENCE",
+  // },
+];
+
+export const FOOD_DATA_TYPE_OPTIONS = [
+  { label: "All food types", value: "ALL" },
+  { label: "Foundation foods", value: "FOUNDATION" },
+  { label: "Generic foods", value: "SR_LEGACY" },
+  { label: "Survey foods", value: "SURVEY" },
+  { label: "Branded products", value: "BRANDED" },
+  { label: "Custom foods", value: "CUSTOM" },
+  { label: "Other", value: "OTHER" },
+];
+
+export const FOOD_NUTRITION_RANGES = [
+  {
+    label: "Calories",
+    unit: "kcal",
+    min: "minCalories",
+    max: "maxCalories",
+  },
+  {
+    label: "Protein",
+    unit: "g",
+    min: "minProtein",
+    max: "maxProtein",
+  },
+  {
+    label: "Carbohydrates",
+    unit: "g",
+    min: "minCarbohydrates",
+    max: "maxCarbohydrates",
+  },
+  {
+    label: "Fat",
+    unit: "g",
+    min: "minFat",
+    max: "maxFat",
+  },
+  {
+    label: "Fiber",
+    unit: "g",
+    min: "minFiber",
+    max: "maxFiber",
+  },
+  {
+    label: "Sugar",
+    unit: "g",
+    min: "minSugar",
+    max: "maxSugar",
+  },
+] as const;
+
+export const FOOD_SORT_SELECT_OPTIONS = [
+  { label: "Recently added", value: "createdAt" },
+  { label: "Calories", value: "calories" },
+  { label: "Protein", value: "protein" },
+  { label: "Carbohydrates", value: "carbohydrates" },
+  { label: "Fat", value: "fat" },
+  { label: "Fiber", value: "fiber" },
+  { label: "Sugar", value: "sugar" },
+];

@@ -14,22 +14,50 @@ export type FoodPreparation =
   | "FRIED"
   | "DRIED"
   | "PROCESSED"
+  | "OTHER"
+  | "UNKNOWN";
+
+export type FoodSource =
+  | "USDA"
+  | "OPEN_FOOD_FACTS"
+  | "CUSTOM"
+  | "VERIFIED_RECIPE"
+  | "GEORGIAN"
+  | "LOCAL_REFERENCE";
+
+export type FoodDataType =
+  | "FOUNDATION"
+  | "SR_LEGACY"
+  | "SURVEY"
+  | "BRANDED"
+  | "CUSTOM"
   | "OTHER";
+
+export type FoodSortOrder = "asc" | "desc";
+
+export interface FoodNutritionFilters {
+  minCalories?: number;
+  maxCalories?: number;
+  minProtein?: number;
+  maxProtein?: number;
+  minCarbohydrates?: number;
+  maxCarbohydrates?: number;
+  minFat?: number;
+  maxFat?: number;
+  minFiber?: number;
+  maxFiber?: number;
+  minSugar?: number;
+  maxSugar?: number;
+}
 
 export type FoodSort =
   | "calories"
   | "protein"
   | "carbohydrates"
   | "fat"
+  | "fiber"
+  | "sugar"
   | "createdAt";
-
-export type FoodSortOrder = "asc" | "desc";
-
-export type FoodSource =
-  | "USDA"
-  | "OPEN_FOOD_FACTS"
-  | "CUSTOM"
-  | "VERIFIED_RECIPE";
 
 export type NutrientGroup =
   | "ENERGY"
@@ -111,20 +139,39 @@ export interface FoodDetails extends Food {
   allergens: FoodAllergen[];
 }
 
-export interface FoodFilters {
+export interface FoodFilters extends FoodNutritionFilters {
   search: string;
   category: string;
+  source: FoodSource | "ALL";
+  dataType: FoodDataType | "ALL";
   preparation: FoodPreparation | "ALL";
 
-  maxCalories?: number;
-  minProtein?: number;
-  maxCarbohydrates?: number;
-  maxFat?: number;
   favoritesOnly?: boolean;
   customOnly?: boolean;
+  verifiedOnly?: boolean;
 
   sortBy: FoodSort;
   sortOrder: FoodSortOrder;
+}
+
+export interface GetFoodsParams extends FoodNutritionFilters {
+  language: Language;
+
+  search?: string;
+  category?: string;
+  source?: FoodSource;
+  dataType?: FoodDataType;
+  preparation?: FoodPreparation;
+
+  favoritesOnly?: boolean;
+  customOnly?: boolean;
+  verifiedOnly?: boolean;
+
+  sortBy?: FoodSort;
+  sortOrder?: FoodSortOrder;
+
+  page?: number;
+  limit?: number;
 }
 
 export interface FoodSearchParams extends FoodFilters {

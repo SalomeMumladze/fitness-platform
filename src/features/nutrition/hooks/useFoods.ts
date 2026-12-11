@@ -49,17 +49,35 @@ export const useFoods = () => {
 
     preparation:
       filters.preparation === "ALL" ? undefined : filters.preparation,
-
-    maxCalories: filters.maxCalories,
-    minProtein: filters.minProtein,
-    maxCarbohydrates: filters.maxCarbohydrates,
-    maxFat: filters.maxFat,
-
     favoritesOnly: filters.favoritesOnly === true ? true : undefined,
     customOnly: filters.customOnly === true ? true : undefined,
-    
+
     sortBy: filters.sortBy,
     sortOrder: filters.sortOrder,
+
+    source: filters.source === "ALL" ? undefined : filters.source,
+
+    dataType: filters.dataType === "ALL" ? undefined : filters.dataType,
+
+    minCalories: filters.minCalories,
+    maxCalories: filters.maxCalories,
+
+    minProtein: filters.minProtein,
+    maxProtein: filters.maxProtein,
+
+    minCarbohydrates: filters.minCarbohydrates,
+    maxCarbohydrates: filters.maxCarbohydrates,
+
+    minFat: filters.minFat,
+    maxFat: filters.maxFat,
+
+    minFiber: filters.minFiber,
+    maxFiber: filters.maxFiber,
+
+    minSugar: filters.minSugar,
+    maxSugar: filters.maxSugar,
+
+    verifiedOnly: filters.verifiedOnly || undefined,
 
     page,
     limit: FOOD_PAGE_SIZE,
