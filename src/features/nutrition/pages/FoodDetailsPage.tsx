@@ -1,6 +1,5 @@
-import { Alert, Button, Result, Skeleton, Tag } from "antd";
-
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { Alert, Button, Result, Skeleton } from "antd";
+import { ArrowLeft } from "lucide-react";
 
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -8,9 +7,8 @@ import { PATHS } from "@/router/path";
 
 import { useFoodDetails } from "../hooks/useFoodDetails";
 
+import { FoodOverview } from "../components/detaills/FoodOverview";
 import { FoodDetailsContent } from "../components/detaills/FoodDetailsContent";
-import { FavoriteFoodButton } from "../components/FavoriteFoodButton";
-import { CustomFoodActions } from "../components/custom/customFoodActions";
 
 export const FoodDetailsPage = () => {
   const navigate = useNavigate();
@@ -19,7 +17,6 @@ export const FoodDetailsPage = () => {
   const { food, isLoading, isFetching, isError, error, refetch } =
     useFoodDetails();
 
-  // Return to the original library history entry.
   const goBack = () => {
     const from = location.state?.from;
 
@@ -41,11 +38,15 @@ export const FoodDetailsPage = () => {
   if (isLoading || (isFetching && !food)) {
     return (
       <div className="space-y-6">
-        <Skeleton active paragraph={{ rows: 2 }} />
+        <Skeleton.Button active />
 
-        <div className="aspect-video animate-pulse rounded-2xl bg-gray-100" />
+        <div className="grid gap-6 md:grid-cols-[320px_1fr]">
+          <Skeleton.Image active className="h-64! w-full!" />
 
-        <Skeleton active paragraph={{ rows: 6 }} />
+          <Skeleton active paragraph={{ rows: 5 }} />
+        </div>
+
+        <Skeleton active paragraph={{ rows: 8 }} />
       </div>
     );
   }
@@ -92,30 +93,18 @@ export const FoodDetailsPage = () => {
 
   return (
     <section className="space-y-6">
-      <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack}>
+      <Button type="text" icon={<ArrowLeft size={18} />} onClick={goBack}>
         Back to food library
       </Button>
 
-      <div>
-        <p className="mb-1 text-sm text-gray-500">{food.category.name}</p>
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold">{food.name}</h1>
-
-          <div className="flex items-center gap-2">
-            <FavoriteFoodButton foodId={food.id} />
-            {food.isCustom && <Tag color="blue">Custom</Tag>}
-
-            <CustomFoodActions
-              food={food}
-              onDeleted={() =>
-                navigate(PATHS.APP.FOOD_LIBRARY, {
-                  replace: true,
-                })
-              }
-            />
-          </div>
-        </div>
-      </div>
+      <FoodOverview
+        food={food}
+        onDeleted={() =>
+          navigate(PATHS.APP.FOOD_LIBRARY, {
+            replace: true,
+          })
+        }
+      />
 
       <FoodDetailsContent key={food.id} food={food} />
     </section>

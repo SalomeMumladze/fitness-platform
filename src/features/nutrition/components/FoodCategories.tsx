@@ -1,6 +1,8 @@
-import { Select } from "antd";
+import { Select, Typography } from "antd";
+import { LayoutGrid } from "lucide-react";
 
 import { useGetFoodCategoriesQuery } from "../api/food.api";
+import { FoodCategoryIcon } from "./FoodCategoryIcon";
 
 import type { Language } from "../types/food.types";
 
@@ -33,6 +35,14 @@ export const FoodCategories = ({
     })),
   ];
 
+  const categoryMap = new Map(
+    categories.map((category) => [category.slug, category]),
+  );
+
+  const numberFormatter = new Intl.NumberFormat(
+    language === "KA" ? "ka-GE" : "en-US",
+  );
+
   return (
     <Select
       showSearch
@@ -44,6 +54,27 @@ export const FoodCategories = ({
       loading={isFetching}
       status={isError ? "error" : undefined}
       onChange={onChange}
+      optionRender={(option) => {
+        const category = categoryMap.get(String(option.value));
+
+        return (
+          <div className="flex items-center gap-2">
+            {category ? (
+              <FoodCategoryIcon category={category} size={18} />
+            ) : (
+              <LayoutGrid size={18} />
+            )}
+
+            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+
+            {category?.foodCount !== undefined && (
+              <Typography.Text type="secondary" className="text-xs">
+                {numberFormatter.format(category.foodCount)}
+              </Typography.Text>
+            )}
+          </div>
+        );
+      }}
     />
   );
 };

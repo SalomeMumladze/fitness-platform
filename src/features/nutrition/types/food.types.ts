@@ -80,6 +80,7 @@ export interface FoodCategory {
   name: string;
   description: string | null;
   imageUrl: string | null;
+  icon: string | null;
   foodCount?: number;
 }
 
@@ -100,6 +101,8 @@ export interface Food extends FoodNutrition {
   imageUrl: string | null;
   brand: string | null;
   preparation: FoodPreparation;
+  source: FoodSource;
+  dataType: FoodDataType;
   servingGrams: number;
   isVerified: boolean;
   category: FoodCategory;
@@ -131,7 +134,6 @@ export interface FoodAllergen {
 
 export interface FoodDetails extends Food {
   barcode: string | null;
-  source: FoodSource;
   sourceUrl: string | null;
   externalId: string | null;
   nutrients: FoodNutrient[];
@@ -193,26 +195,6 @@ export interface FoodsResponse {
   pagination: FoodPagination;
 }
 
-export interface GetFoodsParams {
-  language: Language;
-
-  search?: string;
-  category?: string;
-  preparation?: FoodPreparation;
-
-  maxCalories?: number;
-  minProtein?: number;
-  maxCarbohydrates?: number;
-  maxFat?: number;
-  favoritesOnly?: boolean;
-  customOnly?: boolean;
-
-  sortBy?: FoodSort;
-  sortOrder?: FoodSortOrder;
-
-  page?: number;
-  limit?: number;
-}
 
 export interface GetFoodDetailsParams {
   id: string;

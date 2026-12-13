@@ -1,0 +1,31 @@
+export const FOOD_CATEGORY_COLORS: Record<string, string> = {
+  vegetables: "from-green-500/40 via-green-700/20 to-transparent",
+  fruits: "from-rose-500/40 via-rose-700/20 to-transparent",
+  meat: "from-red-500/40 via-red-800/20 to-transparent",
+  poultry: "from-orange-500/40 via-orange-800/20 to-transparent",
+  seafood: "from-sky-500/40 via-sky-800/20 to-transparent",
+  dairy: "from-blue-400/40 via-blue-700/20 to-transparent",
+  eggs: "from-yellow-400/40 via-yellow-700/20 to-transparent",
+  grains: "from-amber-500/40 via-amber-800/20 to-transparent",
+  legumes: "from-lime-500/40 via-lime-800/20 to-transparent",
+  "nuts-seeds": "from-amber-600/40 via-orange-900/20 to-transparent",
+  "oils-fats": "from-yellow-500/40 via-amber-700/20 to-transparent",
+  bakery: "from-orange-400/40 via-amber-800/20 to-transparent",
+  desserts: "from-pink-500/40 via-purple-800/20 to-transparent",
+  beverages: "from-cyan-500/40 via-cyan-800/20 to-transparent",
+  spices: "from-red-400/40 via-orange-800/20 to-transparent",
+  "prepared-foods": "from-orange-500/40 via-red-800/20 to-transparent",
+  "georgian-cuisine": "from-amber-500/40 via-orange-900/20 to-transparent",
+  "baby-foods": "from-pink-300/40 via-rose-500/20 to-transparent",
+  "soups-sauces": "from-orange-400/40 via-red-700/20 to-transparent",
+  "processed-meat": "from-rose-600/40 via-red-900/20 to-transparent",
+  "breakfast-cereals": "from-yellow-500/40 via-amber-800/20 to-transparent",
+  "fast-food": "from-red-500/40 via-orange-800/20 to-transparent",
+  snacks: "from-purple-500/40 via-purple-800/20 to-transparent",
+  "restaurant-foods": "from-indigo-500/40 via-indigo-800/20 to-transparent",
+  "alcoholic-beverages": "from-violet-600/40 via-purple-900/20 to-transparent",
+  uncategorized: "from-gray-400/40 via-gray-700/20 to-transparent",
+};
+
+export const DEFAULT_FOOD_CATEGORY_COLOR =
+  FOOD_CATEGORY_COLORS.uncategorized;

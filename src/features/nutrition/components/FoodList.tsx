@@ -13,7 +13,7 @@ interface FoodListProps {
 export const FoodList = ({ foods, view, onFoodClick }: FoodListProps) => {
   if (!foods.length) {
     return (
-      <div className="py-12">
+      <div className="py-16">
         <Empty description="No foods found." />
       </div>
     );
@@ -23,7 +23,7 @@ export const FoodList = ({ foods, view, onFoodClick }: FoodListProps) => {
     <div
       className={
         view === "grid"
-          ? "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+          ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
           : "flex flex-col gap-3"
       }
     >

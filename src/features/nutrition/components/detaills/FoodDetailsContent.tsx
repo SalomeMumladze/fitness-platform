@@ -1,8 +1,7 @@
 import { useState } from "react";
 
-import { FoodOverview } from "./FoodOverview";
 import { FoodAllergens } from "./FoodAllergens";
-import { FoodDataSource } from "./FoodDataSource";
+import { FoodDataSource } from "../FoodDataSource";
 
 import { ServingCalculator } from "../ServingCalculator";
 import { NutritionFacts } from "../NutritionFacts";
@@ -15,12 +14,9 @@ interface FoodDetailsContentProps {
 
 export const FoodDetailsContent = ({ food }: FoodDetailsContentProps) => {
   const [grams, setGrams] = useState(100);
-
   return (
-    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-      <div className="min-w-0 space-y-6 xl:col-span-2">
-        <FoodOverview food={food} />
-
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="min-w-0">
         <NutritionFacts food={food} grams={grams} />
       </div>
 

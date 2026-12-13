@@ -143,17 +143,6 @@ export const FoodFilters = ({
         >
           My custom foods
         </Checkbox>
-
-        <Checkbox
-          checked={filters.verifiedOnly ?? false}
-          onChange={(event) =>
-            onChange({
-              verifiedOnly: event.target.checked,
-            })
-          }
-        >
-          Verified foods only
-        </Checkbox>
       </div>
 
       {!vertical && (

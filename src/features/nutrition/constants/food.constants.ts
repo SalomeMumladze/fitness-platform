@@ -110,17 +110,20 @@ export const MACRONUTRIENTS = [
   {
     key: "protein",
     label: "Protein",
-    className: "bg-blue-50 text-blue-600",
+    className:
+      "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300",
   },
   {
     key: "carbohydrates",
     label: "Carbs",
-    className: "bg-amber-50 text-amber-600",
+    className:
+      "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300",
   },
   {
     key: "fat",
     label: "Fat",
-    className: "bg-green-50 text-green-600",
+    className:
+      "bg-green-50 text-green-600 dark:bg-green-950/50 dark:text-green-300",
   },
 ] as const;
 
@@ -147,15 +150,10 @@ export const NUTRIENT_UNITS: Record<NutrientUnit, string> = {
 
 export const FOOD_SOURCE_OPTIONS = [
   { label: "All sources", value: "ALL" },
-  // { label: "USDA", value: "USDA" },
+  { label: "USDA", value: "USDA" },
   { label: "Georgian cuisine", value: "GEORGIAN" },
-  // { label: "Open Food Facts", value: "OPEN_FOOD_FACTS" },
+  { label: "Local foods", value: "LOCAL_REFERENCE" },
   { label: "Custom foods", value: "CUSTOM" },
-  // { label: "Verified recipes", value: "VERIFIED_RECIPE" },
-  // {
-  //   label: "Local foods",
-  //   value: "LOCAL_REFERENCE",
-  // },
 ];
 
 export const FOOD_DATA_TYPE_OPTIONS = [
@@ -216,3 +214,12 @@ export const FOOD_SORT_SELECT_OPTIONS = [
   { label: "Fiber", value: "fiber" },
   { label: "Sugar", value: "sugar" },
 ];
+
+export const FOOD_SOURCE_LABELS = {
+  USDA: "USDA",
+  OPEN_FOOD_FACTS: "Open Food Facts",
+  GEORGIAN: "Georgian recipe",
+  CUSTOM: "Custom food",
+  VERIFIED_RECIPE: "Verified recipe",
+  LOCAL_REFERENCE: "Local reference",
+} as const;
