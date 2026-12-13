@@ -1,4 +1,9 @@
-import { Dumbbell, ChevronRight } from "lucide-react";
+import { Tag, theme } from "antd";
+import { ChevronRight } from "lucide-react";
+
+import { ExerciseThumbnail } from "./ExerciseThumbnail";
+
+import { DIFFICULTY_CONFIG } from "../constants/exercise.constants";
 
 import type { ExerciseListItem, ExerciseView } from "../types/exercise.types";
 
@@ -13,69 +18,90 @@ export const ExerciseCard = ({
   view,
   onClick,
 }: ExerciseCardProps) => {
+  const { token } = theme.useToken();
+
   const isGrid = view === "grid";
+
+  const difficulty = DIFFICULTY_CONFIG[exercise.difficulty];
 
   const muscles = exercise.primaryMuscles.map(({ name }) => name).join(", ");
 
-  const equipment =
-    exercise.equipment.map(({ name }) => name).join(", ") || "No equipment";
+  const equipment = exercise.equipment.map(({ name }) => name).join(", ");
 
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={`View ${exercise.name}`}
+      style={{
+        backgroundColor: token.colorBgContainer,
+        borderColor: token.colorBorderSecondary,
+        color: token.colorText,
+      }}
       className={`
-        group flex w-full overflow-hidden rounded-xl
-        border border-gray-200 bg-white text-left
+        group flex w-full cursor-pointer overflow-hidden
+        rounded-2xl border text-left
         transition-all duration-200
-        hover:border-blue-400 hover:shadow-sm
+        hover:shadow-md
+        focus-visible:outline-2
+        focus-visible:outline-blue-500
         ${isGrid ? "h-full flex-col" : "items-center gap-4 p-3"}
       `}
     >
-      {/* Exercise thumbnail */}
-      <div
-        className={`
-          flex shrink-0 items-center justify-center
-          overflow-hidden bg-gray-100
-          ${isGrid ? "aspect-video w-full" : "h-20 w-20 rounded-lg"}
-        `}
-      >
-        {exercise.thumbnailUrl ? (
-          <img
-            src={exercise.thumbnailUrl}
-            alt={exercise.name}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <Dumbbell
-            size={isGrid ? 40 : 26}
-            strokeWidth={1.5}
-            className="text-gray-400"
-          />
-        )}
-      </div>
+      <ExerciseThumbnail
+        name={exercise.name}
+        imageUrl={exercise.thumbnailUrl}
+        muscle={exercise.primaryMuscles[0]?.slug}
+        category={exercise.category.slug}
+        iconSize={isGrid ? 56 : 30}
+        className={isGrid ? "aspect-video w-full" : "size-20 rounded-xl"}
+      />
 
-      {/* Exercise information */}
       <div
         className={`
           min-w-0 flex-1
-          ${isGrid ? "w-full p-4" : ""}
+          ${isGrid ? "w-full space-y-3 p-4" : "space-y-1"}
         `}
       >
-        <h3 className="truncate font-semibold transition-colors group-hover:text-blue-600">
+        <div className="flex flex-wrap items-center gap-2">
+          <Tag color={difficulty.color} className="m-0!">
+            {difficulty.label}
+          </Tag>
+
+          <span style={{ color: token.colorTextSecondary }} className="text-xs">
+            {exercise.category.name}
+          </span>
+        </div>
+
+        <h3
+          title={exercise.name}
+          className="
+            line-clamp-2 font-semibold
+            transition-colors group-hover:text-blue-500
+          "
+        >
           {exercise.name}
         </h3>
 
-        <p className="mt-1 truncate text-sm text-gray-500">
-          {muscles || "No muscles specified"}
-        </p>
+        <div
+          style={{ color: token.colorTextSecondary }}
+          className="space-y-1 text-sm"
+        >
+          <p className="truncate">{muscles || "Muscles not specified"}</p>
 
-        <p className="mt-1 truncate text-xs text-gray-400">{equipment}</p>
+          <p className="truncate text-xs">
+            {equipment || "Equipment not specified"}
+          </p>
+        </div>
       </div>
 
-      {/* List navigation indicator */}
-      {!isGrid && <ChevronRight size={20} className="shrink-0 text-gray-400" />}
+      {!isGrid && (
+        <ChevronRight
+          size={20}
+          style={{ color: token.colorTextTertiary }}
+          className="shrink-0"
+        />
+      )}
     </button>
   );
 };

@@ -27,7 +27,7 @@ export const ExerciseList = ({
     <div
       className={
         view === "grid"
-          ? "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+          ? "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5"
           : "grid grid-cols-1 gap-3"
       }
     >
