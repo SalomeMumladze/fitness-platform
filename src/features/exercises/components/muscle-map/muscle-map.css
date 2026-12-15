@@ -1,19 +1,19 @@
 .muscle-map {
-  --muscle-default: #a3a3a3;
+  --muscle-default: #94A3B8;
   --muscle-hover: #fb923c;
   --muscle-selected: #ef4444;
   --muscle-selected-hover: #dc2626;
   --muscle-inactive: #d4d4d4;
-  --muscle-outline: #a3a3a3;
+  --muscle-outline: #334155;
 }
 
 .dark .muscle-map {
-  --muscle-default: #737373;
+  --muscle-default: #94A3B8;
   --muscle-hover: #fb923c;
   --muscle-selected: #ef4444;
   --muscle-selected-hover: #dc2626;
   --muscle-inactive: #525252;
-  --muscle-outline: #737373;
+  --muscle-outline: #334155;
 }
 
 /* Responsive SVG */
@@ -73,7 +73,7 @@
 .muscle-map g[id="hands"] path,
 .muscle-map g[id="feet"] path,
 .muscle-map g[id="groin"] path {
-  fill: var(--muscle-inactive);
+  /* fill: var(--muscle-inactive); */
   fill-opacity: 1;
   pointer-events: none;
 }
