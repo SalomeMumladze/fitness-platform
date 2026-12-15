@@ -1,54 +1,83 @@
 import type { Language } from "@/features/language/types/language.types";
 import type { ListView } from "@/shared/types/view.types";
 
+import type {
+  EXERCISE_DIFFICULTIES,
+  EXERCISE_MUSCLE_ROLES,
+  EXERCISE_LOCATIONS,
+  EXERCISE_MECHANICS,
+  EXERCISE_FORCES,
+  EXERCISE_SORT_OPTIONS,
+} from "../constants/exercise.constants";
+
 export type { Language };
 
-export type ExerciseDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+export type ExerciseDifficulty = Exclude<
+  (typeof EXERCISE_DIFFICULTIES)[number],
+  "ALL"
+>;
+
+export type ExerciseMuscleRole = Exclude<
+  (typeof EXERCISE_MUSCLE_ROLES)[number],
+  "ALL"
+>;
+
+export type ExerciseLocation = (typeof EXERCISE_LOCATIONS)[number];
+
+export type ExerciseMechanic = Exclude<
+  (typeof EXERCISE_MECHANICS)[number],
+  "ALL"
+>;
+
+export type ExerciseForce = Exclude<(typeof EXERCISE_FORCES)[number], "ALL">;
+
+export type ExerciseSort = (typeof EXERCISE_SORT_OPTIONS)[number];
 
 export type ExerciseMediaType = "IMAGE" | "VIDEO" | "GIF";
 
-export type ExerciseMuscleRole = "PRIMARY" | "SECONDARY";
-
-export type ExerciseLocation = "HOME" | "GYM" | "OUTDOORS";
-
-export type ExerciseMechanic = "COMPOUND" | "ISOLATION";
-
-export type ExerciseForce = "PUSH" | "PULL" | "STATIC";
+export type ExerciseUsage = "ALL" | "USED" | "UNUSED";
 
 export type ExerciseView = ListView;
+
+// Filters
+
+export interface ExerciseFilters {
+  search: string;
+  category: string;
+  muscle: string[];
+  equipment: string[];
+  difficulty: ExerciseDifficulty | "ALL";
+  muscleRole: ExerciseMuscleRole | "ALL";
+  location: ExerciseLocation[];
+  mechanic: ExerciseMechanic | "ALL";
+  force: ExerciseForce | "ALL";
+  usage: ExerciseUsage;
+  sort?: ExerciseSort | null;
+}
 
 export interface ExerciseSearchParams extends ExerciseFilters {
   page: number;
   view: ExerciseView;
 }
 
-export type ExerciseSort =
-  | "NAME_ASC"
-  | "NAME_DESC"
-  | "MOST_USED"
-  | "RECENTLY_USED";
-
-export type ExerciseUsage = "ALL" | "USED" | "UNUSED";
-
-export interface ExerciseCategory {
-  id: string;
+export interface ExerciseRelation {
   slug: string;
   name: string;
+}
+
+export interface ExerciseCategory extends ExerciseRelation {
+  id: string;
   description: string | null;
   imageUrl: string | null;
 }
 
-export interface Muscle {
+export interface Muscle extends ExerciseRelation {
   id: string;
-  slug: string;
-  name: string;
   imageUrl: string | null;
 }
 
-export interface Equipment {
+export interface Equipment extends ExerciseRelation {
   id: string;
-  slug: string;
-  name: string;
   imageUrl: string | null;
 }
 
@@ -67,18 +96,18 @@ export interface ExerciseMedia {
   isPrimary: boolean;
 }
 
-export interface Exercise {
+export interface ExerciseDetails {
   id: string;
   slug: string;
   name: string;
   description: string;
 
-  category: ExerciseCategory;
   difficulty: ExerciseDifficulty;
   mechanic: ExerciseMechanic | null;
   force: ExerciseForce | null;
   locations: ExerciseLocation[];
 
+  category: ExerciseCategory;
   muscles: ExerciseMuscle[];
   equipment: Equipment[];
   media: ExerciseMedia[];
@@ -87,29 +116,12 @@ export interface Exercise {
   tips: string[];
   commonMistakes: string[];
   safetyNotes: string[];
+}
 
+export interface Exercise extends ExerciseDetails {
   isFavorite: boolean;
   usageCount: number;
   lastUsedAt: string | null;
-}
-
-export interface ExerciseFilters {
-  search: string;
-  category: string;
-  muscle: string[];
-  equipment: string[];
-  difficulty: ExerciseDifficulty | "ALL";
-  muscleRole: ExerciseMuscleRole | "ALL";
-  location: ExerciseLocation[];
-  mechanic: ExerciseMechanic | "ALL";
-  force: ExerciseForce | "ALL";
-  usage: ExerciseUsage;
-  sort: ExerciseSort;
-}
-
-export interface ExerciseRelation {
-  slug: string;
-  name: string;
 }
 
 export interface ExerciseListItem {
@@ -122,6 +134,7 @@ export interface ExerciseListItem {
   primaryMuscles: ExerciseRelation[];
   equipment: ExerciseRelation[];
 }
+
 export interface ExercisePagination {
   total: number;
   page: number;
@@ -147,39 +160,12 @@ export interface GetExercisesParams {
   location?: string;
   mechanic?: ExerciseMechanic;
   force?: ExerciseForce;
-  sort?: "NAME_ASC" | "NAME_DESC";
+  sort?: ExerciseSort;
   page?: number;
   limit?: number;
-}
-
-export interface ExerciseDetails {
-  id: string;
-  slug: string;
-  name: string;
-  description: string;
-
-  difficulty: ExerciseDifficulty;
-  mechanic: ExerciseMechanic | null;
-  force: ExerciseForce | null;
-  locations: ExerciseLocation[];
-
-  category: ExerciseCategory;
-  muscles: ExerciseMuscle[];
-  equipment: Equipment[];
-  media: ExerciseMedia[];
-
-  instructions: string[];
-  tips: string[];
-  commonMistakes: string[];
-  safetyNotes: string[];
 }
 
 export interface GetExerciseDetailsParams {
   id: string;
   language: Language;
-}
-
-export interface ExerciseSearchParams extends ExerciseFilters {
-  page: number;
-  view: ExerciseView;
 }

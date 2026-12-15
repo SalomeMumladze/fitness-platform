@@ -42,32 +42,20 @@ export const useExercises = () => {
     setPage(1);
   }, [language, setPage]);
 
-  // Build server-side filter parameters.
   const params: GetExercisesParams = {
     language,
-
     search: debouncedSearch || undefined,
-
     category: filters.category === "ALL" ? undefined : filters.category,
-
     muscle: filters.muscle.length ? filters.muscle.join(",") : undefined,
-
     equipment: filters.equipment.length
       ? filters.equipment.join(",")
       : undefined,
-
     difficulty: filters.difficulty === "ALL" ? undefined : filters.difficulty,
-
     muscleRole: filters.muscleRole === "ALL" ? undefined : filters.muscleRole,
-
     location: filters.location.length ? filters.location.join(",") : undefined,
-
     mechanic: filters.mechanic === "ALL" ? undefined : filters.mechanic,
-
     force: filters.force === "ALL" ? undefined : filters.force,
-
-    sort: filters.sort === "NAME_DESC" ? "NAME_DESC" : "NAME_ASC",
-
+    sort: filters.sort || undefined,
     page,
     limit: EXERCISE_PAGE_SIZE,
   };

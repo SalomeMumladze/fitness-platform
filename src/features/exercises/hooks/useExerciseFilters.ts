@@ -28,7 +28,6 @@ import type { ExerciseFilters, ExerciseView } from "../types/exercise.types";
 export const useExerciseFilters = () => {
   const { params, updateParams, clearParams } = useUrlSearchParams();
 
-  // Applied filters
   const filters: ExerciseFilters = {
     ...DEFAULT_EXERCISE_FILTERS,
 
@@ -62,7 +61,9 @@ export const useExerciseFilters = () => {
 
     force: getEnumParam(params, "force", EXERCISE_FORCES, "ALL"),
 
-    sort: getEnumParam(params, "sort", EXERCISE_SORT_OPTIONS, "NAME_ASC"),
+    sort:
+      EXERCISE_SORT_OPTIONS.find((value) => value === params.get("sort")) ??
+      null,
   };
 
   const page = getNumberParam(params, "page", 1);
@@ -74,12 +75,10 @@ export const useExerciseFilters = () => {
     DEFAULT_EXERCISE_VIEW,
   );
 
-  // Filter panel state
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const [draftFilters, setDraftFilters] = useState<ExerciseFilters>(filters);
 
-  // Update URL filters
   const updateFilters = (values: Partial<ExerciseFilters>) => {
     updateParams(
       values,
@@ -88,7 +87,6 @@ export const useExerciseFilters = () => {
     );
   };
 
-  // Open or close filter panel
   const onFilterOpenChange = (open: boolean) => {
     if (open) {
       setDraftFilters({ ...filters });
@@ -97,7 +95,6 @@ export const useExerciseFilters = () => {
     setIsFilterOpen(open);
   };
 
-  // Update draft without changing URL
   const updateDraftFilters = (values: Partial<ExerciseFilters>) => {
     setDraftFilters((previous) => ({
       ...previous,
@@ -105,7 +102,6 @@ export const useExerciseFilters = () => {
     }));
   };
 
-  // Apply draft filters
   const applyFilters = () => {
     updateFilters({
       ...draftFilters,
@@ -117,7 +113,6 @@ export const useExerciseFilters = () => {
     setIsFilterOpen(false);
   };
 
-  // Reset panel filters
   const resetPanelFilters = () => {
     const nextFilters: ExerciseFilters = {
       ...DEFAULT_EXERCISE_FILTERS,
@@ -131,25 +126,21 @@ export const useExerciseFilters = () => {
     setIsFilterOpen(false);
   };
 
-  // Reset all filters
   const resetFilters = () => {
     clearParams([...Object.keys(DEFAULT_EXERCISE_FILTERS), "page"]);
 
-    setDraftFilters(DEFAULT_EXERCISE_FILTERS);
+    setDraftFilters({ ...DEFAULT_EXERCISE_FILTERS });
     setIsFilterOpen(false);
   };
 
-  // Search
   const setSearch = (search: string) => {
     updateFilters({ search });
   };
 
-  // Pagination
   const setPage = (page: number) => {
     updateParams({ page }, { page: 1 });
   };
 
-  // Layout
   const setView = (view: ExerciseView) => {
     updateParams({ view }, { view: DEFAULT_EXERCISE_VIEW });
   };
