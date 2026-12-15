@@ -1,6 +1,6 @@
 import { Select } from "antd";
 
-import type { ExerciseMechanic as Mechanic } from "../types/exercise.types";
+import type { ExerciseMechanic as Mechanic } from "@/features/exercises/types/exercise.types";
 
 type MechanicValue = Mechanic | "ALL";
 

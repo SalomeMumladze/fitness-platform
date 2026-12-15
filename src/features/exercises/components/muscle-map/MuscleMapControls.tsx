@@ -1,17 +1,6 @@
-import { Segmented } from "antd";
+import { Switch } from "antd";
 
-import {
-  GENDER_OPTIONS,
-  MODE_OPTIONS,
-  VIEW_OPTIONS,
-} from "./muscle-map.constants";
-
-import type {
-  MuscleGender,
-  MuscleMode,
-  MuscleView,
-  MuscleMapControlsProps,
-} from "./muscle-map.types";
+import type { MuscleMapControlsProps } from "./muscle-map.types";
 
 export const MuscleMapControls = ({
   gender,
@@ -22,27 +11,43 @@ export const MuscleMapControls = ({
   onViewChange,
 }: MuscleMapControlsProps) => {
   return (
-    <div className="flex flex-col gap-3">
-      <Segmented<MuscleGender>
-        block
-        value={gender}
-        options={GENDER_OPTIONS}
-        onChange={onGenderChange}
-      />
+    <div className="flex items-center justify-between gap-4 rounded-xl px-4 py-3 ">
+      <div className="flex flex-col items-center gap-1.5">
+        <Switch
+          className="muscle-map-switch gender-switch"
+          aria-label="Female body model"
+          checked={gender === "female"}
+          onChange={(checked) => onGenderChange(checked ? "female" : "male")}
+        />
 
-      <Segmented<MuscleMode>
-        block
-        value={mode}
-        options={MODE_OPTIONS}
-        onChange={onModeChange}
-      />
+        <span className="text-xs font-medium">
+          {gender === "female" ? "Female" : "Male"}
+        </span>
+      </div>
 
-      <Segmented<MuscleView>
-        block
-        value={view}
-        options={VIEW_OPTIONS}
-        onChange={onViewChange}
-      />
+      <div className="flex flex-col items-center gap-1.5">
+        <Switch
+          className="muscle-map-switch"
+          aria-label="Advanced anatomy"
+          checked={mode === "advanced"}
+          onChange={(checked) => onModeChange(checked ? "advanced" : "basic")}
+        />
+
+        <span className="text-xs font-medium">Advanced</span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1.5">
+        <Switch
+          className="muscle-map-switch"
+          aria-label="Back view"
+          checked={view === "back"}
+          onChange={(checked) => onViewChange(checked ? "back" : "front")}
+        />
+
+        <span className="text-xs font-medium">
+          {view === "back" ? "Back" : "Front"}
+        </span>
+      </div>
     </div>
   );
 };

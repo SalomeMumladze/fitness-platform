@@ -1,31 +1,23 @@
-import { useState } from "react";
-
 import { Alert, Button, Pagination } from "antd";
-
 import { generatePath, useLocation, useNavigate } from "react-router-dom";
 
+import { ListToolbar } from "@/components/ListToolbar";
 import { useScrollRestoration } from "@/shared/hooks/useScrollRestoration";
 
 import { useExercises } from "../hooks/useExercises";
 
-import { ExerciseList } from "../components/ExerciseList";
-import { ExerciseListSkeleton } from "../components/ExerciseListSkeleton";
-import { ExerciseFilters } from "../components/ExerciseFilters";
-
+import { ExerciseList } from "../components/list/ExerciseList";
+import { ExerciseListSkeleton } from "../components/list/ExerciseListSkeleton";
+import { ExerciseFilters } from "../components/filters/ExerciseFilters";
+import { ExercisesPageHeader } from "../components/ExercisesPageHeader";
+import { ExerciseSort } from "../components/filters/ExerciseSort";
 import { MuscleMap } from "../components/muscle-map/MuscleMap";
 
 import type { MuscleId } from "../components/muscle-map/muscle-map.types";
 
-import { FilterDrawer } from "@/components/FilterDrawer";
-import { ListToolbar } from "@/components/ListToolbar";
-
 export const ExercisesPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-
-  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-
-  const [selectedMuscles, setSelectedMuscles] = useState<MuscleId[]>([]);
 
   const {
     language,
@@ -35,7 +27,7 @@ export const ExercisesPage = () => {
     filters,
     activeFilterCount,
     updateFilters,
-    resetFilters,
+    filterPanel,
 
     search,
     setSearch,
@@ -54,11 +46,12 @@ export const ExercisesPage = () => {
   } = useExercises();
 
   const total = pagination?.total ?? 0;
-
   const showSkeleton = isLoading || (isFetching && !pagination);
 
+  const currentPath = `${location.pathname}${location.search}`;
+
   const { saveScrollPosition } = useScrollRestoration({
-    key: `${location.pathname}${location.search}`,
+    key: currentPath,
     enabled: !showSkeleton && !isError && !isFetching,
     containerId: "app-scroll-container",
   });
@@ -67,84 +60,69 @@ export const ExercisesPage = () => {
     saveScrollPosition();
 
     navigate(generatePath("/exercises/:id", { id }), {
-      state: {
-        from: `${location.pathname}${location.search}`,
-      },
+      state: { from: currentPath },
     });
-  };
-
-  const handleMuscleChange = (muscles: MuscleId[]) => {
-    setSelectedMuscles(muscles);
-  };
-
-  const handleReset = () => {
-    setSelectedMuscles([]);
-    resetFilters();
   };
 
   return (
     <section className="space-y-6">
-      {/* Toolbar */}
-      <ListToolbar
-        search={search}
-        view={view}
-        total={total}
-        activeFilterCount={activeFilterCount + selectedMuscles.length}
-        isFetching={isFetching}
-        searchPlaceholder="Search exercises..."
-        singularLabel="exercise"
-        pluralLabel="exercises"
-        onSearchChange={setSearch}
-        onViewChange={setView}
-        onOpenFilters={() => setIsFilterDrawerOpen(true)}
-        onReset={handleReset}
-      />
+      <ExercisesPageHeader totalExercises={total} />
 
-      {/* Main layout */}
       <div
         className="
-          grid
-          grid-cols-1
-          items-start
-          gap-6
+          grid grid-cols-1 items-start gap-6
           xl:grid-cols-[320px_minmax(0,1fr)]
           2xl:grid-cols-[360px_minmax(0,1fr)]
         "
       >
-        {/* Muscle map */}
         <aside
           className="
-            min-w-0
-            rounded-2xl
-            border
-            border-neutral-200
-            bg-white
-            p-4
-            xl:sticky
-            xl:top-4
+            min-w-0 rounded-2xl border border-neutral-200
+            bg-white p-4 xl:sticky xl:top-21
           "
         >
           <MuscleMap
-            value={selectedMuscles}
-            onChange={handleMuscleChange}
+            value={filters.muscle as MuscleId[]}
+            onChange={(muscle) => updateFilters({ muscle })}
             defaultGender="female"
             defaultMode="basic"
             defaultView="front"
           />
         </aside>
 
-        {/* Exercise library */}
         <div className="min-w-0 space-y-6">
-          {/* Desktop filters */}
-          <div className="hidden md:block">
-            <ExerciseFilters
-              language={language}
-              filters={filters}
-              onChange={updateFilters}
-            />
-          </div>
+          <ListToolbar
+            search={search}
+            view={view}
+            total={total}
+            isFetching={isFetching}
+            searchPlaceholder="Search exercises..."
+            singularLabel="exercise"
+            pluralLabel="exercises"
+            onSearchChange={setSearch}
+            onViewChange={setView}
+            filter={{
+              open: filterPanel.open,
+              count: activeFilterCount,
+              onOpenChange: filterPanel.onOpenChange,
+              onSubmit: filterPanel.onSubmit,
+              onReset: filterPanel.onReset,
+              content: (
+                <ExerciseFilters
+                  language={language}
+                  filters={filterPanel.draft}
+                  onChange={filterPanel.onChange}
+                />
+              ),
+            }}
+            sortContent={
+              <ExerciseSort
+                value={filters.sort === "NAME_DESC" ? "NAME_DESC" : "NAME_ASC"}
+                onChange={(sort) => updateFilters({ sort })}
+              />
+            }
+          />
 
-          {/* Error state */}
           {isError ? (
             <Alert
               type="error"
@@ -171,7 +149,6 @@ export const ExercisesPage = () => {
             </div>
           )}
 
-          {/* Server-side pagination */}
           {!isError && total > pageSize && (
             <div className="flex justify-center">
               <Pagination
@@ -187,21 +164,6 @@ export const ExercisesPage = () => {
           )}
         </div>
       </div>
-
-      {/* Mobile filter drawer */}
-      <FilterDrawer
-        open={isFilterDrawerOpen}
-        onClose={() => setIsFilterDrawerOpen(false)}
-        onReset={handleReset}
-        submitLabel="Show exercises"
-      >
-        <ExerciseFilters
-          language={language}
-          filters={filters}
-          onChange={updateFilters}
-          vertical
-        />
-      </FilterDrawer>
     </section>
   );
 };

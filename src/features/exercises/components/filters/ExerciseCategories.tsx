@@ -1,7 +1,7 @@
 import { Select } from "antd";
 
-import { useGetExerciseCategoriesQuery } from "../api/exercisesApi";
-import type { Language } from "../types/exercise.types";
+import { useGetExerciseCategoriesQuery } from "@/features/exercises/api/exercisesApi";
+import type { Language } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseCategoriesProps {
   language: Language;

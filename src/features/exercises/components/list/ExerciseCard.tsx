@@ -3,9 +3,9 @@ import { ChevronRight } from "lucide-react";
 
 import { ExerciseThumbnail } from "./ExerciseThumbnail";
 
-import { DIFFICULTY_CONFIG } from "../constants/exercise.constants";
+import { DIFFICULTY_CONFIG } from "@/features/exercises/constants/exercise.constants";
 
-import type { ExerciseListItem, ExerciseView } from "../types/exercise.types";
+import type { ExerciseListItem, ExerciseView } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseCardProps {
   exercise: ExerciseListItem;

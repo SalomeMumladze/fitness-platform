@@ -1,6 +1,6 @@
 import { Skeleton } from "antd";
 
-import type { ExerciseView } from "../types/exercise.types";
+import type { ExerciseView } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseCardSkeletonProps {
   view: ExerciseView;
@@ -18,7 +18,6 @@ export const ExerciseCardSkeleton = ({ view }: ExerciseCardSkeletonProps) => {
         ${isGrid ? "h-full flex-col" : "items-center gap-4 p-3"}
       `}
     >
-      {/* Thumbnail placeholder */}
       <div
         className={`
           shrink-0 overflow-hidden
@@ -35,7 +34,6 @@ export const ExerciseCardSkeleton = ({ view }: ExerciseCardSkeletonProps) => {
         />
       </div>
 
-      {/* Exercise information placeholder */}
       <div
         className={`
           min-w-0 flex-1

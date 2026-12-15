@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Button, Tag } from "antd";
 import { RotateCcw } from "lucide-react";
@@ -27,22 +26,17 @@ export const MuscleMap = ({
   defaultView = "front",
   className = "",
 }: MuscleMapProps) => {
-  const [gender, setGender] =
-    useState<MuscleGender>(defaultGender);
+  const [gender, setGender] = useState<MuscleGender>(defaultGender);
 
-  const [mode, setMode] =
-    useState<MuscleMode>(defaultMode);
+  const [mode, setMode] = useState<MuscleMode>(defaultMode);
 
-  const [view, setView] =
-    useState<MuscleView>(defaultView);
+  const [view, setView] = useState<MuscleView>(defaultView);
 
-  const [internalValue, setInternalValue] =
-    useState<MuscleId[]>([]);
+  const [internalValue, setInternalValue] = useState<MuscleId[]>([]);
 
   const selectedMuscles = value ?? internalValue;
 
-  const SvgComponent =
-    MUSCLE_MAP_ASSETS[gender][mode][view];
+  const SvgComponent = MUSCLE_MAP_ASSETS[gender][mode][view];
 
   const updateSelection = (muscles: MuscleId[]) => {
     if (value === undefined) {
@@ -72,15 +66,10 @@ export const MuscleMap = ({
   };
 
   return (
-    <section
-      className={`flex min-w-0 flex-col gap-4 ${className}`}
-    >
-      {/* Header */}
+    <section className={`flex min-w-0 flex-col gap-4 ${className}`}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-lg font-semibold">
-            Muscle Groups
-          </h3>
+          <h3 className="text-lg font-semibold">Muscle Groups</h3>
 
           <p className="text-sm text-neutral-500">
             Select muscles to explore exercises.
@@ -98,7 +87,6 @@ export const MuscleMap = ({
         </Button>
       </div>
 
-      {/* Controls */}
       <MuscleMapControls
         gender={gender}
         mode={mode}
@@ -108,7 +96,6 @@ export const MuscleMap = ({
         onViewChange={setView}
       />
 
-      {/* Anatomy */}
       <MuscleMapFigure
         key={`${gender}-${mode}-${view}`}
         component={SvgComponent}

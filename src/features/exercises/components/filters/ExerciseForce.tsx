@@ -1,6 +1,6 @@
 import { Select } from "antd";
 
-import type { ExerciseForce as Force } from "../types/exercise.types";
+import type { ExerciseForce as Force } from "@/features/exercises/types/exercise.types";
 
 type ForceValue = Force | "ALL";
 

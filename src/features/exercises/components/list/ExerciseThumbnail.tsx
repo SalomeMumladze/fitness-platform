@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dumbbell } from "lucide-react";
 
-import { getExerciseGradient } from "../constants/exercise.constants";
+import { getExerciseGradient } from "@/features/exercises/constants/exercise.constants";
 
 interface ExerciseThumbnailProps {
   name: string;

@@ -1,6 +1,6 @@
 import { Select } from "antd";
 
-import type { ExerciseLocation } from "../types/exercise.types";
+import type { ExerciseLocation } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseLocationsProps {
   value: ExerciseLocation[];

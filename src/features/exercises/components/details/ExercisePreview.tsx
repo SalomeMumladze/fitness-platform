@@ -2,9 +2,9 @@ import { useState } from "react";
 import { theme } from "antd";
 import { Play, ImageIcon } from "lucide-react";
 
-import { ExerciseThumbnail } from "../ExerciseThumbnail";
+import { ExerciseThumbnail } from "../list/ExerciseThumbnail";
 
-import type { ExerciseMedia } from "../../types/exercise.types";
+import type { ExerciseMedia } from "@/features/exercises/types/exercise.types";
 
 interface ExercisePreviewProps {
   name: string;

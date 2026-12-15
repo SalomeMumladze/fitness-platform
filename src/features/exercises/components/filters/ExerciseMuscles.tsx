@@ -2,11 +2,11 @@ import { Select } from "antd";
 
 import {
   useGetExerciseMusclesQuery,
-} from "../api/exercisesApi";
+} from "@/features/exercises/api/exercisesApi";
 
 import type {
   Language,
-} from "../types/exercise.types";
+} from "@/features/exercises//types/exercise.types";
 
 interface ExerciseMusclesProps {
   language: Language;

@@ -1,6 +1,6 @@
 import { Select } from "antd";
 
-import type { ExerciseDifficulty as Difficulty } from "../types/exercise.types";
+import type { ExerciseDifficulty as Difficulty } from "@/features/exercises/types/exercise.types";
 
 type DifficultyValue = Difficulty | "ALL";
 

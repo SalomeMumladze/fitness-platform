@@ -1,15 +1,27 @@
+import type { ReactNode } from "react";
+
 import { Badge, Button, Input } from "antd";
-import { Search, RotateCcw, Filter } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 
 import { ViewSwitcher } from "./ViewSwitcher";
+import { FilterPopover } from "./FilterPopover";
 
 import type { ListView } from "@/shared/types/view.types";
+
+interface ToolbarFilter {
+  open: boolean;
+  count: number;
+  content: ReactNode;
+
+  onOpenChange: (open: boolean) => void;
+  onSubmit: () => void;
+  onReset: () => void;
+}
 
 interface ListToolbarProps {
   search: string;
   view: ListView;
   total: number;
-  activeFilterCount: number;
   isFetching: boolean;
 
   searchPlaceholder: string;
@@ -18,15 +30,15 @@ interface ListToolbarProps {
 
   onSearchChange: (value: string) => void;
   onViewChange: (view: ListView) => void;
-  onOpenFilters: () => void;
-  onReset: () => void;
+
+  filter?: ToolbarFilter;
+  sortContent?: ReactNode;
 }
 
 export const ListToolbar = ({
   search,
   view,
   total,
-  activeFilterCount,
   isFetching,
 
   searchPlaceholder,
@@ -35,55 +47,92 @@ export const ListToolbar = ({
 
   onSearchChange,
   onViewChange,
-  onOpenFilters,
-  onReset,
+
+  filter,
+  sortContent,
 }: ListToolbarProps) => {
+  const resultLabel = total === 1 ? singularLabel : pluralLabel;
+
   return (
     <div className="space-y-4">
-      {/* Search and mobile filter controls */}
-      <div className="flex items-center gap-3">
+      {/* Search and filters */}
+      <div className="flex min-w-0 items-center gap-2">
         <Input
           size="large"
-          prefix={<Search size={18} />}
+          prefix={<Search size={18} className="text-slate-400" />}
           placeholder={searchPlaceholder}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           allowClear
           maxLength={100}
-          className="flex-1"
+          className="min-w-0 flex-1"
         />
 
-        <div className="md:hidden">
-          <Badge count={activeFilterCount}>
-            <Button
-              size="large"
-              aria-label="Open filters"
-              icon={<Filter size={18} />}
-              onClick={onOpenFilters}
-            />
+        {filter && (
+          <Badge count={filter.count}>
+            <FilterPopover
+              open={filter.open}
+              onOpenChange={filter.onOpenChange}
+              onReset={filter.onReset}
+              onSubmit={filter.onSubmit}
+              submitLabel={`Show ${pluralLabel}`}
+              trigger={
+                <Button
+                  size="large"
+                  type={filter.count > 0 ? "primary" : "default"}
+                  aria-label="Open filters"
+                  aria-expanded={filter.open}
+                  icon={<SlidersHorizontal size={18} />}
+                >
+                  <span className="hidden sm:inline">Filters</span>
+                </Button>
+              }
+            >
+              {filter.content}
+            </FilterPopover>
           </Badge>
-        </div>
+        )}
       </div>
 
-      {/* Results and layout controls */}
+      {/* Results and display controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span aria-live="polite" className="text-sm text-gray-500">
-          {isFetching
-            ? `Updating ${pluralLabel}...`
-            : `${total} ${total === 1 ? singularLabel : pluralLabel}`}
-        </span>
+        <div className="flex items-center gap-3">
+          <span
+            aria-live="polite"
+            className="whitespace-nowrap text-sm text-slate-500"
+          >
+            <span className="font-semibold text-slate-900">
+              {total.toLocaleString()}
+            </span>{" "}
+            {resultLabel}
+          </span>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden md:block">
-            <Button
-              type="text"
-              icon={<RotateCcw size={16} />}
-              onClick={onReset}
-              disabled={!activeFilterCount && !search}
+          {isFetching && (
+            <span
+              role="status"
+              className="flex items-center gap-2 text-xs text-slate-400"
             >
-              Reset filters
-            </Button>
-          </div>
+              <span
+                aria-hidden="true"
+                className="
+                  size-3 animate-spin rounded-full
+                  border-2 border-slate-200 border-t-blue-600
+                "
+              />
+
+              <span className="sr-only lg:not-sr-only">Updating...</span>
+            </span>
+          )}
+        </div>
+
+        <div className="ml-auto flex items-center gap-3">
+          {sortContent && (
+            <>
+              {sortContent}
+
+              <div aria-hidden="true" className="h-6 w-px bg-slate-200" />
+            </>
+          )}
 
           <ViewSwitcher value={view} onChange={onViewChange} />
         </div>

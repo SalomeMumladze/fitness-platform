@@ -1,6 +1,6 @@
 import { Select } from "antd";
 
-import type { ExerciseMuscleRole as MuscleRole } from "../types/exercise.types";
+import type { ExerciseMuscleRole as MuscleRole } from "@/features/exercises/types/exercise.types";
 
 type MuscleRoleValue = MuscleRole | "ALL";
 

@@ -102,7 +102,7 @@ export const MuscleMapFigure = ({
   };
 
   return (
-    <div className="relative flex min-h-[360px] justify-center rounded-xl bg-neutral-50 p-5 dark:bg-neutral-900">
+    <div className="relative flex min-h-[360px] justify-center rounded-xl bg-[#f1f5f9] p-5 dark:bg-[#f1f5f9]">
       <div
         ref={containerRef}
         className="muscle-map w-full"
@@ -120,7 +120,7 @@ export const MuscleMapFigure = ({
       {hoveredMuscle && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-3 py-2 text-xs font-medium text-white shadow-lg dark:bg-neutral-700"
+          className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#f1f5f9] px-3 py-2 text-xs font-medium text-white shadow-lg dark:bg-neutral-700"
         >
           {MUSCLE_LABELS[hoveredMuscle]}
         </div>

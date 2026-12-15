@@ -1,6 +1,6 @@
 import { ExerciseCardSkeleton } from "./ExerciseCardSkeleton";
 
-import type { ExerciseView } from "../types/exercise.types";
+import type { ExerciseView } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseListSkeletonProps {
   view: ExerciseView;

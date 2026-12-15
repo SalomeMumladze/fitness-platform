@@ -2,7 +2,7 @@ import { Empty } from "antd";
 
 import { ExerciseCard } from "./ExerciseCard";
 
-import type { ExerciseListItem, ExerciseView } from "../types/exercise.types";
+import type { ExerciseListItem, ExerciseView } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseListProps {
   exercises: ExerciseListItem[];

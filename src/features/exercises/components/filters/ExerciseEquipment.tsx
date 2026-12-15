@@ -1,8 +1,8 @@
 import { Select } from "antd";
 
-import { useGetExerciseEquipmentQuery } from "../api/exercisesApi";
+import { useGetExerciseEquipmentQuery } from "@/features/exercises/api/exercisesApi";
 
-import type { Language } from "../types/exercise.types";
+import type { Language } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseEquipmentProps {
   language: Language;
