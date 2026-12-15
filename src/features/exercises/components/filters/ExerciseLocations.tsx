@@ -1,32 +1,40 @@
 import { Select } from "antd";
 
-import type { ExerciseLocation } from "@/features/exercises/types/exercise.types";
+import { EXERCISE_LOCATIONS } from "@/features/exercises/constants/exercise.constants";
+import { EXERCISE_TRANSLATIONS } from "@/features/exercises/constants/exercise.translations";
+
+import type {
+  Language,
+  ExerciseLocation,
+} from "@/features/exercises/types/exercise.types";
 
 interface ExerciseLocationsProps {
+  language: Language;
   value: ExerciseLocation[];
   onChange: (value: ExerciseLocation[]) => void;
 }
 
-const OPTIONS = [
-  { label: "Home", value: "HOME" },
-  { label: "Gym", value: "GYM" },
-  { label: "Outdoors", value: "OUTDOORS" },
-];
-
 export const ExerciseLocations = ({
+  language,
   value,
   onChange,
 }: ExerciseLocationsProps) => {
+  const t = EXERCISE_TRANSLATIONS[language];
+
+  const options = EXERCISE_LOCATIONS.map((location) => ({
+    label: t.location[location],
+    value: location,
+  }));
+
   return (
     <Select<ExerciseLocation[]>
       mode="multiple"
-      size="large"
       className="w-full"
-      aria-label="Workout locations"
-      placeholder="All locations"
+      aria-label={t.filters.location}
+      placeholder={t.placeholders.location}
       value={value}
       onChange={onChange}
-      options={OPTIONS}
+      options={options}
       maxTagCount="responsive"
       allowClear
     />

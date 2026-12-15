@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Button, Popover } from "antd";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
+
+import { useLanguage } from "@/features/language/hooks/useLanguage";
+import { COMMON_TRANSLATIONS } from "@/languages/constants/common.translations";
 
 interface FilterPopoverProps {
   open: boolean;
@@ -9,7 +12,7 @@ interface FilterPopoverProps {
   onSubmit?: () => void;
 
   children: ReactNode;
-  trigger: ReactNode;
+  trigger: ReactElement;
 
   title?: string;
   submitLabel?: string;
@@ -22,9 +25,18 @@ export const FilterPopover = ({
   onSubmit,
   children,
   trigger,
-  title = "Filters",
-  submitLabel = "Show results",
+  title,
+  submitLabel,
 }: FilterPopoverProps) => {
+  const { language } = useLanguage();
+
+  const t = COMMON_TRANSLATIONS[language];
+
+  const handleReset = () => {
+    onReset();
+    onOpenChange(false);
+  };
+
   const handleSubmit = () => {
     onSubmit?.();
     onOpenChange(false);
@@ -39,9 +51,9 @@ export const FilterPopover = ({
       destroyOnHidden
       title={
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <SlidersHorizontal size={18} />
+          <SlidersHorizontal size={18} className="text-slate-500" />
 
-          <span className="text-base font-semibold">{title}</span>
+          <span className="text-base font-semibold">{title ?? t.filters}</span>
         </div>
       }
       content={
@@ -52,13 +64,13 @@ export const FilterPopover = ({
             <Button
               className="flex-1"
               icon={<RotateCcw size={16} />}
-              onClick={onReset}
+              onClick={handleReset}
             >
-              Reset filters
+              {t.resetFilters}
             </Button>
 
             <Button type="primary" className="flex-1" onClick={handleSubmit}>
-              {submitLabel}
+              {submitLabel ?? t.showResults}
             </Button>
           </div>
         </div>

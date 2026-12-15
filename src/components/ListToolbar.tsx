@@ -6,12 +6,16 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { ViewSwitcher } from "./ViewSwitcher";
 import { FilterPopover } from "./FilterPopover";
 
+import { useLanguage } from "@/features/language/hooks/useLanguage";
+import { COMMON_TRANSLATIONS } from "@/languages/constants/common.translations";
+
 import type { ListView } from "@/shared/types/view.types";
 
 interface ToolbarFilter {
   open: boolean;
   count: number;
   content: ReactNode;
+  submitLabel?: string;
 
   onOpenChange: (open: boolean) => void;
   onSubmit: () => void;
@@ -24,7 +28,7 @@ interface ListToolbarProps {
   total: number;
   isFetching: boolean;
 
-  searchPlaceholder: string;
+  searchPlaceholder?: string;
   singularLabel: string;
   pluralLabel: string;
 
@@ -51,7 +55,13 @@ export const ListToolbar = ({
   filter,
   sortContent,
 }: ListToolbarProps) => {
-  const resultLabel = total === 1 ? singularLabel : pluralLabel;
+  const { language } = useLanguage();
+
+  const t = COMMON_TRANSLATIONS[language];
+  const locale = language === "KA" ? "ka-GE" : "en-US";
+
+  const resultLabel =
+    language === "KA" || total === 1 ? singularLabel : pluralLabel;
 
   return (
     <div className="space-y-4">
@@ -60,7 +70,8 @@ export const ListToolbar = ({
         <Input
           size="large"
           prefix={<Search size={18} className="text-slate-400" />}
-          placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder ?? t.search}
+          placeholder={searchPlaceholder ?? t.search}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           allowClear
@@ -75,16 +86,16 @@ export const ListToolbar = ({
               onOpenChange={filter.onOpenChange}
               onReset={filter.onReset}
               onSubmit={filter.onSubmit}
-              submitLabel={`Show ${pluralLabel}`}
+              submitLabel={filter.submitLabel ?? t.showResults}
               trigger={
                 <Button
                   size="large"
                   type={filter.count > 0 ? "primary" : "default"}
-                  aria-label="Open filters"
+                  aria-label={t.filters}
                   aria-expanded={filter.open}
                   icon={<SlidersHorizontal size={18} />}
                 >
-                  <span className="hidden sm:inline">Filters</span>
+                  <span className="hidden sm:inline">{t.filters}</span>
                 </Button>
               }
             >
@@ -102,7 +113,7 @@ export const ListToolbar = ({
             className="whitespace-nowrap text-sm text-slate-500"
           >
             <span className="font-semibold text-slate-900">
-              {total.toLocaleString()}
+              {total.toLocaleString(locale)}
             </span>{" "}
             {resultLabel}
           </span>
@@ -120,7 +131,7 @@ export const ListToolbar = ({
                 "
               />
 
-              <span className="sr-only lg:not-sr-only">Updating...</span>
+              <span className="sr-only lg:not-sr-only">{t.updating}</span>
             </span>
           )}
         </div>

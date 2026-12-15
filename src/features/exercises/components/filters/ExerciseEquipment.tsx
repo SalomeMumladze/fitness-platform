@@ -1,6 +1,7 @@
 import { Select } from "antd";
 
 import { useGetExerciseEquipmentQuery } from "@/features/exercises/api/exercisesApi";
+import { EXERCISE_TRANSLATIONS } from "@/features/exercises/constants/exercise.translations";
 
 import type { Language } from "@/features/exercises/types/exercise.types";
 
@@ -15,6 +16,8 @@ export const ExerciseEquipment = ({
   value,
   onChange,
 }: ExerciseEquipmentProps) => {
+  const t = EXERCISE_TRANSLATIONS[language];
+
   const {
     currentData: equipment = [],
     isFetching,
@@ -22,33 +25,26 @@ export const ExerciseEquipment = ({
   } = useGetExerciseEquipmentQuery(language);
 
   const options = [
-    {
-      label: language === "KA" ? "ინვენტარის გარეშე" : "Bodyweight",
-      value: "BODYWEIGHT",
-    },
-
-    ...equipment.map((item) => ({
-      label: item.name,
-      value: item.slug,
+    ...equipment.map(({ name, slug }) => ({
+      label: name,
+      value: slug,
     })),
   ];
 
   return (
     <Select<string[]>
       mode="multiple"
-      size="large"
       className="w-full"
-      aria-label="Equipment"
-      placeholder="All equipment"
+      aria-label={t.filters.equipment}
+      placeholder={t.placeholders.equipment}
       value={value}
       options={options}
       onChange={onChange}
       loading={isFetching}
       disabled={isError}
       status={isError ? "error" : undefined}
-      showSearch={{
-        optionFilterProp: "label",
-      }}
+      notFoundContent={isError ? t.common.loadError : t.common.noResults}
+      showSearch={{ optionFilterProp: "label" }}
       maxTagCount="responsive"
       allowClear
     />

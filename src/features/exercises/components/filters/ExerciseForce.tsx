@@ -1,30 +1,41 @@
 import { Select } from "antd";
 
-import type { ExerciseForce as Force } from "@/features/exercises/types/exercise.types";
+import { EXERCISE_TRANSLATIONS } from "@/features/exercises/constants/exercise.translations";
+
+import type {
+  Language,
+  ExerciseForce as Force,
+} from "@/features/exercises/types/exercise.types";
 
 type ForceValue = Force | "ALL";
 
 interface ExerciseForceProps {
+  language: Language;
   value: ForceValue;
   onChange: (value: ForceValue) => void;
 }
 
-const OPTIONS = [
-  { label: "All force types", value: "ALL" },
-  { label: "Push", value: "PUSH" },
-  { label: "Pull", value: "PULL" },
-  { label: "Static", value: "STATIC" },
-];
+export const ExerciseForce = ({
+  language,
+  value,
+  onChange,
+}: ExerciseForceProps) => {
+  const t = EXERCISE_TRANSLATIONS[language];
 
-export const ExerciseForce = ({ value, onChange }: ExerciseForceProps) => {
+  const options = Object.entries(t.force).map(([value, label]) => ({
+    label,
+    value,
+  }));
+
   return (
-    <Select<ForceValue>
-      size="large"
+    <Select<Force>
       className="w-full"
-      aria-label="Exercise force"
-      value={value}
-      onChange={onChange}
-      options={OPTIONS}
+      aria-label={t.filters.force}
+      placeholder={t.placeholders.force}
+      value={value === "ALL" ? undefined : value}
+      onChange={(value) => onChange(value ?? "ALL")}
+      options={options}
+      allowClear
     />
   );
 };

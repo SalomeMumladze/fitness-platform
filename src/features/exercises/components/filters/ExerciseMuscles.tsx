@@ -1,12 +1,8 @@
 import { Select } from "antd";
 
-import {
-  useGetExerciseMusclesQuery,
-} from "@/features/exercises/api/exercisesApi";
+import { useGetExerciseMusclesQuery } from "@/features/exercises/api/exercisesApi";
 
-import type {
-  Language,
-} from "@/features/exercises//types/exercise.types";
+import type { Language } from "@/features/exercises//types/exercise.types";
 
 interface ExerciseMusclesProps {
   language: Language;
@@ -33,10 +29,9 @@ export const ExerciseMuscles = ({
   return (
     <Select<string[]>
       mode="multiple"
-      size="large"
       className="w-full"
       aria-label="Muscle groups"
-      placeholder="All muscles"
+      placeholder={language === "KA" ? "აირჩიეთ კუნთები" : "Select muscles"}
       value={value}
       options={options}
       onChange={onChange}
