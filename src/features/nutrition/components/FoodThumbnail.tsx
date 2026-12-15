@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { theme } from "antd";
 
-import { FoodCategoryIcon } from "./FoodCategoryIcon";
+import { FoodCategoryIcon } from "./filters/FoodCategoryIcon";
 
 import {
   FOOD_CATEGORY_COLORS,

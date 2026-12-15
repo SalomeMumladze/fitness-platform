@@ -1,10 +1,11 @@
 import { Select, Typography } from "antd";
-import { LayoutGrid } from "lucide-react";
 
-import { useGetFoodCategoriesQuery } from "../api/food.api";
+import { useGetFoodCategoriesQuery } from "@/features/nutrition/api/food.api";
+import { FOOD_TRANSLATIONS } from "@/features/nutrition/constants/food.translations";
+
 import { FoodCategoryIcon } from "./FoodCategoryIcon";
 
-import type { Language } from "../types/food.types";
+import type { Language } from "@/features/nutrition/types/food.types";
 
 interface FoodCategoriesProps {
   language: Language;
@@ -17,23 +18,18 @@ export const FoodCategories = ({
   selectedCategory,
   onChange,
 }: FoodCategoriesProps) => {
+  const t = FOOD_TRANSLATIONS[language];
+
   const {
     currentData: categories = [],
     isFetching,
     isError,
   } = useGetFoodCategoriesQuery(language);
 
-  const options = [
-    {
-      label: language === "KA" ? "ყველა კატეგორია" : "All categories",
-      value: "ALL",
-    },
-
-    ...categories.map((category) => ({
-      label: category.name,
-      value: category.slug,
-    })),
-  ];
+  const options = categories.map(({ name, slug }) => ({
+    label: name,
+    value: slug,
+  }));
 
   const categoryMap = new Map(
     categories.map((category) => [category.slug, category]),
@@ -44,26 +40,26 @@ export const FoodCategories = ({
   );
 
   return (
-    <Select
-      showSearch
-      optionFilterProp="label"
+    <Select<string>
       className="w-full"
-      placeholder="Select category"
-      value={selectedCategory}
+      aria-label={t.filters.category}
+      placeholder={t.placeholders.category}
+      value={
+        selectedCategory === "ALL" ? undefined : selectedCategory || undefined
+      }
       options={options}
       loading={isFetching}
       status={isError ? "error" : undefined}
-      onChange={onChange}
+      notFoundContent={isError ? t.common.loadError : t.common.noResults}
+      onChange={(category) => onChange(category ?? "ALL")}
+      showSearch={{ optionFilterProp: "label" }}
+      allowClear
       optionRender={(option) => {
         const category = categoryMap.get(String(option.value));
 
         return (
           <div className="flex items-center gap-2">
-            {category ? (
-              <FoodCategoryIcon category={category} size={18} />
-            ) : (
-              <LayoutGrid size={18} />
-            )}
+            {category && <FoodCategoryIcon category={category} size={18} />}
 
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
 

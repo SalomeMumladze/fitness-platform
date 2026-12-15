@@ -2,7 +2,7 @@ import { Empty } from "antd";
 
 import { FoodCard } from "./FoodCard";
 
-import type { Food, FoodView } from "../types/food.types";
+import type { Food, FoodView } from "@/features/nutrition/types/food.types";
 
 interface FoodListProps {
   foods: Food[];

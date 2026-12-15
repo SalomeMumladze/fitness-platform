@@ -3,9 +3,9 @@ import { Package } from "lucide-react";
 import {
   FOOD_CATEGORY_ICONS,
   FOOD_CATEGORY_SLUG_ICONS,
-} from "../constants/food-icons.constants";
+} from "@/features/nutrition/constants/food-icons.constants";
 
-import type { FoodCategory } from "../types/food.types";
+import type { FoodCategory } from "@/features/nutrition/types/food.types";
 
 interface FoodCategoryIconProps {
   category: Pick<FoodCategory, "slug" | "icon">;

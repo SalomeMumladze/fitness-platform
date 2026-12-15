@@ -1,6 +1,6 @@
 import { Card, Skeleton } from "antd";
 
-import type { FoodView } from "../types/food.types";
+import type { FoodView } from "@/features/nutrition/types/food.types";
 
 interface FoodListSkeletonProps {
   view: FoodView;

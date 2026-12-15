@@ -4,14 +4,14 @@ import { BadgeCheck, Flame } from "lucide-react";
 import {
   FOOD_SOURCE_LABELS,
   MACRONUTRIENTS,
-} from "../constants/food.constants";
+} from "@/features/nutrition/constants/food.constants";
 
-import { formatNutrient } from "../utils/nutrition.utils";
+import { formatNutrient } from "@/features/nutrition/utils/nutrition.utils";
 
-import { FavoriteFoodButton } from "./FavoriteFoodButton";
-import { FoodThumbnail } from "./FoodThumbnail";
+import { FavoriteFoodButton } from "../FavoriteFoodButton";
+import { FoodThumbnail } from "../FoodThumbnail";
 
-import type { Food, FoodView } from "../types/food.types";
+import type { Food, FoodView } from "@/features/nutrition/types/food.types";
 
 interface FoodCardProps {
   food: Food;

@@ -65,7 +65,6 @@ export const ListToolbar = ({
 
   return (
     <div className="space-y-4">
-      {/* Search and filters */}
       <div className="flex min-w-0 items-center gap-2">
         <Input
           size="large"
