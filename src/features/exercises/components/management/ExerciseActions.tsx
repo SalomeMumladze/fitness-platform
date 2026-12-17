@@ -20,6 +20,7 @@ interface ExerciseActionsProps {
   options: ExerciseFormOptions;
   onDeleted?: () => void;
   onVisibilityChanged?: () => void;
+  editDisabled?: boolean;
 }
 
 export const ExerciseActions = ({
@@ -27,6 +28,7 @@ export const ExerciseActions = ({
   options,
   onDeleted,
   onVisibilityChanged,
+  editDisabled,
 }: ExerciseActionsProps) => {
   const { message, modal } = App.useApp();
 
@@ -110,15 +112,17 @@ export const ExerciseActions = ({
   return (
     <div className="flex items-center gap-2">
       <Button
+        shape="round"
         icon={<Pencil size={16} />}
         onClick={() => setEditOpen(true)}
-        disabled={isLoading}
+        disabled={isLoading || editDisabled}
       >
         Edit exercise
       </Button>
 
       <Dropdown
         trigger={["click"]}
+        placement="bottomRight"
         menu={{
           items,
           onClick: ({ key, domEvent }) => {
@@ -130,7 +134,6 @@ export const ExerciseActions = ({
         }}
       >
         <Button
-          type="text"
           shape="circle"
           loading={isLoading}
           aria-label="Exercise actions"

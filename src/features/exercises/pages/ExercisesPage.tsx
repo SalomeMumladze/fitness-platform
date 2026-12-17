@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Alert, Button, Pagination } from "antd";
 import { generatePath, useLocation, useNavigate } from "react-router-dom";
 
@@ -17,9 +17,8 @@ import { MuscleMap } from "../components/muscle-map/MuscleMap";
 
 import { ExerciseModal } from "../components/management/ExerciseModal";
 import { AddExerciseButton } from "../components/management/AddExerciseButton";
-
-import type { MuscleId } from "../components/muscle-map/muscle-map.types";
 import type { ExerciseScope } from "../types/exercise-management.types";
+import { useGetMuscleHierarchyQuery } from "../api/exercisesApi";
 
 export const ExercisesPage = () => {
   const navigate = useNavigate();
@@ -60,6 +59,13 @@ export const ExercisesPage = () => {
     isError,
     refetch,
   } = useExercises();
+  const { currentData: muscleGroups } = useGetMuscleHierarchyQuery(language);
+  const muscles = useMemo(
+    () =>
+      muscleGroups?.flatMap(({ children, ...group }) => [group, ...children]) ??
+      [],
+    [muscleGroups],
+  );
 
   const total = pagination?.total ?? 0;
 
@@ -118,7 +124,8 @@ export const ExercisesPage = () => {
           "
         >
           <MuscleMap
-            value={filters.muscle as MuscleId[]}
+            muscles={muscles}
+            value={filters.muscle}
             onChange={(muscle) => updateFilters({ muscle })}
             defaultGender="female"
             defaultMode="basic"

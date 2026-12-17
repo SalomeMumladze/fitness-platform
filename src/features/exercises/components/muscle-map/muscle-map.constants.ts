@@ -12,7 +12,7 @@ export const MUSCLE_LABELS = {
   forearms: "Forearms",
   abdominals: "Abdominals",
   obliques: "Obliques",
-  quads: "Quadriceps",
+  quadriceps: "Quadriceps",
   calves: "Calves",
   hamstrings: "Hamstrings",
   glutes: "Glutes",
@@ -57,7 +57,25 @@ export const MUSCLE_LABELS = {
 
   gastrocnemius: "Gastrocnemius",
   tibialis: "Tibialis",
-  soleus: "Soleus",
+  soleus: "Soleus", // Additional muscle groups
+  shoulders: "Shoulders",
+  adductors: "Adductors",
+  abductors: "Hip Abductors",
+  "hip-flexors": "Hip Flexors",
+  "rotator-cuff": "Rotator Cuff",
+  "pelvic-floor": "Pelvic Floor",
+
+  // Additional advanced muscles
+  "serratus-anterior": "Serratus Anterior",
+  rhomboids: "Rhomboids",
+  "erector-spinae": "Erector Spinae",
+  "gluteus-minimus": "Gluteus Minimus",
+  "transverse-abdominis": "Transverse Abdominis",
+  brachialis: "Brachialis",
+  brachioradialis: "Brachioradialis",
+  "vastus-intermedius": "Vastus Intermedius",
+  diaphragm: "Diaphragm",
+  "tensor-fasciae-latae": "Tensor Fasciae Latae",
 } as const;
 
 export const MUSCLE_ID_ALIASES: Record<string, string> = {

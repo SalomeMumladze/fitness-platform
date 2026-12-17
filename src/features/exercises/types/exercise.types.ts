@@ -186,6 +186,4 @@ export interface GetExercisesParams {
 export interface GetExerciseDetailsParams {
   id: string;
   language: Language;
-  ownerId: string | null;
-  isActive: boolean;
 }

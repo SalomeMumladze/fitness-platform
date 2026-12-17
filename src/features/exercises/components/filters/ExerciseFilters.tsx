@@ -51,19 +51,33 @@ export const ExerciseFilters = ({
         />
       </FilterField>
 
-      <FilterField label={t.muscle}>
-        <ExerciseMuscles
-          language={language}
-          value={filters.muscle}
-          onChange={(muscle) => onChange({ muscle })}
-        />
-      </FilterField>
-
       <FilterField label={t.equipment}>
         <ExerciseEquipment
           language={language}
           value={filters.equipment}
           onChange={(equipment) => onChange({ equipment })}
+        />
+      </FilterField>
+
+      <FilterField
+        label={language === "KA" ? "კუნთების ჯგუფები" : "Muscle Groups"}
+      >
+        <ExerciseMuscles
+          language={language}
+          level="GROUP"
+          value={filters.muscle}
+          onChange={(muscle) => onChange({ muscle })}
+        />
+      </FilterField>
+
+      <FilterField
+        label={language === "KA" ? "ანატომიური კუნთები" : "Anatomical Muscles"}
+      >
+        <ExerciseMuscles
+          language={language}
+          level="ANATOMICAL"
+          value={filters.muscle}
+          onChange={(muscle) => onChange({ muscle })}
         />
       </FilterField>
 

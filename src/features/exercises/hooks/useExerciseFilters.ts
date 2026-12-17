@@ -20,6 +20,7 @@ import {
   EXERCISE_LOCATIONS,
   EXERCISE_MECHANICS,
   EXERCISE_FORCES,
+  EXERCISE_VISIBILITIES,
   EXERCISE_SORT_OPTIONS,
   EXERCISE_VIEW_OPTIONS,
 } from "../constants/exercise.constants";
@@ -33,7 +34,6 @@ export const useExerciseFilters = () => {
     ...DEFAULT_EXERCISE_FILTERS,
 
     search: getStringParam(params, "search"),
-
     category: getStringParam(params, "category") || "ALL",
 
     muscle: getArrayParam(params, "muscle").filter((value) => value !== "ALL"),
@@ -62,9 +62,17 @@ export const useExerciseFilters = () => {
 
     force: getEnumParam(params, "force", EXERCISE_FORCES, "ALL"),
 
+    visibility: getEnumParam(
+      params,
+      "visibility",
+      EXERCISE_VISIBILITIES,
+      "ALL",
+    ),
+
     sort:
       EXERCISE_SORT_OPTIONS.find((value) => value === params.get("sort")) ??
       null,
+
     favoritesOnly: getBooleanParam(params, "favoritesOnly", false),
     customOnly: getBooleanParam(params, "customOnly", false),
   };
@@ -79,7 +87,6 @@ export const useExerciseFilters = () => {
   );
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-
   const [draftFilters, setDraftFilters] = useState<ExerciseFilters>(filters);
 
   const updateFilters = (values: Partial<ExerciseFilters>) => {
@@ -157,8 +164,9 @@ export const useExerciseFilters = () => {
     filters.location.length > 0,
     filters.mechanic !== "ALL",
     filters.force !== "ALL",
-    Number(Boolean(filters.favoritesOnly)) +
-      Number(Boolean(filters.customOnly)),
+    filters.visibility !== "ALL",
+    filters.favoritesOnly,
+    filters.customOnly,
   ].filter(Boolean).length;
 
   return {

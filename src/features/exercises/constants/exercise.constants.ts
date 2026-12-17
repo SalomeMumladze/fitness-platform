@@ -23,6 +23,8 @@ export const EXERCISE_SORT_OPTIONS = ["NAME_ASC", "NAME_DESC"] as const;
 
 export const EXERCISE_VIEW_OPTIONS = ["grid", "list"] as const;
 
+export const EXERCISE_VISIBILITIES = ["ACTIVE", "HIDDEN", "ALL"] as const;
+
 export const DEFAULT_EXERCISE_FILTERS: ExerciseFilters = {
   search: "",
   category: "ALL",
@@ -37,6 +39,7 @@ export const DEFAULT_EXERCISE_FILTERS: ExerciseFilters = {
   sort: null,
   favoritesOnly: false,
   customOnly: false,
+  visibility: "ACTIVE",
 };
 
 export const DEFAULT_EXERCISE_VIEW: ExerciseView = "grid";

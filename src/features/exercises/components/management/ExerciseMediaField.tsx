@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { App, Button, Upload } from "antd";
-import { ImagePlus, Video, Trash2, UploadCloud } from "lucide-react";
+import { App, Button, Tooltip, Upload, theme } from "antd";
+import { ImagePlus, Video, Trash2, RefreshCw } from "lucide-react";
 
 import { EXERCISE_MEDIA_CONFIG } from "../../constants/exercise-media.constants";
 
@@ -24,18 +24,18 @@ export const ExerciseMediaField = ({
   onRemove,
 }: ExerciseMediaFieldProps) => {
   const { message } = App.useApp();
+  const { token } = theme.useToken();
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const config = EXERCISE_MEDIA_CONFIG[type];
   const isImage = type === "IMAGE";
-
-  const maxSizeMB = config.MAX_SIZE / (1024 * 1024);
+  const label = isImage ? "image" : "video";
+  const Icon = isImage ? ImagePlus : Video;
+  const src = file ? previewUrl : existingUrl;
+  const maxSize = config.MAX_SIZE / (1024 * 1024);
   const formats = isImage ? "JPG, PNG, WEBP" : "MP4";
 
-  const src = file ? previewUrl : existingUrl;
-
-  // Create and release local media preview.
   useEffect(() => {
     if (!file) {
       setPreviewUrl(null);
@@ -43,101 +43,124 @@ export const ExerciseMediaField = ({
     }
 
     const url = URL.createObjectURL(file);
-
     setPreviewUrl(url);
 
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  const uploadProps = {
+    accept: config.ACCEPT,
+    disabled,
+    showUploadList: false,
+    beforeUpload: (selectedFile: File) => {
+      if (!(config.TYPES as readonly string[]).includes(selectedFile.type)) {
+        message.error(`Allowed formats: ${formats}`);
+      } else if (selectedFile.size > config.MAX_SIZE) {
+        message.error(`Maximum file size: ${maxSize} MB`);
+      } else {
+        onChange(selectedFile);
+      }
+
+      return Upload.LIST_IGNORE;
+    },
+  };
+
   return (
     <div className="min-w-0 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">
-          {isImage ? "Exercise image" : "Exercise video"}
-        </span>
-
-        {src && (
-          <Button
-            type="text"
-            danger
-            size="small"
-            disabled={disabled}
-            icon={<Trash2 size={16} />}
-            onClick={onRemove}
-            aria-label={`Remove ${type.toLowerCase()}`}
-          />
-        )}
+        <span className="text-sm font-medium">Exercise {label}</span>
+        <span className="text-xs text-gray-400">Optional</span>
       </div>
 
-      {src && (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
-          {isImage ? (
-            <img
-              src={src}
-              alt="Exercise preview"
-              className="aspect-square w-full object-contain"
-            />
-          ) : (
-            <video
-              src={src}
-              controls
-              playsInline
-              preload="metadata"
-              className="aspect-square w-full object-contain"
-            />
-          )}
+      {src ? (
+        <div
+          className="overflow-hidden rounded-xl border"
+          style={{ borderColor: token.colorBorderSecondary }}
+        >
+          <div
+            className="relative h-44"
+            style={{ backgroundColor: token.colorFillQuaternary }}
+          >
+            {isImage ? (
+              <img
+                src={src}
+                alt="Exercise preview"
+                className="size-full object-contain"
+              />
+            ) : (
+              <video
+                src={src}
+                controls
+                playsInline
+                preload="metadata"
+                className="size-full object-contain"
+              />
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 p-3">
+            <Icon size={20} className="shrink-0 text-gray-400" />
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-medium">
+                {file?.name ?? `Current ${label}`}
+              </p>
+
+              <p className="text-xs text-gray-400">
+                {file
+                  ? `${(file.size / 1048576).toFixed(2)} MB`
+                  : "Uploaded file"}
+              </p>
+            </div>
+
+            <Upload {...uploadProps}>
+              <Tooltip title="Replace file">
+                <Button
+                  type="text"
+                  shape="circle"
+                  disabled={disabled}
+                  aria-label={`Replace ${label}`}
+                  icon={<RefreshCw size={16} />}
+                />
+              </Tooltip>
+            </Upload>
+
+            <Tooltip title="Remove file">
+              <Button
+                type="text"
+                shape="circle"
+                danger
+                disabled={disabled}
+                aria-label={`Remove ${label}`}
+                icon={<Trash2 size={16} />}
+                onClick={onRemove}
+              />
+            </Tooltip>
+          </div>
         </div>
+      ) : (
+        <Upload.Dragger {...uploadProps}>
+          <div className="flex h-44 flex-col items-center justify-center gap-3">
+            <div
+              className="flex size-12 items-center justify-center rounded-xl"
+              style={{ backgroundColor: token.colorFillSecondary }}
+            >
+              <Icon size={24} strokeWidth={1.5} />
+            </div>
+
+            <div>
+              <p className="text-sm font-medium">Upload {label}</p>
+              <p className="text-xs text-gray-500">
+                Click or drag and drop
+              </p>
+            </div>
+
+            <span className="text-xs text-gray-400">
+              {formats} · Max {maxSize} MB
+            </span>
+          </div>
+        </Upload.Dragger>
       )}
-
-      <Upload.Dragger
-        accept={config.ACCEPT}
-        disabled={disabled}
-        multiple={false}
-        maxCount={1}
-        showUploadList={false}
-        beforeUpload={(selectedFile) => {
-          const allowedTypes: readonly string[] = config.TYPES;
-
-          // Validate file format.
-          if (!allowedTypes.includes(selectedFile.type)) {
-            message.error(`Allowed formats: ${formats}`);
-
-            return Upload.LIST_IGNORE;
-          }
-
-          // Validate file size.
-          if (selectedFile.size > config.MAX_SIZE) {
-            message.error(`Maximum file size: ${maxSizeMB} MB`);
-
-            return Upload.LIST_IGNORE;
-          }
-
-          // Store the file until form submission.
-          onChange(selectedFile);
-
-          return Upload.LIST_IGNORE;
-        }}
-      >
-        <div className="flex flex-col items-center gap-2 px-2 py-4">
-          {src ? (
-            <UploadCloud size={24} className="text-neutral-500" />
-          ) : isImage ? (
-            <ImagePlus size={28} className="text-neutral-400" />
-          ) : (
-            <Video size={28} className="text-neutral-400" />
-          )}
-
-          <span className="text-sm font-medium">
-            {src
-              ? "Replace file"
-              : `Click or drag ${isImage ? "image" : "video"}`}
-          </span>
-
-          <span className="text-xs text-neutral-500">
-            {formats} · Max {maxSizeMB} MB
-          </span>
-        </div>
-      </Upload.Dragger>
     </div>
   );
 };

@@ -11,6 +11,7 @@ import type {
   GetExerciseDetailsParams,
   ExerciseMedia,
 } from "../types/exercise.types";
+import type { MuscleGroup } from "../components/muscle-map/MuscleMapFigure";
 
 import type { UploadExerciseMediaParams } from "../types/exercise-media.types";
 
@@ -31,6 +32,13 @@ export const exercisesApi = api
       getExerciseCategories: builder.query<ExerciseCategory[], Language>({
         query: (language) => ({
           url: "/exercises/categories",
+          params: { language },
+        }),
+      }),
+
+      getMuscleHierarchy: builder.query<MuscleGroup[], string>({
+        query: (language) => ({
+          url: "/exercises/muscles/hierarchy",
           params: { language },
         }),
       }),
@@ -89,6 +97,7 @@ export const exercisesApi = api
 export const {
   useGetExercisesQuery,
   useGetExerciseCategoriesQuery,
+  useGetMuscleHierarchyQuery,
   useGetExerciseEquipmentQuery,
   useGetExerciseMusclesQuery,
   useGetExerciseByIdQuery,

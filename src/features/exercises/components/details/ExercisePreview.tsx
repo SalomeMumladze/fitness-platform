@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Button, Card, theme } from "antd";
-import { Play, Pause, Video, Repeat } from "lucide-react";
+import { Button, Card, Spin, theme } from "antd";
+import { Play, Pause, Video } from "lucide-react";
 
 import { ExerciseThumbnail } from "../list/ExerciseThumbnail";
 
@@ -20,35 +20,37 @@ export const ExercisePreview = ({
   category,
 }: ExercisePreviewProps) => {
   const { token } = theme.useToken();
-
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
-  const preview = media
-    .filter(({ type }) => type === "VIDEO")
-    .sort(
-      (a, b) =>
-        Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder,
-    )[0];
+  const sortedMedia = [...media].sort(
+    (a, b) =>
+      Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder,
+  );
 
-  const hasError = Boolean(preview && failedUrl === preview.url);
+  const video = sortedMedia.find(({ type }) => type === "VIDEO");
+  const image = sortedMedia.find(({ type }) => type === "IMAGE");
 
-  const isPlaying = Boolean(preview && playingUrl === preview.url);
+  const hasError = Boolean(video && failedUrl === video.url);
+  const showVideo = Boolean(video && !hasError);
+  const isPlaying = Boolean(video && playingUrl === video.url);
+  const isLoading = Boolean(showVideo && loadedUrl !== video?.url);
 
   const togglePlayback = async () => {
-    const video = videoRef.current;
+    const element = videoRef.current;
 
-    if (!video) return;
+    if (!element) return;
 
-    if (!video.paused) {
-      video.pause();
+    if (!element.paused) {
+      element.pause();
       return;
     }
 
     try {
-      await video.play();
+      await element.play();
     } catch {
       setPlayingUrl(null);
     }
@@ -56,110 +58,104 @@ export const ExercisePreview = ({
 
   return (
     <Card
-      className="overflow-hidden"
-      styles={{
-        body: { padding: 0 },
-      }}
+      className="overflow-hidden rounded-2xl!"
+      styles={{ body: { padding: 16 } }}
     >
-      {/* Header */}
-      <div className="flex items-center gap-3 p-4">
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div
+            style={{
+              color: token.colorPrimary,
+              backgroundColor: token.colorPrimaryBg,
+            }}
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl"
+          >
+            <Video size={21} />
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="font-semibold">Exercise demonstration</h3>
+
+            <p style={{ color: token.colorTextSecondary }} className="text-xs">
+              Watch the correct technique
+            </p>
+          </div>
+        </div>
+
         <div
+          aria-busy={isLoading}
           style={{
-            backgroundColor: token.colorFillSecondary,
+            backgroundColor: token.colorFillQuaternary,
           }}
-          className="
-            flex size-10 shrink-0 items-center
-            justify-center rounded-xl
-          "
+          className="relative flex aspect-4/5 w-full items-center justify-center overflow-hidden rounded-xl"
         >
-          <Video size={20} />
-        </div>
+          {video && showVideo ? (
+            <>
+              <video
+                key={video.url}
+                ref={videoRef}
+                src={video.url}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label={name}
+                onLoadedData={() => setLoadedUrl(video.url)}
+                onPlaying={() => {
+                  setLoadedUrl(video.url);
+                  setPlayingUrl(video.url);
+                }}
+                onPause={() => setPlayingUrl(null)}
+                onError={() => {
+                  setPlayingUrl(null);
+                  setFailedUrl(video.url);
+                }}
+                className={`size-full object-contain ${
+                  isLoading ? "opacity-0" : "opacity-100"
+                }`}
+              />
 
-        <div>
-          <h3 className="font-semibold">Exercise demonstration</h3>
+              {isLoading && (
+                <div
+                  role="status"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3"
+                >
+                  <Spin size="large" />
 
-          <p className="text-xs text-gray-500">Watch the correct technique</p>
-        </div>
-      </div>
-
-      {/* Video preview */}
-      <div
-        style={{
-          backgroundColor: token.colorFillQuaternary,
-          borderColor: token.colorBorderSecondary,
-        }}
-        className="
-          relative flex aspect-square w-full
-          items-center justify-center overflow-hidden
-          border-y
-        "
-      >
-        {!preview || hasError ? (
-          <>
+                  <span
+                    style={{ color: token.colorTextSecondary }}
+                    className="text-xs"
+                  >
+                    Loading demonstration...
+                  </span>
+                </div>
+              )}
+            </>
+          ) : (
             <ExerciseThumbnail
               name={name}
               muscle={muscle}
               category={category}
+              imageUrl={image?.url ?? video?.thumbnailUrl}
               iconSize={64}
               className="absolute inset-0 size-full"
             />
+          )}
+        </div>
 
-            <span
-              className="
-                absolute bottom-4 rounded-full
-                bg-black/30 px-3 py-1.5
-                text-xs text-white
-              "
-            >
-              {hasError ? "Video unavailable" : "No video available"}
-            </span>
-          </>
-        ) : (
-          <video
-            key={preview.url}
-            ref={videoRef}
-            src={preview.url}
-            poster={preview.thumbnailUrl ?? undefined}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            aria-label={name}
-            onPlaying={() => setPlayingUrl(preview.url)}
-            onPause={() => setPlayingUrl(null)}
-            onError={() => {
-              setPlayingUrl(null);
-              setFailedUrl(preview.url);
-            }}
-            className="size-full object-contain"
-          />
-        )}
-      </div>
-
-      {/* Playback controls */}
-      {preview && !hasError && (
-        <div
-          className="
-            flex items-center justify-between
-            gap-3 px-4 py-3
-          "
-        >
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            <Repeat size={15} />
-
-            <span>Continuous playback</span>
-          </div>
-
+        {showVideo && (
           <Button
-            aria-label={isPlaying ? "Pause video" : "Start video"}
+            block
+            disabled={isLoading}
+            aria-label={isPlaying ? "Pause video" : "Play video"}
             icon={isPlaying ? <Pause size={16} /> : <Play size={16} />}
             onClick={togglePlayback}
           >
-            {isPlaying ? "Pause" : "Start"}
+            {isPlaying ? "Pause" : "Play"}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </Card>
   );
 };

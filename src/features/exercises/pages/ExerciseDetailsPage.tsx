@@ -1,5 +1,12 @@
 import { Alert, Button, Result, Skeleton, Tag } from "antd";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  ChartNoAxesColumnIncreasing,
+  Layers,
+  Target,
+  BicepsFlexed,
+  MapPin,
+} from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import { PATHS } from "@/router/path";
@@ -51,12 +58,10 @@ export const ExerciseDetailsPage = () => {
 
   if (isLoading || (isFetching && !exercise)) {
     return (
-      <section className="mx-auto max-w-6xl space-y-6">
+      <section className="mx-auto w-full max-w-7xl space-y-6">
         <Skeleton.Button active />
-
-        <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <Skeleton.Node active style={{ width: "100%", height: 420 }} />
-
+        <div className="grid gap-6 lg:grid-cols-[minmax(280px,30%)_minmax(0,1fr)]">
+          <Skeleton.Node active style={{ width: "100%", height: 480 }} />
           <Skeleton active paragraph={{ rows: 12 }} />
         </div>
       </section>
@@ -99,40 +104,49 @@ export const ExerciseDetailsPage = () => {
   }
 
   const difficulty = DIFFICULTY_CONFIG[exercise.difficulty];
-
   const primaryMuscle = exercise.muscles.find(({ role }) => role === "PRIMARY");
-
-  const metadata = [
-    exercise.category.name,
-    exercise.mechanic && t.mechanic[exercise.mechanic],
-    exercise.force && t.force[exercise.force],
-    ...exercise.equipment.map(({ name }) => name),
-    ...exercise.locations.map((value) => t.location[value]),
-  ].filter(Boolean);
-
   const canManage = Boolean(permissions?.canEdit);
 
+  const metadata = [
+    {
+      key: "category",
+      label: exercise.category.name,
+      icon: Layers,
+    },
+    {
+      key: "mechanic",
+      label: exercise.mechanic && t.mechanic[exercise.mechanic],
+      icon: Target,
+    },
+    {
+      key: "force",
+      label: exercise.force && t.force[exercise.force],
+      icon: BicepsFlexed,
+    },
+    ...exercise.locations.map((value) => ({
+      key: `location-${value}`,
+      label: t.location[value],
+      icon: MapPin,
+    })),
+  ];
+
   return (
-    <section className="mx-auto w-full max-w-6xl space-y-6">
-      {/* Page navigation and management actions */}
+    <section className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="text" icon={<ArrowLeft size={18} />} onClick={goBack}>
           Back to exercises
         </Button>
-
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canManage && <ExerciseStatusTag isActive={exercise.isActive} />}
-
-          <FavoriteExerciseButton exerciseId={exercise.id} />
-
-          {/* {canManage && !isOptionsLoading && !isOptionsError && ( */}
+          <FavoriteExerciseButton exerciseId={exercise.id} showLabel />
+          {canManage && (
             <ExerciseActions
               exercise={exercise}
               options={options}
+              editDisabled={isOptionsLoading || isOptionsError}
               onDeleted={goBack}
-              onVisibilityChanged={goBack}
             />
-          {/* )} */}
+          )}
         </div>
       </div>
 
@@ -146,12 +160,10 @@ export const ExerciseDetailsPage = () => {
 
       <div
         className="
-          grid grid-cols-1 items-start gap-8
-          lg:grid-cols-[340px_minmax(0,1fr)]
-          xl:grid-cols-[380px_minmax(0,1fr)]
+          grid grid-cols-1 items-start gap-6
+          lg:grid-cols-[minmax(280px,30%)_minmax(0,1fr)]
         "
       >
-        {/* Exercise media */}
         <aside className="min-w-0 lg:sticky lg:top-6">
           <ExercisePreview
             key={exercise.id}
@@ -162,60 +174,52 @@ export const ExerciseDetailsPage = () => {
           />
         </aside>
 
-        {/* Exercise information */}
-        <article className="min-w-0 space-y-3">
-          <header className="space-y-4">
+        <article className="min-w-0 space-y-6">
+          <header className="space-y-3">
             {exercise.isCustom && (
-              <Tag color="blue" className="m-0">
+              <Tag color="blue" className="m-0!">
                 Custom exercise
               </Tag>
             )}
 
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            <h1
+              className="
+                text-3xl font-bold tracking-tight
+                sm:text-4xl xl:text-5xl
+              "
+            >
               {exercise.name}
             </h1>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Tag
                 color={difficulty.color}
-                className="m-0 rounded-full px-3 py-1"
+                className="m-0! rounded-full! px-3! py-1!"
               >
-                {t.difficulty[exercise.difficulty]}
+                <span className="inline-flex items-center gap-2">
+                  <ChartNoAxesColumnIncreasing size={15} />
+                  {t.difficulty[exercise.difficulty]}
+                </span>
               </Tag>
 
-              {metadata.map((label, index) => (
-                <Tag
-                  key={`${label}-${index}`}
-                  className="m-0 rounded-full px-3 py-1"
-                >
-                  {label}
-                </Tag>
-              ))}
+              {metadata.map(({ key, label, icon: Icon }) =>
+                label ? (
+                  <Tag
+                    color="blue"
+                    key={key}
+                    className="m-0! rounded-full! px-3! py-1!"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Icon size={15} />
+                      {label}
+                    </span>
+                  </Tag>
+                ) : null,
+              )}
             </div>
           </header>
 
-          {/* Target muscles */}
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold">Muscles worked</h2>
-
-            {exercise.muscles.length ? (
-              <div className="flex flex-wrap gap-2">
-                {exercise.muscles.map((muscle) => (
-                  <Tag
-                    key={`${muscle.id}-${muscle.role}`}
-                    color={muscle.role === "PRIMARY" ? "volcano" : undefined}
-                    className="m-0 rounded-lg px-3 py-1.5 text-sm"
-                  >
-                    {muscle.name}
-                  </Tag>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-neutral-500">No muscles specified.</p>
-            )}
-          </section>
-
-          <ExerciseContent exercise={exercise} />
+          <ExerciseContent key={exercise.id} exercise={exercise} />
         </article>
       </div>
     </section>

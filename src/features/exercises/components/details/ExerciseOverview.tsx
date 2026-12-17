@@ -1,4 +1,15 @@
-import { Card, Tag } from "antd";
+import { Tag, theme } from "antd";
+import {
+  Target,
+  Dumbbell,
+  ChartNoAxesColumnIncreasing,
+  Layers,
+} from "lucide-react";
+
+import { useLanguage } from "@/features/language/hooks/useLanguage";
+
+import { DIFFICULTY_CONFIG } from "../../constants/exercise.constants";
+import { EXERCISE_TRANSLATIONS } from "../../constants/exercise.translations";
 
 import type { ExerciseDetails } from "../../types/exercise.types";
 
@@ -6,63 +17,80 @@ interface ExerciseOverviewProps {
   exercise: ExerciseDetails;
 }
 
-// Convert enum values into readable labels.
-const formatLabel = (value: string) =>
-  value
-    .toLowerCase()
-    .replaceAll("_", " ")
-    .replace(/^\w/, (character) => character.toUpperCase());
-
 export const ExerciseOverview = ({ exercise }: ExerciseOverviewProps) => {
-  // Define the exercise metadata displayed in the overview.
+  const { token } = theme.useToken();
+  const { language } = useLanguage();
+
+  const t = EXERCISE_TRANSLATIONS[language];
+
+  const primaryMuscles = exercise.muscles
+    .filter(({ role }) => role === "PRIMARY")
+    .map(({ name }) => name)
+    .join(", ");
+
+  const equipment = exercise.equipment.map(({ name }) => name).join(", ");
+
+  const difficulty = DIFFICULTY_CONFIG[exercise.difficulty];
+
   const items = [
     {
-      label: "Category",
-      value: exercise.category.name,
-    },
-    {
-      label: "Difficulty",
-      value: formatLabel(exercise.difficulty),
-    },
-    {
-      label: "Mechanic",
-      value: exercise.mechanic
-        ? formatLabel(exercise.mechanic)
-        : "Not specified",
-    },
-    {
-      label: "Force",
-      value: exercise.force ? formatLabel(exercise.force) : "Not specified",
+      label: "Target muscle",
+      icon: Target,
+      value: primaryMuscles || "Not specified",
     },
     {
       label: "Equipment",
-      value:
-        exercise.equipment.map(({ name }) => name).join(", ") || "No equipment",
+      icon: Dumbbell,
+      value: equipment || "No equipment",
+    },
+    {
+      label: "Difficulty",
+      icon: ChartNoAxesColumnIncreasing,
+      value: (
+        <Tag color={difficulty.color} className="m-0!">
+          {t.difficulty[exercise.difficulty]}
+        </Tag>
+      ),
+    },
+    {
+      label: "Category",
+      icon: Layers,
+      value: exercise.category.name,
     },
   ];
 
   return (
-    <Card title="Overview">
-      {/* Exercise metadata */}
-      <div className="grid grid-cols-2 gap-5">
-        {items.map(({ label, value }) => (
-          <div key={label}>
-            <p className="text-xs text-gray-500">{label}</p>
-            <p className="mt-1 font-medium">{value}</p>
+    <div
+      style={{
+        backgroundColor: token.colorFillQuaternary,
+        borderColor: token.colorBorderSecondary,
+      }}
+      className="overflow-hidden rounded-xl border"
+    >
+      <div className="grid grid-cols-2 xl:grid-cols-4">
+        {items.map(({ label, icon: Icon, value }, index) => (
+          <div
+            key={label}
+            style={{
+              borderColor: token.colorBorderSecondary,
+            }}
+            className={`
+              min-w-0 space-y-2 p-4
+              ${index % 2 === 0 ? "border-r" : ""}
+              ${index < 2 ? "border-b xl:border-b-0" : ""}
+              ${index === 1 ? "xl:border-r" : ""}
+            `}
+          >
+            <Icon size={24} strokeWidth={1.8} color={token.colorPrimary} />
+
+            <p style={{ color: token.colorTextSecondary }} className="text-xs">
+              {label}
+            </p>
+
+            <div className="break-words text-sm font-semibold">{value}</div>
           </div>
         ))}
       </div>
-
-      {/* Supported workout locations */}
-      <div className="mt-5">
-        <p className="mb-2 text-xs text-gray-500">Workout locations</p>
-
-        <div className="flex flex-wrap gap-1">
-          {exercise.locations.map((location) => (
-            <Tag key={location}>{formatLabel(location)}</Tag>
-          ))}
-        </div>
-      </div>
-    </Card>
+    </div>
   );
 };

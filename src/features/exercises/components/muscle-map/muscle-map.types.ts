@@ -1,5 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import type { MUSCLE_LABELS } from "./muscle-map.constants";
+import type { MuscleOption } from "./MuscleMapFigure";
 
 export type MuscleId = keyof typeof MUSCLE_LABELS;
 
@@ -12,14 +13,14 @@ export type MuscleView = "front" | "back";
 export type MuscleSvg = ComponentType<SVGProps<SVGSVGElement>>;
 
 export interface MuscleMapProps {
-  value?: MuscleId[];
-  onChange?: (muscles: MuscleId[]) => void;
+  muscles: readonly MuscleOption[];
+
+  value?: string[];
+  onChange?: (muscles: string[]) => void;
 
   defaultGender?: MuscleGender;
   defaultMode?: MuscleMode;
   defaultView?: MuscleView;
-
-  className?: string;
 }
 
 export interface MuscleMapFigureProps {

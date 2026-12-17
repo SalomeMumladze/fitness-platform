@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-
 import { useLanguage } from "@/features/language/hooks/useLanguage";
-
 import { useGetExercisesQuery } from "../api/exercisesApi";
-
 import { useExerciseFilters } from "./useExerciseFilters";
-
 import {
   EXERCISE_PAGE_SIZE,
   EXERCISE_SEARCH_DELAY,

@@ -1,15 +1,11 @@
-import { Dumbbell, Layers3, Heart, ChevronRight } from "lucide-react";
+import { Dumbbell, ChevronRight } from "lucide-react";
 
 interface ExercisesPageHeaderProps {
   totalExercises: number;
-  totalMuscleGroups?: number;
-  totalFavorites?: number;
 }
 
 export const ExercisesPageHeader = ({
   totalExercises,
-  totalMuscleGroups,
-  totalFavorites,
 }: ExercisesPageHeaderProps) => {
   const stats = [
     {
@@ -17,18 +13,6 @@ export const ExercisesPageHeader = ({
       value: totalExercises,
       icon: Dumbbell,
       iconClassName: "text-emerald-600",
-    },
-    {
-      label: "Muscle Groups",
-      value: totalMuscleGroups,
-      icon: Layers3,
-      iconClassName: "text-teal-600",
-    },
-    {
-      label: "Favorites",
-      value: totalFavorites,
-      icon: Heart,
-      iconClassName: "text-rose-500",
     },
   ];
 

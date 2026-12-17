@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Spin } from "antd";
 import { Dumbbell } from "lucide-react";
 
 import { getExerciseGradient } from "@/features/exercises/constants/exercise.constants";
@@ -10,6 +11,7 @@ interface ExerciseThumbnailProps {
   category?: string;
   className?: string;
   iconSize?: number;
+  isLoading?: boolean;
 }
 
 export const ExerciseThumbnail = ({
@@ -19,11 +21,11 @@ export const ExerciseThumbnail = ({
   category,
   className = "",
   iconSize = 48,
+  isLoading = false,
 }: ExerciseThumbnailProps) => {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  const showImage = Boolean(imageUrl && imageUrl !== failedUrl);
-
+  const showImage = imageUrl && imageUrl !== failedUrl;
   const gradient = getExerciseGradient(muscle, category);
 
   return (
@@ -47,23 +49,32 @@ export const ExerciseThumbnail = ({
 
       {showImage ? (
         <img
-          src={imageUrl!}
+          src={imageUrl}
           alt={name}
           loading="lazy"
-          onError={() => setFailedUrl(imageUrl ?? null)}
-          className="absolute inset-0 h-full w-full object-cover"
+          onError={() => setFailedUrl(imageUrl)}
+          className="absolute inset-0 size-full object-cover"
         />
       ) : (
         <Dumbbell
           aria-hidden="true"
           size={iconSize}
           strokeWidth={1.5}
-          className="
-            relative text-white drop-shadow-sm
-            transition-transform duration-300
-            group-hover:scale-110
-          "
+          className="relative text-white drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
         />
+      )}
+
+      {isLoading && (
+        <div
+          role="status"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/30 backdrop-blur-sm"
+        >
+          <Spin size="large" />
+
+          <span className="text-xs font-medium text-white">
+            Loading video...
+          </span>
+        </div>
       )}
     </div>
   );

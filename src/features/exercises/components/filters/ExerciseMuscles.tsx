@@ -1,46 +1,89 @@
 import { Select } from "antd";
 
-import { useGetExerciseMusclesQuery } from "@/features/exercises/api/exercisesApi";
+import { useGetMuscleHierarchyQuery } from "@/features/exercises/api/exercisesApi";
+import { EXERCISE_TRANSLATIONS } from "@/features/exercises/constants/exercise.translations";
 
-import type { Language } from "@/features/exercises//types/exercise.types";
+import type { Language } from "@/features/exercises/types/exercise.types";
 
 interface ExerciseMusclesProps {
   language: Language;
+  level: "GROUP" | "ANATOMICAL";
   value: string[];
-  onChange: (value: string[]) => void;
+  onChange: (muscles: string[]) => void;
 }
 
 export const ExerciseMuscles = ({
   language,
+  level,
   value,
   onChange,
 }: ExerciseMusclesProps) => {
+  const t = EXERCISE_TRANSLATIONS[language];
+
   const {
-    currentData: muscles = [],
+    currentData: groups = [],
     isFetching,
     isError,
-  } = useGetExerciseMusclesQuery(language);
+  } = useGetMuscleHierarchyQuery(language);
 
-  const options = muscles.map((muscle) => ({
-    label: muscle.name,
-    value: muscle.slug,
+  const anatomical = groups.flatMap(({ children }) => children);
+
+  const isGroup = level === "GROUP";
+
+  const muscles = isGroup ? groups : anatomical;
+
+  const options = muscles.map(({ slug, name }) => ({
+    label: name,
+    value: slug,
   }));
+
+  const selected = value.filter((slug) =>
+    muscles.some((muscle) => muscle.slug === slug),
+  );
+
+  const handleChange = (values: string[]) => {
+    const remaining = value.filter(
+      (slug) => !muscles.some((muscle) => muscle.slug === slug),
+    );
+
+    const relatedSlugs = isGroup
+      ? anatomical
+          .filter(({ groupSlug }) => values.includes(groupSlug))
+          .map(({ slug }) => slug)
+      : anatomical
+          .filter(({ slug }) => values.includes(slug))
+          .map(({ groupSlug }) => groupSlug);
+
+    onChange([
+      ...new Set([
+        ...remaining.filter((slug) => !relatedSlugs.includes(slug)),
+        ...values,
+      ]),
+    ]);
+  };
+
+  const placeholder = isGroup
+    ? language === "KA"
+      ? "აირჩიეთ კუნთების ჯგუფები"
+      : "Select muscle groups"
+    : language === "KA"
+      ? "აირჩიეთ კონკრეტული კუნთები"
+      : "Select anatomical muscles";
 
   return (
     <Select<string[]>
       mode="multiple"
       className="w-full"
-      aria-label="Muscle groups"
-      placeholder={language === "KA" ? "აირჩიეთ კუნთები" : "Select muscles"}
-      value={value}
+      aria-label={placeholder}
+      placeholder={placeholder}
+      value={selected}
       options={options}
-      onChange={onChange}
+      onChange={handleChange}
       loading={isFetching}
       disabled={isError}
       status={isError ? "error" : undefined}
-      showSearch={{
-        optionFilterProp: "label",
-      }}
+      notFoundContent={isError ? t.common.loadError : t.common.noResults}
+      showSearch={{ optionFilterProp: "label" }}
       maxTagCount="responsive"
       allowClear
     />
