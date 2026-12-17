@@ -8,6 +8,7 @@ import type {
   UploadCustomExerciseMediaParams,
   DeleteCustomExerciseMediaParams,
 } from "../types/custom-exercise.types";
+import type { UpdateExerciseVisibilityParams } from "../types/exercise-management.types";
 
 export const customExerciseApi = api
   .enhanceEndpoints({
@@ -35,6 +36,18 @@ export const customExerciseApi = api
           url: `/exercises/custom/${id}`,
           method: "PATCH",
           body: data,
+        }),
+        invalidatesTags: ["Exercises", "ExerciseDetails"],
+      }),
+
+      updateCustomExerciseVisibility: builder.mutation<
+        CustomExerciseResponse,
+        UpdateExerciseVisibilityParams
+      >({
+        query: ({ id, isActive }) => ({
+          url: `/exercises/custom/${id}/visibility`,
+          method: "PATCH",
+          body: { isActive },
         }),
         invalidatesTags: ["Exercises", "ExerciseDetails"],
       }),
@@ -103,6 +116,7 @@ export const customExerciseApi = api
   });
 
 export const {
+  useUpdateCustomExerciseVisibilityMutation,
   useCreateCustomExerciseMutation,
   useUpdateCustomExerciseMutation,
   useDeleteCustomExerciseMutation,

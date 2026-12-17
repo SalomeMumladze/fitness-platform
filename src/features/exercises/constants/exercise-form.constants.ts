@@ -1,6 +1,6 @@
 import type { CustomExerciseValues } from "../types/custom-exercise.types";
 
-export const INITIAL_CUSTOM_EXERCISE_VALUES: CustomExerciseValues = {
+export const INITIAL_EXERCISE_VALUES: CustomExerciseValues = {
   name: "",
   description: "",
   categoryId: "",

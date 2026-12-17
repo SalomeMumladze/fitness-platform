@@ -6,7 +6,7 @@ import { EXERCISE_MEDIA_CONFIG } from "../../constants/exercise-media.constants"
 
 import type { CustomExerciseMediaType } from "../../types/custom-exercise.types";
 
-interface CustomExerciseMediaFieldProps {
+interface ExerciseMediaFieldProps {
   type: CustomExerciseMediaType;
   file: File | null;
   existingUrl?: string | null;
@@ -15,14 +15,14 @@ interface CustomExerciseMediaFieldProps {
   onRemove: () => void;
 }
 
-export const CustomExerciseMediaField = ({
+export const ExerciseMediaField = ({
   type,
   file,
   existingUrl,
   disabled,
   onChange,
   onRemove,
-}: CustomExerciseMediaFieldProps) => {
+}: ExerciseMediaFieldProps) => {
   const { message } = App.useApp();
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);

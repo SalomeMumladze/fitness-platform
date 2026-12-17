@@ -9,6 +9,7 @@ import type {
   EXERCISE_FORCES,
   EXERCISE_SORT_OPTIONS,
 } from "../constants/exercise.constants";
+import type { ExerciseVisibility } from "./exercise-management.types";
 
 export type { Language };
 
@@ -55,6 +56,7 @@ export interface ExerciseFilters {
   sort?: ExerciseSort | null;
   favoritesOnly?: boolean;
   customOnly?: boolean;
+  visibility: ExerciseVisibility;
 }
 
 export interface ExerciseSearchParams extends ExerciseFilters {
@@ -118,7 +120,10 @@ export interface ExerciseDetails {
   tips: string[];
   commonMistakes: string[];
   safetyNotes: string[];
+
   isCustom: boolean;
+  isActive: boolean;
+  ownerId: string | null;
 }
 
 export interface Exercise extends ExerciseDetails {
@@ -132,12 +137,17 @@ export interface ExerciseListItem {
   slug: string;
   name: string;
   difficulty: ExerciseDifficulty;
+
   thumbnailUrl: string | null;
+  videoUrl: string | null;
+
   category: ExerciseRelation;
   primaryMuscles: ExerciseRelation[];
   equipment: ExerciseRelation[];
+
   isCustom: boolean;
-  videoUrl: string | null;
+  isActive: boolean;
+  ownerId: string | null;
 }
 
 export interface ExercisePagination {
@@ -170,9 +180,12 @@ export interface GetExercisesParams {
   limit?: number;
   favoritesOnly?: boolean;
   customOnly?: boolean;
+  visibility: ExerciseVisibility;
 }
 
 export interface GetExerciseDetailsParams {
   id: string;
   language: Language;
+  ownerId: string | null;
+  isActive: boolean;
 }

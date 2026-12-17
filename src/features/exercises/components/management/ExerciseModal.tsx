@@ -1,36 +1,36 @@
 import { Divider, Modal } from "antd";
 import { FormikProvider } from "formik";
 
-import { useCustomExerciseForm } from "../../hooks/useCustomExerciseForm";
+import { useExerciseForm } from "../../hooks/useExerciseForm";
 
-import {
-  CustomExerciseForm,
-  type CustomExerciseFormOptions,
-} from "./CustomExerciseForm";
+import { ExerciseForm, type ExerciseFormOptions } from "./ExerciseForm";
 
-import { CustomExerciseMediaField } from "./CustomExerciseMediaField";
+import { ExerciseMediaField } from "./ExerciseMediaField";
 
-import type { CustomExerciseValues } from "../../types/custom-exercise.types";
+import type { ExerciseFormValues } from "../../types/exercise-form.types";
+import type { ExerciseScope } from "../../types/exercise-management.types";
 
-interface CustomExerciseModalProps {
+interface ExerciseModalProps {
   open: boolean;
+  scope: ExerciseScope;
   onClose: () => void;
   exerciseId?: string;
-  initialValues?: CustomExerciseValues;
+  initialValues?: ExerciseFormValues;
   imageUrl?: string | null;
   videoUrl?: string | null;
-  options: CustomExerciseFormOptions;
+  options: ExerciseFormOptions;
 }
 
-export const CustomExerciseModal = ({
+export const ExerciseModal = ({
   open,
+  scope,
   onClose,
   exerciseId,
   initialValues,
   imageUrl,
   videoUrl,
   options,
-}: CustomExerciseModalProps) => {
+}: ExerciseModalProps) => {
   const {
     formik,
     isEditing,
@@ -40,7 +40,8 @@ export const CustomExerciseModal = ({
     handleMediaChange,
     handleMediaRemove,
     handleClose,
-  } = useCustomExerciseForm({
+  } = useExerciseForm({
+    scope,
     exerciseId,
     initialValues,
     imageUrl,
@@ -48,10 +49,12 @@ export const CustomExerciseModal = ({
     onClose,
   });
 
+  const scopeLabel = scope === "SYSTEM" ? "system" : "custom";
+
   return (
     <Modal
       open={open}
-      title={isEditing ? "Edit exercise" : "Add exercise"}
+      title={`${isEditing ? "Edit" : "Add"} ${scopeLabel} exercise`}
       width={800}
       okText={isEditing ? "Save changes" : "Create exercise"}
       onOk={() => void formik.submitForm()}
@@ -65,12 +68,10 @@ export const CustomExerciseModal = ({
     >
       <FormikProvider value={formik}>
         <div className="max-h-[65vh] overflow-y-auto pr-2">
-          <Divider titlePlacement="left">
-            Exercise media
-          </Divider>
+          <Divider titlePlacement="left">Exercise media</Divider>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <CustomExerciseMediaField
+            <ExerciseMediaField
               type="IMAGE"
               file={mediaFiles.image}
               existingUrl={mediaUrls.image}
@@ -81,7 +82,7 @@ export const CustomExerciseModal = ({
               onRemove={() => handleMediaRemove("IMAGE")}
             />
 
-            <CustomExerciseMediaField
+            <ExerciseMediaField
               type="VIDEO"
               file={mediaFiles.video}
               existingUrl={mediaUrls.video}
@@ -93,10 +94,7 @@ export const CustomExerciseModal = ({
             />
           </div>
 
-          <CustomExerciseForm
-            disabled={isLoading}
-            options={options}
-          />
+          <ExerciseForm disabled={isLoading} options={options} />
         </div>
       </FormikProvider>
     </Modal>

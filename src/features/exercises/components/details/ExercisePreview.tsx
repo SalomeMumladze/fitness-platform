@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Button, Card, theme } from "antd";
-import { Play, Pause, ImageIcon, Video, Repeat } from "lucide-react";
+import { Play, Pause, Video, Repeat } from "lucide-react";
 
 import { ExerciseThumbnail } from "../list/ExerciseThumbnail";
 
@@ -23,31 +23,19 @@ export const ExercisePreview = ({
 
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
-  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  const sortedMedia = [...media].sort(
-    (a, b) =>
-      Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder,
-  );
+  const preview = media
+    .filter(({ type }) => type === "VIDEO")
+    .sort(
+      (a, b) =>
+        Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder,
+    )[0];
 
-  const preview =
-    sortedMedia.find(({ id }) => id === selectedId) ?? sortedMedia[0];
+  const hasError = Boolean(preview && failedUrl === preview.url);
 
-  const hasError = preview ? failedUrls.includes(preview.url) : false;
-
-  const isVideo = preview?.type === "VIDEO";
-
-  const isPlaying = Boolean(preview) && playingUrl === preview?.url;
-
-  const handleError = (url: string) => {
-    setPlayingUrl(null);
-
-    setFailedUrls((previous) =>
-      previous.includes(url) ? previous : [...previous, url],
-    );
-  };
+  const isPlaying = Boolean(preview && playingUrl === preview.url);
 
   const togglePlayback = async () => {
     const video = videoRef.current;
@@ -94,81 +82,70 @@ export const ExercisePreview = ({
         </div>
       </div>
 
-      {/* Media */}
+      {/* Video preview */}
       <div
         style={{
           backgroundColor: token.colorFillQuaternary,
           borderColor: token.colorBorderSecondary,
         }}
         className="
-          flex items-center justify-center
-          border-y 
+          relative flex aspect-square w-full
+          items-center justify-center overflow-hidden
+          border-y
         "
       >
-        <div>
-          {!preview || hasError ? (
-            <>
-              <ExerciseThumbnail
-                name={name}
-                muscle={muscle}
-                category={category}
-                iconSize={64}
-                className="absolute inset-0"
-              />
+        {!preview || hasError ? (
+          <>
+            <ExerciseThumbnail
+              name={name}
+              muscle={muscle}
+              category={category}
+              iconSize={64}
+              className="absolute inset-0 size-full"
+            />
 
-              <span
-                className="
-                  absolute bottom-4 rounded-full
-                  bg-black/30 px-3 py-1.5
-                  text-xs text-white
-                "
-              >
-                {hasError ? "Preview unavailable" : "No preview available"}
-              </span>
-            </>
-          ) : isVideo ? (
-            <video
-              key={preview.url}
-              ref={videoRef}
-              src={preview.url}
-              poster={preview.thumbnailUrl ?? undefined}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              aria-label={name}
-              onPlaying={() => setPlayingUrl(preview.url)}
-              onPause={() => setPlayingUrl(null)}
-              onError={() => handleError(preview.url)}
-              className="size-full object-contain"
-            />
-          ) : (
-            <img
-              key={preview.url}
-              src={preview.url}
-              alt={name}
-              onError={() => handleError(preview.url)}
-              className="size-full object-contain"
-            />
-          )}
-        </div>
+            <span
+              className="
+                absolute bottom-4 rounded-full
+                bg-black/30 px-3 py-1.5
+                text-xs text-white
+              "
+            >
+              {hasError ? "Video unavailable" : "No video available"}
+            </span>
+          </>
+        ) : (
+          <video
+            key={preview.url}
+            ref={videoRef}
+            src={preview.url}
+            poster={preview.thumbnailUrl ?? undefined}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label={name}
+            onPlaying={() => setPlayingUrl(preview.url)}
+            onPause={() => setPlayingUrl(null)}
+            onError={() => {
+              setPlayingUrl(null);
+              setFailedUrl(preview.url);
+            }}
+            className="size-full object-contain"
+          />
+        )}
       </div>
 
       {/* Playback controls */}
-      {isVideo && !hasError && (
+      {preview && !hasError && (
         <div
           className="
             flex items-center justify-between
             gap-3 px-4 py-3
           "
         >
-          <div
-            className="
-              flex items-center gap-2
-              text-xs text-gray-500
-            "
-          >
+          <div className="flex items-center gap-2 text-xs text-gray-500">
             <Repeat size={15} />
 
             <span>Continuous playback</span>
@@ -181,73 +158,6 @@ export const ExercisePreview = ({
           >
             {isPlaying ? "Pause" : "Start"}
           </Button>
-        </div>
-      )}
-
-      {/* Media gallery */}
-      {sortedMedia.length > 1 && (
-        <div
-          style={{
-            borderColor: token.colorBorderSecondary,
-          }}
-          className="
-            flex gap-2 overflow-x-auto
-            border-t p-3
-          "
-        >
-          {sortedMedia.map((item, index) => {
-            const isSelected = preview?.id === item.id;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-label={`View media ${index + 1}`}
-                aria-pressed={isSelected}
-                onClick={() => {
-                  setPlayingUrl(null);
-                  setSelectedId(item.id);
-                }}
-                style={{
-                  borderColor: isSelected
-                    ? token.colorPrimary
-                    : token.colorBorderSecondary,
-                }}
-                className="
-                  relative size-16 shrink-0
-                  cursor-pointer overflow-hidden
-                  rounded-lg border-2
-                  transition-opacity hover:opacity-80
-                "
-              >
-                <ExerciseThumbnail
-                  name={`${name} ${index + 1}`}
-                  imageUrl={
-                    item.thumbnailUrl ??
-                    (item.type !== "VIDEO" ? item.url : null)
-                  }
-                  muscle={muscle}
-                  category={category}
-                  iconSize={20}
-                  className="size-full"
-                />
-
-                <span
-                  className="
-                    absolute bottom-1 right-1
-                    rounded bg-black/60
-                    p-1 text-white
-                  "
-                >
-                  {item.type === "VIDEO" ? (
-                    <Play size={10} />
-                  ) : (
-                    <ImageIcon size={10} />
-                  )}
-                </span>
-              </button>
-            );
-          })}
         </div>
       )}
     </Card>

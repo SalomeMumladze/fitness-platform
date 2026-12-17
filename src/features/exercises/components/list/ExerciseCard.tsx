@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { ExerciseThumbnail } from "./ExerciseThumbnail";
 
 import { DIFFICULTY_CONFIG } from "@/features/exercises/constants/exercise.constants";
-
+import { ExerciseStatusTag } from "../management/ExerciseStatusTag";
 import type {
   ExerciseListItem,
   ExerciseView,
@@ -75,6 +75,28 @@ export const ExerciseCard = ({
             {difficulty.label}
           </Tag>
           {exercise.isCustom && <Tag color="blue">Custom</Tag>}
+          <div className="flex flex-wrap items-center gap-2">
+            <Tag color={difficulty.color} className="m-0!">
+              {difficulty.label}
+            </Tag>
+
+            {exercise.isCustom && (
+              <Tag color="blue" className="m-0!">
+                Custom
+              </Tag>
+            )}
+
+            {exercise.isActive === false && (
+              <ExerciseStatusTag isActive={false} />
+            )}
+
+            <span
+              style={{ color: token.colorTextSecondary }}
+              className="text-xs"
+            >
+              {exercise.category.name}
+            </span>
+          </div>
 
           <span style={{ color: token.colorTextSecondary }} className="text-xs">
             {exercise.category.name}

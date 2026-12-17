@@ -1,14 +1,14 @@
 import { Divider, Form, Input, Select } from "antd";
 import { useFormikContext } from "formik";
 
-import { EXERCISE_TEXT_FIELDS } from "../../constants/custom-exercise.constants";
+import { EXERCISE_TEXT_FIELDS } from "../../constants/exercise-form.constants";
 
 import type {
   CustomExerciseValues,
   ExerciseSelectOption,
 } from "../../types/custom-exercise.types";
 
-export interface CustomExerciseFormOptions {
+export interface ExerciseFormOptions {
   categories: ExerciseSelectOption[];
   muscles: ExerciseSelectOption[];
   equipment: ExerciseSelectOption[];
@@ -18,15 +18,15 @@ export interface CustomExerciseFormOptions {
   locations: ExerciseSelectOption[];
 }
 
-interface CustomExerciseFormProps {
+interface ExerciseFormProps {
   disabled?: boolean;
-  options: CustomExerciseFormOptions;
+  options: ExerciseFormOptions;
 }
 
-export const CustomExerciseForm = ({
+export const ExerciseForm = ({
   disabled,
   options,
-}: CustomExerciseFormProps) => {
+}: ExerciseFormProps) => {
   const {
     values,
     errors,

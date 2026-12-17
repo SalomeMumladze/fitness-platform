@@ -2,7 +2,7 @@ import type { FormikErrors } from "formik";
 
 import type { CustomExerciseValues } from "../types/custom-exercise.types";
 
-export const validateCustomExercise = (
+export const validateExercise = (
   values: CustomExerciseValues,
 ): FormikErrors<CustomExerciseValues> => {
   const errors: FormikErrors<CustomExerciseValues> = {};

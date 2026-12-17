@@ -2,32 +2,30 @@ import { useRef, useState } from "react";
 import { App } from "antd";
 import { useFormik } from "formik";
 
-import {
-  useCreateCustomExerciseMutation,
-  useUpdateCustomExerciseMutation,
-  useUploadCustomExerciseMediaMutation,
-  useDeleteCustomExerciseMediaMutation,
-} from "../api/customExerciseApi";
+import { useExerciseMutations } from "./useExerciseMutations";
 
-import { INITIAL_CUSTOM_EXERCISE_VALUES } from "../constants/custom-exercise.constants";
-import { validateCustomExercise } from "../validation/validateCustomExercise";
+import { INITIAL_EXERCISE_VALUES } from "../constants/exercise-form.constants";
+import { validateExercise } from "../validation/validateExercise";
+
+import type { ExerciseScope } from "../types/exercise-management.types";
 
 import type {
-  CustomExerciseValues,
-  CreateCustomExercisePayload,
-  CustomExerciseMediaFiles,
-  CustomExerciseMediaType,
-} from "../types/custom-exercise.types";
+  ExerciseFormValues,
+  ExercisePayload,
+  ExerciseMediaFiles,
+  EditableExerciseMediaType,
+} from "../types/exercise-form.types";
 
-interface UseCustomExerciseFormOptions {
+interface UseExerciseFormOptions {
+  scope: ExerciseScope;
   exerciseId?: string;
-  initialValues?: CustomExerciseValues;
+  initialValues?: ExerciseFormValues;
   imageUrl?: string | null;
   videoUrl?: string | null;
   onClose: () => void;
 }
 
-const INITIAL_MEDIA_FILES: CustomExerciseMediaFiles = {
+const INITIAL_MEDIA_FILES: ExerciseMediaFiles = {
   image: null,
   video: null,
 };
@@ -39,38 +37,34 @@ const MEDIA_KEYS = {
 
 const MEDIA_TYPES = ["IMAGE", "VIDEO"] as const;
 
-export const useCustomExerciseForm = ({
+export const useExerciseForm = ({
+  scope,
   exerciseId,
   initialValues,
   imageUrl,
   videoUrl,
   onClose,
-}: UseCustomExerciseFormOptions) => {
+}: UseExerciseFormOptions) => {
   const { message } = App.useApp();
 
-  // Preserve the created exercise ID if media upload fails.
   const createdExerciseId = useRef<string | null>(null);
 
-  const savedMedia = useRef(new Set<CustomExerciseMediaType>());
+  const savedMedia = useRef(new Set<EditableExerciseMediaType>());
 
   const [mediaFiles, setMediaFiles] =
-    useState<CustomExerciseMediaFiles>(INITIAL_MEDIA_FILES);
+    useState<ExerciseMediaFiles>(INITIAL_MEDIA_FILES);
 
-  const [removedMedia, setRemovedMedia] = useState<CustomExerciseMediaType[]>(
+  const [removedMedia, setRemovedMedia] = useState<EditableExerciseMediaType[]>(
     [],
   );
 
-  const [createExercise, { isLoading: isCreating }] =
-    useCreateCustomExerciseMutation();
-
-  const [updateExercise, { isLoading: isUpdating }] =
-    useUpdateCustomExerciseMutation();
-
-  const [uploadMedia, { isLoading: isUploading }] =
-    useUploadCustomExerciseMediaMutation();
-
-  const [deleteMedia, { isLoading: isDeleting }] =
-    useDeleteCustomExerciseMediaMutation();
+  const {
+    createExercise,
+    updateExercise,
+    uploadMedia,
+    deleteMedia,
+    isLoading: isMutating,
+  } = useExerciseMutations(scope);
 
   const isEditing = Boolean(exerciseId);
 
@@ -79,29 +73,25 @@ export const useCustomExerciseForm = ({
     video: removedMedia.includes("VIDEO") ? null : videoUrl,
   };
 
-  // Store selected files until form submission.
-  const handleMediaChange = (type: CustomExerciseMediaType, file: File) => {
-    const key = MEDIA_KEYS[type];
-
+  // Store selected files until submission.
+  const handleMediaChange = (type: EditableExerciseMediaType, file: File) => {
     savedMedia.current.delete(type);
 
     setMediaFiles((previous) => ({
       ...previous,
-      [key]: file,
+      [MEDIA_KEYS[type]]: file,
     }));
 
     setRemovedMedia((previous) => previous.filter((item) => item !== type));
   };
 
-  // Mark media for removal.
-  const handleMediaRemove = (type: CustomExerciseMediaType) => {
-    const key = MEDIA_KEYS[type];
-
+  // Mark existing media for removal.
+  const handleMediaRemove = (type: EditableExerciseMediaType) => {
     savedMedia.current.delete(type);
 
     setMediaFiles((previous) => ({
       ...previous,
-      [key]: null,
+      [MEDIA_KEYS[type]]: null,
     }));
 
     setRemovedMedia((previous) =>
@@ -109,7 +99,6 @@ export const useCustomExerciseForm = ({
     );
   };
 
-  // Reset local media state.
   const resetMedia = () => {
     setMediaFiles(INITIAL_MEDIA_FILES);
     setRemovedMedia([]);
@@ -118,7 +107,7 @@ export const useCustomExerciseForm = ({
     createdExerciseId.current = null;
   };
 
-  // Synchronize selected and removed media with the server.
+  // Synchronize media without repeating successful uploads.
   const saveMedia = async (id: string) => {
     for (const type of MEDIA_TYPES) {
       if (savedMedia.current.has(type)) continue;
@@ -144,16 +133,15 @@ export const useCustomExerciseForm = ({
     }
   };
 
-  const formik = useFormik<CustomExerciseValues>({
-    initialValues: initialValues ?? INITIAL_CUSTOM_EXERCISE_VALUES,
+  const formik = useFormik<ExerciseFormValues>({
+    initialValues: initialValues ?? INITIAL_EXERCISE_VALUES,
 
-    enableReinitialize: true,
-    validate: validateCustomExercise,
+    validate: validateExercise,
 
     onSubmit: async (values, helpers) => {
       if (!values.difficulty) return;
 
-      const payload: CreateCustomExercisePayload = {
+      const payload: ExercisePayload = {
         ...values,
         name: values.name.trim(),
         description: values.description.trim(),
@@ -162,7 +150,6 @@ export const useCustomExerciseForm = ({
 
       let id = exerciseId ?? createdExerciseId.current;
 
-      // Create or update exercise information.
       try {
         if (id) {
           await updateExercise({
@@ -180,7 +167,6 @@ export const useCustomExerciseForm = ({
         return;
       }
 
-      // Save media without recreating the exercise on retry.
       try {
         await saveMedia(id);
 
@@ -195,12 +181,7 @@ export const useCustomExerciseForm = ({
     },
   });
 
-  const isLoading =
-    formik.isSubmitting ||
-    isCreating ||
-    isUpdating ||
-    isUploading ||
-    isDeleting;
+  const isLoading = formik.isSubmitting || isMutating;
 
   const handleClose = () => {
     if (isLoading) return;

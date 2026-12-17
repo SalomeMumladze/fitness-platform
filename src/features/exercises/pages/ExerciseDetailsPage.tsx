@@ -1,33 +1,36 @@
-import { useState } from "react";
-import { useSelector } from "react-redux";
 import { Alert, Button, Result, Skeleton, Tag } from "antd";
-import { ArrowLeft, ImagePlus } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import { PATHS } from "@/router/path";
-import type { AuthState } from "@/features/auth/types/auth.types";
 
 import { useExerciseDetails } from "../hooks/useExerciseDetails";
+import { useExerciseOptions } from "../hooks/useExerciseOptions";
+import { useExercisePermissions } from "../hooks/useExercisePermissions";
+
 import { ExercisePreview } from "../components/details/ExercisePreview";
 import { ExerciseContent } from "../components/details/ExerciseContent";
-import { ExerciseMediaModal } from "../components/admin/ExerciseMediaModal";
+import { ExerciseActions } from "../components/management/ExerciseActions";
+import { ExerciseStatusTag } from "../components/management/ExerciseStatusTag";
+import { FavoriteExerciseButton } from "../components/FavoriteExerciseButton";
 
 import { DIFFICULTY_CONFIG } from "../constants/exercise.constants";
 import { EXERCISE_TRANSLATIONS } from "../constants/exercise.translations";
-import { FavoriteExerciseButton } from "../components/FavoriteExerciseButton";
 
 export const ExerciseDetailsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [mediaModalOpen, setMediaModalOpen] = useState(false);
-
-  const isAdmin = useSelector(
-    (state: { auth: AuthState }) => state.auth.user?.role === "ADMIN",
-  );
-
   const { exercise, language, isLoading, isFetching, isError, error, refetch } =
     useExerciseDetails();
+
+  const {
+    options,
+    isLoading: isOptionsLoading,
+    isError: isOptionsError,
+  } = useExerciseOptions();
+
+  const { permissions } = useExercisePermissions(exercise);
 
   const t = EXERCISE_TRANSLATIONS[language];
 
@@ -107,23 +110,39 @@ export const ExerciseDetailsPage = () => {
     ...exercise.locations.map((value) => t.location[value]),
   ].filter(Boolean);
 
+  const canManage = Boolean(permissions?.canEdit);
+
   return (
     <section className="mx-auto w-full max-w-6xl space-y-6">
-      <div className="flex items-center justify-between gap-3">
+      {/* Page navigation and management actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="text" icon={<ArrowLeft size={18} />} onClick={goBack}>
           Back to exercises
         </Button>
 
-        {isAdmin && (
-          <Button
-            icon={<ImagePlus size={18} />}
-            onClick={() => setMediaModalOpen(true)}
-          >
-            Manage media
-          </Button>
-        )}
-        <FavoriteExerciseButton exerciseId={exercise.id} />
+        <div className="flex items-center gap-2">
+          {canManage && <ExerciseStatusTag isActive={exercise.isActive} />}
+
+          <FavoriteExerciseButton exerciseId={exercise.id} />
+
+          {/* {canManage && !isOptionsLoading && !isOptionsError && ( */}
+            <ExerciseActions
+              exercise={exercise}
+              options={options}
+              onDeleted={goBack}
+              onVisibilityChanged={goBack}
+            />
+          {/* )} */}
+        </div>
       </div>
+
+      {canManage && isOptionsError && (
+        <Alert
+          type="warning"
+          showIcon
+          title="Failed to load exercise management options."
+        />
+      )}
 
       <div
         className="
@@ -132,6 +151,7 @@ export const ExerciseDetailsPage = () => {
           xl:grid-cols-[380px_minmax(0,1fr)]
         "
       >
+        {/* Exercise media */}
         <aside className="min-w-0 lg:sticky lg:top-6">
           <ExercisePreview
             key={exercise.id}
@@ -142,8 +162,15 @@ export const ExerciseDetailsPage = () => {
           />
         </aside>
 
+        {/* Exercise information */}
         <article className="min-w-0 space-y-3">
           <header className="space-y-4">
+            {exercise.isCustom && (
+              <Tag color="blue" className="m-0">
+                Custom exercise
+              </Tag>
+            )}
+
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
               {exercise.name}
             </h1>
@@ -167,7 +194,8 @@ export const ExerciseDetailsPage = () => {
             </div>
           </header>
 
-          <section>
+          {/* Target muscles */}
+          <section className="space-y-2">
             <h2 className="text-lg font-semibold">Muscles worked</h2>
 
             {exercise.muscles.length ? (
@@ -183,22 +211,13 @@ export const ExerciseDetailsPage = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No muscles specified.</p>
+              <p className="text-sm text-neutral-500">No muscles specified.</p>
             )}
           </section>
 
           <ExerciseContent exercise={exercise} />
         </article>
       </div>
-
-      {isAdmin && (
-        <ExerciseMediaModal
-          open={mediaModalOpen}
-          exerciseId={exercise.id}
-          exerciseName={exercise.name}
-          onClose={() => setMediaModalOpen(false)}
-        />
-      )}
     </section>
   );
 };

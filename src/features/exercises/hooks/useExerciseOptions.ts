@@ -8,16 +8,16 @@ import {
   useGetExerciseEquipmentQuery,
 } from "../api/exercisesApi";
 
-import type { CustomExerciseFormOptions } from "../components/custom/CustomExerciseForm";
+import type { ExerciseFormOptions } from "../components/management/ExerciseForm";
 
-export const useCustomExerciseOptions = () => {
+export const useExerciseOptions = () => {
   const { language } = useLanguage();
 
   const categories = useGetExerciseCategoriesQuery(language);
   const muscles = useGetExerciseMusclesQuery(language);
   const equipment = useGetExerciseEquipmentQuery(language);
 
-  const options = useMemo<CustomExerciseFormOptions>(
+  const options = useMemo<ExerciseFormOptions>(
     () => ({
       categories: (categories.data ?? []).map(({ id, name }) => ({
         label: name,

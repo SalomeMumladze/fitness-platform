@@ -9,12 +9,14 @@ import { ExerciseLocations } from "./ExerciseLocations";
 import { ExerciseMechanic } from "./ExerciseMechanic";
 import { ExerciseForce } from "./ExerciseForce";
 import { ExerciseOwnershipFilters } from "./ExerciseOwnershipFilters";
-import { EXERCISE_TRANSLATIONS } from "@/features/exercises/constants/exercise.translations";
+import { ExerciseVisibilityFilter } from "./ExerciseVisibilityFilter";
+
+import { EXERCISE_TRANSLATIONS } from "../../constants/exercise.translations";
 
 import type {
   Language,
   ExerciseFilters as FilterValues,
-} from "@/features/exercises/types/exercise.types";
+} from "../../types/exercise.types";
 
 interface ExerciseFiltersProps {
   language: Language;
@@ -31,6 +33,16 @@ export const ExerciseFilters = ({
 
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+      <div className="col-span-2">
+        <FilterField label={language === "KA" ? "ხილვადობა" : "Visibility"}>
+          <ExerciseVisibilityFilter
+            language={language}
+            value={filters.visibility}
+            onChange={(visibility) => onChange({ visibility })}
+          />
+        </FilterField>
+      </div>
+
       <FilterField label={t.category}>
         <ExerciseCategories
           language={language}
@@ -94,7 +106,10 @@ export const ExerciseFilters = ({
           onChange={(force) => onChange({ force })}
         />
       </FilterField>
-      <ExerciseOwnershipFilters filters={filters} onChange={onChange} />
+
+      <div className="col-span-2">
+        <ExerciseOwnershipFilters filters={filters} onChange={onChange} />
+      </div>
     </div>
   );
 };

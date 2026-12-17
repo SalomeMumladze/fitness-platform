@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Alert, Button, Pagination } from "antd";
-import { Plus } from "lucide-react";
 import { generatePath, useLocation, useNavigate } from "react-router-dom";
 
 import { ListToolbar } from "@/components/ListToolbar";
 import { useScrollRestoration } from "@/shared/hooks/useScrollRestoration";
 
 import { useExercises } from "../hooks/useExercises";
-import { useCustomExerciseOptions } from "../hooks/useCustomExerciseOptions";
+import { useExerciseOptions } from "../hooks/useExerciseOptions";
 
 import { ExerciseList } from "../components/list/ExerciseList";
 import { ExerciseListSkeleton } from "../components/list/ExerciseListSkeleton";
@@ -15,21 +14,26 @@ import { ExerciseFilters } from "../components/filters/ExerciseFilters";
 import { ExercisesPageHeader } from "../components/ExercisesPageHeader";
 import { ExerciseSort } from "../components/filters/ExerciseSort";
 import { MuscleMap } from "../components/muscle-map/MuscleMap";
-import { CustomExerciseModal } from "../components/custom/CustomExerciseModal";
+
+import { ExerciseModal } from "../components/management/ExerciseModal";
+import { AddExerciseButton } from "../components/management/AddExerciseButton";
 
 import type { MuscleId } from "../components/muscle-map/muscle-map.types";
+import type { ExerciseScope } from "../types/exercise-management.types";
 
 export const ExercisesPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [customExerciseOpen, setCustomExerciseOpen] = useState(false);
+  const [exerciseScope, setExerciseScope] = useState<ExerciseScope | null>(
+    null,
+  );
 
   const {
-    options: customExerciseOptions,
+    options,
     isLoading: isOptionsLoading,
     isError: isOptionsError,
-  } = useCustomExerciseOptions();
+  } = useExerciseOptions();
 
   const {
     language,
@@ -58,6 +62,7 @@ export const ExercisesPage = () => {
   } = useExercises();
 
   const total = pagination?.total ?? 0;
+
   const showSkeleton = isLoading || (isFetching && !pagination);
 
   const currentPath = `${location.pathname}${location.search}`;
@@ -68,6 +73,7 @@ export const ExercisesPage = () => {
     containerId: "app-scroll-container",
   });
 
+  // Preserve the library scroll position before navigation.
   const handleExerciseClick = (id: string) => {
     saveScrollPosition();
 
@@ -78,25 +84,22 @@ export const ExercisesPage = () => {
 
   return (
     <section className="space-y-6">
+      {/* Page header and exercise creation */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ExercisesPageHeader totalExercises={total} />
 
-        <Button
-          type="primary"
-          icon={<Plus size={18} />}
+        <AddExerciseButton
           loading={isOptionsLoading}
           disabled={isOptionsError}
-          onClick={() => setCustomExerciseOpen(true)}
-        >
-          Add Exercise
-        </Button>
+          onSelect={setExerciseScope}
+        />
       </div>
 
       {isOptionsError && (
         <Alert
           type="warning"
           showIcon
-          title="Failed to load custom exercise options."
+          title="Failed to load exercise options."
         />
       )}
 
@@ -107,6 +110,7 @@ export const ExercisesPage = () => {
           2xl:grid-cols-[360px_minmax(0,1fr)]
         "
       >
+        {/* Interactive muscle map */}
         <aside
           className="
             min-w-0 rounded-2xl border border-neutral-200
@@ -122,6 +126,7 @@ export const ExercisesPage = () => {
           />
         </aside>
 
+        {/* Exercise library */}
         <div className="min-w-0 space-y-6">
           <ListToolbar
             search={search}
@@ -155,6 +160,7 @@ export const ExercisesPage = () => {
             }
           />
 
+          {/* Loading, error and results states */}
           {isError ? (
             <Alert
               type="error"
@@ -181,6 +187,7 @@ export const ExercisesPage = () => {
             </div>
           )}
 
+          {/* Pagination */}
           {!isError && total > pageSize && (
             <div className="flex justify-center">
               <Pagination
@@ -197,11 +204,13 @@ export const ExercisesPage = () => {
         </div>
       </div>
 
-      {customExerciseOpen && (
-        <CustomExerciseModal
-          open={customExerciseOpen}
-          options={customExerciseOptions}
-          onClose={() => setCustomExerciseOpen(false)}
+      {/* Shared system and custom exercise modal */}
+      {exerciseScope && (
+        <ExerciseModal
+          open
+          scope={exerciseScope}
+          options={options}
+          onClose={() => setExerciseScope(null)}
         />
       )}
     </section>

@@ -58,6 +58,7 @@ export const useExercises = () => {
     sort: filters.sort || undefined,
     favoritesOnly: filters.favoritesOnly || undefined,
     customOnly: filters.customOnly || undefined,
+    visibility: filters.visibility,
     page,
     limit: EXERCISE_PAGE_SIZE,
   };
