@@ -8,7 +8,7 @@ import { ExerciseMuscleRole } from "./ExerciseMuscleRole";
 import { ExerciseLocations } from "./ExerciseLocations";
 import { ExerciseMechanic } from "./ExerciseMechanic";
 import { ExerciseForce } from "./ExerciseForce";
-
+import { ExerciseOwnershipFilters } from "./ExerciseOwnershipFilters";
 import { EXERCISE_TRANSLATIONS } from "@/features/exercises/constants/exercise.translations";
 
 import type {
@@ -94,6 +94,7 @@ export const ExerciseFilters = ({
           onChange={(force) => onChange({ force })}
         />
       </FilterField>
+      <ExerciseOwnershipFilters filters={filters} onChange={onChange} />
     </div>
   );
 };

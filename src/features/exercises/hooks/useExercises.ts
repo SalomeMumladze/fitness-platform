@@ -56,6 +56,8 @@ export const useExercises = () => {
     mechanic: filters.mechanic === "ALL" ? undefined : filters.mechanic,
     force: filters.force === "ALL" ? undefined : filters.force,
     sort: filters.sort || undefined,
+    favoritesOnly: filters.favoritesOnly || undefined,
+    customOnly: filters.customOnly || undefined,
     page,
     limit: EXERCISE_PAGE_SIZE,
   };

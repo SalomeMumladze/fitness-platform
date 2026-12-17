@@ -35,6 +35,8 @@ export const DEFAULT_EXERCISE_FILTERS: ExerciseFilters = {
   force: "ALL",
   usage: "ALL",
   sort: null,
+  favoritesOnly: false,
+  customOnly: false,
 };
 
 export const DEFAULT_EXERCISE_VIEW: ExerciseView = "grid";

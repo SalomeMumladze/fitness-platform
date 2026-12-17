@@ -53,6 +53,8 @@ export interface ExerciseFilters {
   force: ExerciseForce | "ALL";
   usage: ExerciseUsage;
   sort?: ExerciseSort | null;
+  favoritesOnly?: boolean;
+  customOnly?: boolean;
 }
 
 export interface ExerciseSearchParams extends ExerciseFilters {
@@ -116,6 +118,7 @@ export interface ExerciseDetails {
   tips: string[];
   commonMistakes: string[];
   safetyNotes: string[];
+  isCustom: boolean;
 }
 
 export interface Exercise extends ExerciseDetails {
@@ -133,6 +136,7 @@ export interface ExerciseListItem {
   category: ExerciseRelation;
   primaryMuscles: ExerciseRelation[];
   equipment: ExerciseRelation[];
+  isCustom: boolean;
 }
 
 export interface ExercisePagination {
@@ -163,6 +167,8 @@ export interface GetExercisesParams {
   sort?: ExerciseSort;
   page?: number;
   limit?: number;
+  favoritesOnly?: boolean;
+  customOnly?: boolean;
 }
 
 export interface GetExerciseDetailsParams {

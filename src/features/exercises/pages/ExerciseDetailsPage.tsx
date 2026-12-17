@@ -14,6 +14,7 @@ import { ExerciseMediaModal } from "../components/admin/ExerciseMediaModal";
 
 import { DIFFICULTY_CONFIG } from "../constants/exercise.constants";
 import { EXERCISE_TRANSLATIONS } from "../constants/exercise.translations";
+import { FavoriteExerciseButton } from "../components/FavoriteExerciseButton";
 
 export const ExerciseDetailsPage = () => {
   const navigate = useNavigate();
@@ -121,6 +122,7 @@ export const ExerciseDetailsPage = () => {
             Manage media
           </Button>
         )}
+        <FavoriteExerciseButton exerciseId={exercise.id} />
       </div>
 
       <div

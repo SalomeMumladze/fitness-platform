@@ -5,7 +5,11 @@ import { ExerciseThumbnail } from "./ExerciseThumbnail";
 
 import { DIFFICULTY_CONFIG } from "@/features/exercises/constants/exercise.constants";
 
-import type { ExerciseListItem, ExerciseView } from "@/features/exercises/types/exercise.types";
+import type {
+  ExerciseListItem,
+  ExerciseView,
+} from "@/features/exercises/types/exercise.types";
+import { FavoriteExerciseButton } from "../FavoriteExerciseButton";
 
 interface ExerciseCardProps {
   exercise: ExerciseListItem;
@@ -42,12 +46,16 @@ export const ExerciseCard = ({
         group flex w-full cursor-pointer overflow-hidden
         rounded-2xl border text-left
         transition-all duration-200
-        hover:shadow-md
+        hover:shadow-md relative
         focus-visible:outline-2
         focus-visible:outline-blue-500
         ${isGrid ? "h-full flex-col" : "items-center gap-4 p-3"}
       `}
     >
+      {" "}
+      <div className="absolute right-2 top-2 z-10 rounded-full bg-white shadow-sm">
+        <FavoriteExerciseButton exerciseId={exercise.id} />
+      </div>
       <ExerciseThumbnail
         name={exercise.name}
         imageUrl={exercise.thumbnailUrl}
@@ -56,7 +64,6 @@ export const ExerciseCard = ({
         iconSize={isGrid ? 56 : 30}
         className={isGrid ? "aspect-video w-full" : "size-20 rounded-xl"}
       />
-
       <div
         className={`
           min-w-0 flex-1
@@ -67,6 +74,7 @@ export const ExerciseCard = ({
           <Tag color={difficulty.color} className="m-0!">
             {difficulty.label}
           </Tag>
+          {exercise.isCustom && <Tag color="blue">Custom</Tag>}
 
           <span style={{ color: token.colorTextSecondary }} className="text-xs">
             {exercise.category.name}
@@ -94,7 +102,6 @@ export const ExerciseCard = ({
           </p>
         </div>
       </div>
-
       {!isGrid && (
         <ChevronRight
           size={20}

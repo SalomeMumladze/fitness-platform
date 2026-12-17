@@ -8,6 +8,7 @@ import {
   getEnumParam,
   getArrayParam,
   getEnumArrayParam,
+  getBooleanParam,
 } from "@/shared/utils/searchParams";
 
 import {
@@ -64,6 +65,8 @@ export const useExerciseFilters = () => {
     sort:
       EXERCISE_SORT_OPTIONS.find((value) => value === params.get("sort")) ??
       null,
+    favoritesOnly: getBooleanParam(params, "favoritesOnly", false),
+    customOnly: getBooleanParam(params, "customOnly", false),
   };
 
   const page = getNumberParam(params, "page", 1);
@@ -154,6 +157,8 @@ export const useExerciseFilters = () => {
     filters.location.length > 0,
     filters.mechanic !== "ALL",
     filters.force !== "ALL",
+    Number(Boolean(filters.favoritesOnly)) +
+      Number(Boolean(filters.customOnly)),
   ].filter(Boolean).length;
 
   return {
