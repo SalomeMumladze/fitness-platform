@@ -5,6 +5,8 @@ import type {
   UpdateCustomExerciseParams,
   CustomExerciseResponse,
   FavoriteExerciseResponse,
+  UploadCustomExerciseMediaParams,
+  DeleteCustomExerciseMediaParams,
 } from "../types/custom-exercise.types";
 
 export const customExerciseApi = api
@@ -68,6 +70,35 @@ export const customExerciseApi = api
         }),
         invalidatesTags: ["FavoriteExercises"],
       }),
+
+      uploadCustomExerciseMedia: builder.mutation<
+        void,
+        UploadCustomExerciseMediaParams
+      >({
+        query: ({ exerciseId, file, type }) => {
+          const body = new FormData();
+
+          body.append("file", file);
+
+          return {
+            url: `/exercises/custom/${exerciseId}/media/${type}`,
+            method: "PUT",
+            body,
+          };
+        },
+        invalidatesTags: ["Exercises", "ExerciseDetails"],
+      }),
+
+      deleteCustomExerciseMedia: builder.mutation<
+        void,
+        DeleteCustomExerciseMediaParams
+      >({
+        query: ({ exerciseId, type }) => ({
+          url: `/exercises/custom/${exerciseId}/media/${type}`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["Exercises", "ExerciseDetails"],
+      }),
     }),
   });
 
@@ -78,4 +109,6 @@ export const {
   useGetFavoriteExercisesQuery,
   useAddFavoriteExerciseMutation,
   useRemoveFavoriteExerciseMutation,
+  useUploadCustomExerciseMediaMutation,
+  useDeleteCustomExerciseMediaMutation,
 } = customExerciseApi;

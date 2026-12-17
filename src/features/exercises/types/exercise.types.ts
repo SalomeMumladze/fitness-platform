@@ -137,6 +137,7 @@ export interface ExerciseListItem {
   primaryMuscles: ExerciseRelation[];
   equipment: ExerciseRelation[];
   isCustom: boolean;
+  videoUrl: string | null;
 }
 
 export interface ExercisePagination {

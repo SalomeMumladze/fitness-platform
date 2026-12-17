@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { Alert, Button, Pagination } from "antd";
+import { Plus } from "lucide-react";
 import { generatePath, useLocation, useNavigate } from "react-router-dom";
 
 import { ListToolbar } from "@/components/ListToolbar";
 import { useScrollRestoration } from "@/shared/hooks/useScrollRestoration";
 
 import { useExercises } from "../hooks/useExercises";
+import { useCustomExerciseOptions } from "../hooks/useCustomExerciseOptions";
 
 import { ExerciseList } from "../components/list/ExerciseList";
 import { ExerciseListSkeleton } from "../components/list/ExerciseListSkeleton";
@@ -12,12 +15,21 @@ import { ExerciseFilters } from "../components/filters/ExerciseFilters";
 import { ExercisesPageHeader } from "../components/ExercisesPageHeader";
 import { ExerciseSort } from "../components/filters/ExerciseSort";
 import { MuscleMap } from "../components/muscle-map/MuscleMap";
+import { CustomExerciseModal } from "../components/custom/CustomExerciseModal";
 
 import type { MuscleId } from "../components/muscle-map/muscle-map.types";
 
 export const ExercisesPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [customExerciseOpen, setCustomExerciseOpen] = useState(false);
+
+  const {
+    options: customExerciseOptions,
+    isLoading: isOptionsLoading,
+    isError: isOptionsError,
+  } = useCustomExerciseOptions();
 
   const {
     language,
@@ -66,7 +78,27 @@ export const ExercisesPage = () => {
 
   return (
     <section className="space-y-6">
-      <ExercisesPageHeader totalExercises={total} />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <ExercisesPageHeader totalExercises={total} />
+
+        <Button
+          type="primary"
+          icon={<Plus size={18} />}
+          loading={isOptionsLoading}
+          disabled={isOptionsError}
+          onClick={() => setCustomExerciseOpen(true)}
+        >
+          Add Exercise
+        </Button>
+      </div>
+
+      {isOptionsError && (
+        <Alert
+          type="warning"
+          showIcon
+          title="Failed to load custom exercise options."
+        />
+      )}
 
       <div
         className="
@@ -164,6 +196,14 @@ export const ExercisesPage = () => {
           )}
         </div>
       </div>
+
+      {customExerciseOpen && (
+        <CustomExerciseModal
+          open={customExerciseOpen}
+          options={customExerciseOptions}
+          onClose={() => setCustomExerciseOpen(false)}
+        />
+      )}
     </section>
   );
 };
