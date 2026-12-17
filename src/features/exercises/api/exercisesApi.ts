@@ -9,46 +9,82 @@ import type {
   GetExercisesParams,
   ExerciseDetails,
   GetExerciseDetailsParams,
+  ExerciseMedia,
 } from "../types/exercise.types";
 
-export const exercisesApi = api.injectEndpoints({
-  endpoints: (builder) => ({
-    getExercises: builder.query<ExercisesResponse, GetExercisesParams>({
-      query: (params) => ({
-        url: "/exercises",
-        params,
-      }),
-    }),
+import type { UploadExerciseMediaParams } from "../types/exercise-media.types";
 
-    getExerciseCategories: builder.query<ExerciseCategory[], Language>({
-      query: (language) => ({
-        url: "/exercises/categories",
-        params: { language },
+export const exercisesApi = api
+  .enhanceEndpoints({
+    addTagTypes: ["Exercises", "ExerciseDetails"],
+  })
+  .injectEndpoints({
+    endpoints: (builder) => ({
+      getExercises: builder.query<ExercisesResponse, GetExercisesParams>({
+        query: (params) => ({
+          url: "/exercises",
+          params,
+        }),
+        providesTags: ["Exercises"],
       }),
-    }),
 
-    getExerciseEquipment: builder.query<Equipment[], Language>({
-      query: (language) => ({
-        url: "/exercises/equipment",
-        params: { language },
+      getExerciseCategories: builder.query<ExerciseCategory[], Language>({
+        query: (language) => ({
+          url: "/exercises/categories",
+          params: { language },
+        }),
       }),
-    }),
 
-    getExerciseMuscles: builder.query<Muscle[], Language>({
-      query: (language) => ({
-        url: "/exercises/muscles",
-        params: { language },
+      getExerciseEquipment: builder.query<Equipment[], Language>({
+        query: (language) => ({
+          url: "/exercises/equipment",
+          params: { language },
+        }),
       }),
-    }),
 
-    getExerciseById: builder.query<ExerciseDetails, GetExerciseDetailsParams>({
-      query: ({ id, language }) => ({
-        url: `/exercises/details/${id}`,
-        params: { language },
+      getExerciseMuscles: builder.query<Muscle[], Language>({
+        query: (language) => ({
+          url: "/exercises/muscles",
+          params: { language },
+        }),
+      }),
+
+      getExerciseById: builder.query<ExerciseDetails, GetExerciseDetailsParams>(
+        {
+          query: ({ id, language }) => ({
+            url: `/exercises/details/${id}`,
+            params: { language },
+          }),
+
+          providesTags: (_result, _error, { id }) => [
+            { type: "ExerciseDetails", id },
+          ],
+        },
+      ),
+
+      uploadExerciseMedia: builder.mutation<
+        ExerciseMedia,
+        UploadExerciseMediaParams
+      >({
+        query: ({ exerciseId, formData }) => ({
+          url: `/exercises/${exerciseId}/media/upload`,
+          method: "POST",
+          body: formData,
+        }),
+
+        invalidatesTags: (_result, error, { exerciseId }) =>
+          error
+            ? []
+            : [
+                "Exercises",
+                {
+                  type: "ExerciseDetails",
+                  id: exerciseId,
+                },
+              ],
       }),
     }),
-  }),
-});
+  });
 
 export const {
   useGetExercisesQuery,
@@ -56,4 +92,5 @@ export const {
   useGetExerciseEquipmentQuery,
   useGetExerciseMusclesQuery,
   useGetExerciseByIdQuery,
+  useUploadExerciseMediaMutation,
 } = exercisesApi;

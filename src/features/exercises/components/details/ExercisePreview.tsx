@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { theme } from "antd";
-import { Play, ImageIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import { Button, Card, theme } from "antd";
+import { Play, Pause, ImageIcon, Video, Repeat } from "lucide-react";
 
 import { ExerciseThumbnail } from "../list/ExerciseThumbnail";
 
-import type { ExerciseMedia } from "@/features/exercises/types/exercise.types";
+import type { ExerciseMedia } from "../../types/exercise.types";
 
 interface ExercisePreviewProps {
   name: string;
@@ -21,8 +21,10 @@ export const ExercisePreview = ({
 }: ExercisePreviewProps) => {
   const { token } = theme.useToken();
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [playingUrl, setPlayingUrl] = useState<string | null>(null);
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
 
   const sortedMedia = [...media].sort(
@@ -35,65 +37,164 @@ export const ExercisePreview = ({
 
   const hasError = preview ? failedUrls.includes(preview.url) : false;
 
+  const isVideo = preview?.type === "VIDEO";
+
+  const isPlaying = Boolean(preview) && playingUrl === preview?.url;
+
   const handleError = (url: string) => {
+    setPlayingUrl(null);
+
     setFailedUrls((previous) =>
       previous.includes(url) ? previous : [...previous, url],
     );
   };
 
-  return (
-    <div className="space-y-3">
-      <div
-        style={{ backgroundColor: token.colorFillQuaternary }}
-        className="
-          relative flex aspect-video w-full items-center
-          justify-center overflow-hidden rounded-2xl
-        "
-      >
-        {!preview || hasError ? (
-          <>
-            <ExerciseThumbnail
-              name={name}
-              muscle={muscle}
-              category={category}
-              iconSize={96}
-              className="absolute inset-0"
-            />
+  const togglePlayback = async () => {
+    const video = videoRef.current;
 
-            <span
-              className="
-                absolute bottom-5 rounded-full
-                bg-black/20 px-4 py-2 text-sm text-white
-              "
-            >
-              {hasError ? "Preview unavailable" : "No preview available"}
-            </span>
-          </>
-        ) : preview.type === "VIDEO" ? (
-          <video
-            key={preview.id}
-            src={preview.url}
-            poster={preview.thumbnailUrl ?? undefined}
-            controls
-            playsInline
-            preload="metadata"
-            aria-label={name}
-            onError={() => handleError(preview.url)}
-            className="h-full w-full object-contain"
-          />
-        ) : (
-          <img
-            key={preview.id}
-            src={preview.url}
-            alt={name}
-            onError={() => handleError(preview.url)}
-            className="h-full w-full object-contain"
-          />
-        )}
+    if (!video) return;
+
+    if (!video.paused) {
+      video.pause();
+      return;
+    }
+
+    try {
+      await video.play();
+    } catch {
+      setPlayingUrl(null);
+    }
+  };
+
+  return (
+    <Card
+      className="overflow-hidden"
+      styles={{
+        body: { padding: 0 },
+      }}
+    >
+      {/* Header */}
+      <div className="flex items-center gap-3 p-4">
+        <div
+          style={{
+            backgroundColor: token.colorFillSecondary,
+          }}
+          className="
+            flex size-10 shrink-0 items-center
+            justify-center rounded-xl
+          "
+        >
+          <Video size={20} />
+        </div>
+
+        <div>
+          <h3 className="font-semibold">Exercise demonstration</h3>
+
+          <p className="text-xs text-gray-500">Watch the correct technique</p>
+        </div>
       </div>
 
+      {/* Media */}
+      <div
+        style={{
+          backgroundColor: token.colorFillQuaternary,
+          borderColor: token.colorBorderSecondary,
+        }}
+        className="
+          flex items-center justify-center
+          border-y 
+        "
+      >
+        <div>
+          {!preview || hasError ? (
+            <>
+              <ExerciseThumbnail
+                name={name}
+                muscle={muscle}
+                category={category}
+                iconSize={64}
+                className="absolute inset-0"
+              />
+
+              <span
+                className="
+                  absolute bottom-4 rounded-full
+                  bg-black/30 px-3 py-1.5
+                  text-xs text-white
+                "
+              >
+                {hasError ? "Preview unavailable" : "No preview available"}
+              </span>
+            </>
+          ) : isVideo ? (
+            <video
+              key={preview.url}
+              ref={videoRef}
+              src={preview.url}
+              poster={preview.thumbnailUrl ?? undefined}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-label={name}
+              onPlaying={() => setPlayingUrl(preview.url)}
+              onPause={() => setPlayingUrl(null)}
+              onError={() => handleError(preview.url)}
+              className="size-full object-contain"
+            />
+          ) : (
+            <img
+              key={preview.url}
+              src={preview.url}
+              alt={name}
+              onError={() => handleError(preview.url)}
+              className="size-full object-contain"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Playback controls */}
+      {isVideo && !hasError && (
+        <div
+          className="
+            flex items-center justify-between
+            gap-3 px-4 py-3
+          "
+        >
+          <div
+            className="
+              flex items-center gap-2
+              text-xs text-gray-500
+            "
+          >
+            <Repeat size={15} />
+
+            <span>Continuous playback</span>
+          </div>
+
+          <Button
+            aria-label={isPlaying ? "Pause video" : "Start video"}
+            icon={isPlaying ? <Pause size={16} /> : <Play size={16} />}
+            onClick={togglePlayback}
+          >
+            {isPlaying ? "Pause" : "Start"}
+          </Button>
+        </div>
+      )}
+
+      {/* Media gallery */}
       {sortedMedia.length > 1 && (
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div
+          style={{
+            borderColor: token.colorBorderSecondary,
+          }}
+          className="
+            flex gap-2 overflow-x-auto
+            border-t p-3
+          "
+        >
           {sortedMedia.map((item, index) => {
             const isSelected = preview?.id === item.id;
 
@@ -103,15 +204,20 @@ export const ExercisePreview = ({
                 type="button"
                 aria-label={`View media ${index + 1}`}
                 aria-pressed={isSelected}
-                onClick={() => setSelectedId(item.id)}
+                onClick={() => {
+                  setPlayingUrl(null);
+                  setSelectedId(item.id);
+                }}
                 style={{
                   borderColor: isSelected
                     ? token.colorPrimary
                     : token.colorBorderSecondary,
                 }}
                 className="
-                  relative h-20 w-28 shrink-0 cursor-pointer
-                  overflow-hidden rounded-xl border-2
+                  relative size-16 shrink-0
+                  cursor-pointer overflow-hidden
+                  rounded-lg border-2
+                  transition-opacity hover:opacity-80
                 "
               >
                 <ExerciseThumbnail
@@ -122,20 +228,21 @@ export const ExercisePreview = ({
                   }
                   muscle={muscle}
                   category={category}
-                  iconSize={24}
-                  className="h-full w-full"
+                  iconSize={20}
+                  className="size-full"
                 />
 
                 <span
                   className="
-                    absolute bottom-1 right-1 rounded-md
-                    bg-black/60 p-1 text-white
+                    absolute bottom-1 right-1
+                    rounded bg-black/60
+                    p-1 text-white
                   "
                 >
                   {item.type === "VIDEO" ? (
-                    <Play size={14} />
+                    <Play size={10} />
                   ) : (
-                    <ImageIcon size={14} />
+                    <ImageIcon size={10} />
                   )}
                 </span>
               </button>
@@ -143,6 +250,6 @@ export const ExercisePreview = ({
           })}
         </div>
       )}
-    </div>
+    </Card>
   );
 };

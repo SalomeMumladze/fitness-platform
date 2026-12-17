@@ -53,7 +53,7 @@ export const ExerciseContent = ({ exercise }: ExerciseContentProps) => {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="grid gap-2">
       <Card
         title={
           <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export const ExerciseContent = ({ exercise }: ExerciseContentProps) => {
                 </div>
               }
             >
-              <List className="m-0 list-none space-y-4 p-0">
+              <List className="m-0 list-none space-y-4  p-0">
                 {content.map((item, index) => (
                   <li
                     key={`${title}-${index}`}
