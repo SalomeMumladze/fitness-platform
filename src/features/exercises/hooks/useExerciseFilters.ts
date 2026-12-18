@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { useUrlSearchParams } from "@/shared/hooks/useUrlSearchParams";
 
@@ -22,8 +22,9 @@ import {
   EXERCISE_FORCES,
   EXERCISE_VISIBILITIES,
   EXERCISE_SORT_OPTIONS,
-  EXERCISE_VIEW_OPTIONS,
 } from "../constants/exercise.constants";
+
+const EXERCISE_VIEW_STORAGE_KEY = "exercises:view";
 
 import type { ExerciseFilters, ExerciseView } from "../types/exercise.types";
 
@@ -32,59 +33,61 @@ export const useExerciseFilters = () => {
 
   const filters: ExerciseFilters = {
     ...DEFAULT_EXERCISE_FILTERS,
-
     search: getStringParam(params, "search"),
     category: getStringParam(params, "category") || "ALL",
-
     muscle: getArrayParam(params, "muscle").filter((value) => value !== "ALL"),
-
     equipment: getArrayParam(params, "equipment").filter(
       (value) => value !== "ALL",
     ),
-
     difficulty: getEnumParam(
       params,
       "difficulty",
       EXERCISE_DIFFICULTIES,
       "ALL",
     ),
-
     muscleRole: getEnumParam(
       params,
       "muscleRole",
       EXERCISE_MUSCLE_ROLES,
       "ALL",
     ),
-
     location: getEnumArrayParam(params, "location", EXERCISE_LOCATIONS),
-
     mechanic: getEnumParam(params, "mechanic", EXERCISE_MECHANICS, "ALL"),
-
     force: getEnumParam(params, "force", EXERCISE_FORCES, "ALL"),
-
     visibility: getEnumParam(
       params,
       "visibility",
       EXERCISE_VISIBILITIES,
       "ALL",
     ),
-
     sort:
       EXERCISE_SORT_OPTIONS.find((value) => value === params.get("sort")) ??
       null,
-
     favoritesOnly: getBooleanParam(params, "favoritesOnly", false),
     customOnly: getBooleanParam(params, "customOnly", false),
   };
 
   const page = getNumberParam(params, "page", 1);
 
-  const view = getEnumParam(
-    params,
-    "view",
-    EXERCISE_VIEW_OPTIONS,
-    DEFAULT_EXERCISE_VIEW,
-  );
+  const [view, setView] = useState<ExerciseView>(() => {
+    try {
+      const stored = localStorage.getItem(EXERCISE_VIEW_STORAGE_KEY);
+
+      return stored === "grid" || stored === "list"
+        ? stored
+        : DEFAULT_EXERCISE_VIEW;
+    } catch {
+      return DEFAULT_EXERCISE_VIEW;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EXERCISE_VIEW_STORAGE_KEY, view);
+    } catch {
+      // Storage may be unavailable.
+    }
+  }, [view]);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [draftFilters, setDraftFilters] = useState<ExerciseFilters>(filters);
@@ -149,10 +152,6 @@ export const useExerciseFilters = () => {
 
   const setPage = (page: number) => {
     updateParams({ page }, { page: 1 });
-  };
-
-  const setView = (view: ExerciseView) => {
-    updateParams({ view }, { view: DEFAULT_EXERCISE_VIEW });
   };
 
   const activeFilterCount = [

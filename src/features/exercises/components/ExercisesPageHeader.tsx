@@ -1,73 +1,82 @@
+import { theme } from "antd";
 import { Dumbbell, ChevronRight } from "lucide-react";
 
+import { AddExerciseButton } from "./management/AddExerciseButton";
+
+import type { ExerciseScope } from "../types/exercise-management.types";
+
 interface ExercisesPageHeaderProps {
-  totalExercises: number;
+  loading?: boolean;
+  disabled?: boolean;
+  onAddExercise: (scope: ExerciseScope) => void;
 }
 
 export const ExercisesPageHeader = ({
-  totalExercises,
+  loading,
+  disabled,
+  onAddExercise,
 }: ExercisesPageHeaderProps) => {
-  const stats = [
-    {
-      label: "Exercises",
-      value: totalExercises,
-      icon: Dumbbell,
-      iconClassName: "text-emerald-600",
-    },
-  ];
+  const { token } = theme.useToken();
 
   return (
-    <header className="flex flex-col gap-6 pb-5 lg:flex-row lg:items-center lg:justify-between rounded-xl bg-white px-4 py-3">
-      <div className="min-w-0 space-y-2">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-sm text-slate-500"
+    <header
+      style={{
+        backgroundColor: token.colorBgContainer,
+        borderColor: token.colorBorderSecondary,
+      }}
+      className="space-y-5 rounded-2xl border p-5 sm:p-6 w-full"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        style={{ color: token.colorTextSecondary }}
+        className="flex items-center gap-2 text-xs"
+      >
+        <span>Training</span>
+
+        <ChevronRight size={14} />
+
+        <span
+          aria-current="page"
+          style={{ color: token.colorText }}
+          className="font-medium"
         >
-          <span>Training</span>
+          Exercises
+        </span>
+      </nav>
 
-          <ChevronRight size={14} />
-
-          <span aria-current="page" className="font-medium text-slate-700">
-            Exercises
-          </span>
-        </nav>
-
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-          Exercise Library
-        </h1>
-
-        <p className="text-sm leading-relaxed text-slate-500">
-          Explore exercises, discover muscle groups and build your workout.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        {stats.map(({ label, value, icon: Icon, iconClassName }) => (
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center gap-4">
           <div
-            key={label}
-            className="
-                flex min-w-0 flex-col items-center gap-2
-                rounded-xl border border-slate-200
-                bg-white px-3 py-4
-                sm:min-w-35
-                sm:flex-row sm:justify-center sm:px-5
-              "
+            style={{
+              color: token.colorPrimary,
+              backgroundColor: token.colorPrimaryBg,
+            }}
+            className="flex size-14 shrink-0 items-center justify-center rounded-2xl"
           >
-            <Icon
-              size={24}
-              strokeWidth={1.8}
-              className={`shrink-0 ${iconClassName}`}
-            />
-
-            <div className="text-center sm:text-left">
-              <div className="text-xl font-bold leading-tight text-slate-900">
-                {value?.toLocaleString() ?? "—"}
-              </div>
-
-              <div className="mt-1 text-xs text-slate-500">{label}</div>
-            </div>
+            <Dumbbell size={28} strokeWidth={1.8} />
           </div>
-        ))}
+
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+              Exercise Library
+            </h1>
+
+            <p
+              style={{ color: token.colorTextSecondary }}
+              className="mt-1 text-sm"
+            >
+              Find exercises for your next workout.
+            </p>
+          </div>
+        </div>
+
+        <div className="shrink-0">
+          <AddExerciseButton
+            loading={loading}
+            disabled={disabled}
+            onSelect={onAddExercise}
+          />
+        </div>
       </div>
     </header>
   );

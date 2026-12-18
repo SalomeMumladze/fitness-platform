@@ -139,7 +139,7 @@ export const ExerciseMediaField = ({
           </div>
         </div>
       ) : (
-        <Upload.Dragger {...uploadProps}>
+        <Upload.Dragger {...uploadProps} className="block! h-fit!">
           <div className="flex h-44 flex-col items-center justify-center gap-3">
             <div
               className="flex size-12 items-center justify-center rounded-xl"
@@ -150,9 +150,7 @@ export const ExerciseMediaField = ({
 
             <div>
               <p className="text-sm font-medium">Upload {label}</p>
-              <p className="text-xs text-gray-500">
-                Click or drag and drop
-              </p>
+              <p className="text-xs text-gray-500">Click or drag and drop</p>
             </div>
 
             <span className="text-xs text-gray-400">

@@ -16,7 +16,6 @@ import { ExerciseSort } from "../components/filters/ExerciseSort";
 import { MuscleMap } from "../components/muscle-map/MuscleMap";
 
 import { ExerciseModal } from "../components/management/ExerciseModal";
-import { AddExerciseButton } from "../components/management/AddExerciseButton";
 import type { ExerciseScope } from "../types/exercise-management.types";
 import { useGetMuscleHierarchyQuery } from "../api/exercisesApi";
 
@@ -90,14 +89,11 @@ export const ExercisesPage = () => {
 
   return (
     <section className="space-y-6">
-      {/* Page header and exercise creation */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <ExercisesPageHeader totalExercises={total} />
-
-        <AddExerciseButton
+      <div className="flex flex-wrap items-center justify-between gap-4 w-full">
+        <ExercisesPageHeader
           loading={isOptionsLoading}
           disabled={isOptionsError}
-          onSelect={setExerciseScope}
+          onAddExercise={setExerciseScope}
         />
       </div>
 
