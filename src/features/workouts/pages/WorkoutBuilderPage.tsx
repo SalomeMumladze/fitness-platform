@@ -33,31 +33,41 @@ export function WorkoutBuilderPage() {
     () => (routine ? mapRoutineToForm(routine) : undefined),
     [routine],
   );
-
   const handleCancel = () => {
+    if (id) {
+      navigate(generatePath(PATHS.APP.ROUTINE_DETAILS, { id }));
+      return;
+    }
     navigate(PATHS.APP.ROUTINES);
   };
-
+  
   const handleSave = async (data: CreateRoutinePayload) => {
     try {
-      if (id) {
-        await updateRoutine({
-          id,
-          data,
-          language,
-        }).unwrap();
-      } else {
-        await createRoutine({
-          data,
-          language,
-        }).unwrap();
-      }
+      const routine = id
+        ? await updateRoutine({
+            id,
+            data,
+            language,
+          }).unwrap()
+        : await createRoutine({
+            data,
+            language,
+          }).unwrap();
 
-      message.success(id ? "Routine updated." : "Routine created.");
+      message.success(
+        id ? "Routine updated successfully" : "Routine created successfully",
+      );
 
-      navigate(PATHS.APP.ROUTINES, { replace: true });
+      navigate(
+        generatePath(PATHS.APP.ROUTINE_DETAILS, {
+          id: routine.id,
+        }),
+        { replace: true },
+      );
     } catch {
-      message.error("Failed to save routine.");
+      message.error(
+        id ? "Failed to update routine" : "Failed to create routine",
+      );
     }
   };
 

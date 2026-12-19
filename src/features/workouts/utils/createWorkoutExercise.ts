@@ -28,6 +28,7 @@ export function createWorkoutExercise(
       name: exercise.name,
       isCustom: exercise.isCustom,
       isAvailable: exercise.isActive,
+      thumbnailUrl: exercise.thumbnailUrl,
     },
 
     trackingType,

@@ -30,6 +30,7 @@ export interface WorkoutExerciseInfo {
   name: string;
   isCustom: boolean;
   isAvailable: boolean;
+  thumbnailUrl: string | null;
 }
 
 export interface WorkoutExercise {

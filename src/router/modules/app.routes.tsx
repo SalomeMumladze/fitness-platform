@@ -8,8 +8,7 @@ import SettingsPage from "@/features/settings/pages/SettingsPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 
 import { ExercisesPage } from "@/features/exercises/pages/ExercisesPage";
-import { ExerciseDetailsPage } from "@/features/exercises/pages/ExerciseDetailsPage";
-
+import { RoutineDetailsPage } from "@/features/workouts/pages/RoutineDetailsPage";
 import { AuthGuard } from "../guards/AuthGuard";
 import { OnboardingGuard } from "../guards/OnboardingGuard";
 import { OnboardingOnlyGuard } from "../guards/OnboardingOnlyGuard";
@@ -75,12 +74,12 @@ export const appRoutes: RouteObject = {
               element: <WorkoutBuilderPage />,
             },
             {
-              path: PATHS.APP.ROUTINE_EDIT,
-              element: <WorkoutBuilderPage />,
+              path: PATHS.APP.ROUTINE_DETAILS,
+              element: <RoutineDetailsPage />,
             },
             {
-              path: PATHS.APP.EXERCISE_DETAILS,
-              element: <ExerciseDetailsPage />,
+              path: PATHS.APP.ROUTINE_EDIT,
+              element: <WorkoutBuilderPage />,
             },
             {
               path: PATHS.APP.NUTRITION,

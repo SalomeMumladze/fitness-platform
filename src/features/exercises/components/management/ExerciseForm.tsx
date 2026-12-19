@@ -2,7 +2,7 @@ import { Divider, Form, Input, Select } from "antd";
 import { useFormikContext } from "formik";
 
 import { EXERCISE_TEXT_FIELDS } from "../../constants/exercise-form.constants";
-import { EXERCISE_TRACKING_OPTIONS } from "../../constants/exercise-tracking.constants";
+
 import type {
   CustomExerciseValues,
   ExerciseSelectOption,
