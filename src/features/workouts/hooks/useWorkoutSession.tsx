@@ -21,8 +21,8 @@ import {
   createSessionSet,
 } from "@/features/workouts//utils/createSessionExercise";
 
-import { calculateSessionSummary } from "../utils/calculateSessionSummary";
-import { validateSessionSet } from "../validation/validateSessionSet";
+import { calculateSessionSummary } from "@/features/exercises/utils/calculateSessionSummary";
+import { validateSessionSet } from "@/features/exercises/validation/validateSessionSet";
 import { mapSessionToPayload } from "@/features/workouts/utils/mapSessionToPayload";
 import { initializeWorkoutSession } from "@/features/workouts/utils/initializeWorkoutSession";
 

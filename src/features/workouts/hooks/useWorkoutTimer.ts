@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { formatWorkoutDuration } from "../utils/formatWorkoutDuration";
+import { formatWorkoutDuration } from "@/features/workouts/utils/formatWorkoutDuration";
 
 export function useWorkoutTimer(startedAt: string, enabled = true) {
   const [now, setNow] = useState(Date.now);

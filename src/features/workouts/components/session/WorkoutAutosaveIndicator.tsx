@@ -1,7 +1,7 @@
 import { Button, Spin, Typography } from "antd";
 import { CloudCheck, CloudOff, CloudUpload, AlertTriangle } from "lucide-react";
 
-import type { WorkoutAutosaveStatus } from "@/features/exercises/hooks/useWorkoutAutosave";
+import type { WorkoutAutosaveStatus } from "@/features/workouts/hooks/useWorkoutAutosave";
 
 interface WorkoutAutosaveIndicatorProps {
   status: WorkoutAutosaveStatus;
