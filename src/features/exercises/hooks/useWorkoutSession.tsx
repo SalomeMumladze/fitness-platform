@@ -14,7 +14,7 @@ import type { WorkoutSetType } from "@/features/workouts/types/workout.types";
 import {
   MAX_SESSION_EXERCISES,
   MAX_SESSION_EXERCISE_SETS,
-} from "../constants/session.constants";
+} from "@/features/workouts/constants/session.constants";
 
 import {
   createSessionExercise,

@@ -4,7 +4,7 @@ import { useLanguage } from "@/features/language/hooks/useLanguage";
 
 import { useUpdateSessionMutation } from "@/features/workouts/api/sessionApi";
 
-import { SESSION_AUTOSAVE_DELAY } from "../constants/session.constants";
+import { SESSION_AUTOSAVE_DELAY } from "@/features/workouts/constants/session.constants";
 
 import { mapSessionToPayload } from "@/features/workouts/utils/mapSessionToPayload";
 
