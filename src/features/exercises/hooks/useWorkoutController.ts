@@ -23,7 +23,7 @@ export function useWorkoutController(initialSession: WorkoutSession) {
 
   const timer = useWorkoutTimer(workout.session.startedAt);
 
-  const restTimer = useRestTimer();
+  const restTimer = useRestTimer(initialSession.id);
 
   const mutations = useSessionMutations();
 

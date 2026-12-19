@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { App, Card, Input } from "antd";
 
 import { SessionExerciseHeader } from "./SessionExerciseHeader";
@@ -10,12 +11,14 @@ interface SessionExerciseCardProps {
   exercise: SessionExercise;
   controller: ReturnType<typeof useWorkoutController>;
   disabled?: boolean;
+  dragHandle?: ReactNode;
 }
 
 export const SessionExerciseCard = ({
   exercise,
   controller,
   disabled,
+  dragHandle,
 }: SessionExerciseCardProps) => {
   const { modal } = App.useApp();
 
@@ -43,6 +46,7 @@ export const SessionExerciseCard = ({
         <SessionExerciseHeader
           exercise={exercise}
           disabled={disabled}
+          dragHandle={dragHandle}
           onRestChange={(seconds) => controller.setRestSeconds(id, seconds)}
           onRemove={handleRemove}
         />

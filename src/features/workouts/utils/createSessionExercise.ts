@@ -16,7 +16,7 @@ export function createSessionSet(sortOrder = 0): SessionSet {
     plannedDurationSeconds: null,
     plannedDistanceMeters: null,
 
-    weight: null,
+    weight: 0,
     reps: null,
     durationSeconds: null,
     distanceMeters: null,
@@ -47,3 +47,4 @@ export function createSessionExercise(
     sets: [createSessionSet()],
   };
 }
+createSessionExercise

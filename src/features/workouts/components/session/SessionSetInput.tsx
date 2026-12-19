@@ -1,6 +1,6 @@
 import { InputNumber } from "antd";
 
-import type { SessionSetValues } from "@/features/workouts/types/session.types";
+import type { SessionSetValues } from "../../types/session.types";
 
 type SessionField = keyof SessionSetValues;
 
@@ -19,6 +19,7 @@ const FIELD_CONFIG = {
     precision: 3,
     divisor: 1,
   },
+
   reps: {
     min: 1,
     max: 10000,
@@ -26,6 +27,7 @@ const FIELD_CONFIG = {
     precision: 0,
     divisor: 1,
   },
+
   durationSeconds: {
     min: 1,
     max: 86400,
@@ -33,6 +35,7 @@ const FIELD_CONFIG = {
     precision: 0,
     divisor: 1,
   },
+
   distanceMeters: {
     min: 0.000001,
     max: 999999.999999,
@@ -59,14 +62,25 @@ export const SessionSetInput = ({
       precision={config.precision}
       controls={false}
       disabled={disabled}
-      placeholder="—"
+      placeholder="0"
       aria-label={field}
       className="!w-full"
-      onChange={(next) =>
+      formatter={(current, { userTyping, input }) => {
+        if (userTyping) return input;
+
+        if (current === undefined || current === null) {
+          return "";
+        }
+
+        const numericValue = Number(current);
+
+        return Number.isFinite(numericValue) ? String(numericValue) : "";
+      }}
+      onChange={(next) => {
         onChange(
           next === null ? null : Number((next * config.divisor).toFixed(3)),
-        )
-      }
+        );
+      }}
     />
   );
 };

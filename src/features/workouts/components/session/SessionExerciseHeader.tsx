@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button, Dropdown, Select, Typography } from "antd";
 import { Dumbbell, Ellipsis, Timer, Trash2 } from "lucide-react";
 
@@ -8,6 +9,7 @@ interface SessionExerciseHeaderProps {
   disabled?: boolean;
   onRestChange: (seconds: number) => void;
   onRemove: () => void;
+  dragHandle?: ReactNode;
 }
 
 const REST_OPTIONS = [
@@ -28,12 +30,14 @@ export const SessionExerciseHeader = ({
   disabled,
   onRestChange,
   onRemove,
+  dragHandle,
 }: SessionExerciseHeaderProps) => {
   const completedSets = exercise.sets.filter((set) => set.isCompleted).length;
 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
+        {dragHandle}
         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-neutral-800">
           <Dumbbell size={22} />
         </div>

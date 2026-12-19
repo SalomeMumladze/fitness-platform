@@ -22,15 +22,16 @@ import {
 } from "@/features/workouts//utils/createSessionExercise";
 
 import { calculateSessionSummary } from "../utils/calculateSessionSummary";
-
 import { validateSessionSet } from "../validation/validateSessionSet";
-
 import { mapSessionToPayload } from "@/features/workouts/utils/mapSessionToPayload";
+import { initializeWorkoutSession } from "@/features/workouts/utils/initializeWorkoutSession";
 
 export function useWorkoutSession(initialSession: WorkoutSession) {
-  const [session, setSession] = useState(initialSession);
+  const [session, setSession] = useState(() =>
+    initializeWorkoutSession(initialSession),
+  );
 
-  const sessionRef = useRef(initialSession);
+  const sessionRef = useRef(session);
 
   const commit = (next: WorkoutSession) => {
     sessionRef.current = next;

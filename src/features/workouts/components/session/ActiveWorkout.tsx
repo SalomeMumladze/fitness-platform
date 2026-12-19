@@ -122,7 +122,11 @@ export const ActiveWorkout = ({
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-8">
+    <div
+      className={`mx-auto max-w-5xl space-y-6 ${
+        restTimer.exerciseId ? "pb-72" : "pb-8"
+      }`}
+    >
       <ActiveWorkoutHeader
         name={current.name}
         status={autosave.status}

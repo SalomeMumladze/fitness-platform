@@ -30,7 +30,7 @@ import type { useWorkoutController } from "@/features/exercises/hooks/useWorkout
 interface SortableExerciseProps {
   id: string;
   disabled?: boolean;
-  children: ReactNode;
+  children: (dragHandle: ReactNode) => ReactNode;
 }
 
 const SortableExercise = ({
@@ -48,6 +48,19 @@ const SortableExercise = ({
     isDragging,
   } = useSortable({ id, disabled });
 
+  const dragHandle = (
+    <Button
+      ref={setActivatorNodeRef}
+      type="text"
+      disabled={disabled}
+      icon={<GripVertical size={20} />}
+      className="shrink-0 touch-none !cursor-grab !text-slate-400 active:!cursor-grabbing"
+      {...attributes}
+      {...listeners}
+      aria-label="Reorder exercise"
+    />
+  );
+
   return (
     <div
       ref={setNodeRef}
@@ -57,20 +70,9 @@ const SortableExercise = ({
         opacity: isDragging ? 0.65 : 1,
         zIndex: isDragging ? 10 : undefined,
       }}
-      className="relative flex items-start gap-2"
+      className="relative"
     >
-      <Button
-        ref={setActivatorNodeRef}
-        type="text"
-        disabled={disabled}
-        icon={<GripVertical size={20} />}
-        className="mt-5 !cursor-grab touch-none"
-        {...attributes}
-        {...listeners}
-        aria-label="Reorder exercise"
-      />
-
-      <div className="min-w-0 flex-1">{children}</div>
+      {children(dragHandle)}
     </div>
   );
 };
@@ -136,11 +138,14 @@ export const SessionExerciseList = ({
               id={exercise.id}
               disabled={disabled}
             >
-              <SessionExerciseCard
-                exercise={exercise}
-                controller={controller}
-                disabled={disabled}
-              />
+              {(dragHandle) => (
+                <SessionExerciseCard
+                  exercise={exercise}
+                  controller={controller}
+                  disabled={disabled}
+                  dragHandle={dragHandle}
+                />
+              )}
             </SortableExercise>
           ))}
         </div>
