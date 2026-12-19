@@ -1,0 +1,7 @@
+export const SESSION_AUTOSAVE_DELAY = 800;
+
+export const MAX_SESSION_EXERCISES = 50;
+
+export const MAX_SESSION_EXERCISE_SETS = 50;
+
+export const DEFAULT_SESSION_REST_SECONDS = 90;

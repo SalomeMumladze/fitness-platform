@@ -21,13 +21,23 @@ export const PATHS = {
     FOOD_DETAILS: "/nutrition/foods/:id",
     FOOD_DIARY: "/nutrition/diary",
     MEAL_PLANS: "/nutrition/meal-plans",
+    
     RECIPES: "/nutrition/recipes",
     WATER_TRACKER: "/nutrition/water",
+
     SHOPPING_LIST: "/nutrition/shopping-list",
+
     ROUTINES: "/workouts/routines",
     ROUTINE_CREATE: "/workouts/routines/create",
     ROUTINE_DETAILS: "/workouts/routines/:id",
     ROUTINE_EDIT: "/workouts/routines/:id/edit",
+
+    WORKOUT_ACTIVE: "/workouts/active",
+
+    WORKOUT_HISTORY: "/workouts/history",
+    WORKOUT_HISTORY_DETAILS: "/workouts/history/:id",
+    WORKOUT_HISTORY_EDIT: "/workouts/history/:id/edit",
+    WORKOUT_PLANNER: "/workouts/planner",
   },
 
   GUEST: {
