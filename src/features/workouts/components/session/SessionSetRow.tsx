@@ -9,7 +9,10 @@ import { SESSION_TRACKING_FIELDS } from "@/features/workouts/constants/session-f
 
 import { validateSessionSet } from "@/features/exercises/validation/validateSessionSet";
 
-import type { SessionSet, SessionSetValues } from "@/features/workouts/types/session.types";
+import type {
+  SessionSet,
+  SessionSetValues,
+} from "@/features/workouts/types/session.types";
 
 import type {
   ExerciseTrackingType,

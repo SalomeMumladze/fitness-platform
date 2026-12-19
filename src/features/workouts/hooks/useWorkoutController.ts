@@ -5,7 +5,7 @@ import type { WorkoutSession } from "@/features/workouts/types/session.types";
 import { useWorkoutSession } from "./useWorkoutSession";
 import { useWorkoutAutosave } from "./useWorkoutAutosave";
 import { useWorkoutTimer } from "./useWorkoutTimer";
-import { useRestTimer } from "./useRestTimer";
+import { useRestTimer } from "../../workouts/hooks/useRestTimer";
 import { useSessionMutations } from "@/features/workouts/hooks/useSessionMutations";
 
 export function useWorkoutController(initialSession: WorkoutSession) {

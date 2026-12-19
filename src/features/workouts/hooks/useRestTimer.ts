@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { formatWorkoutDuration } from "../utils/formatWorkoutDuration";
+import { formatWorkoutDuration } from "../../exercises/utils/formatWorkoutDuration";
 
 interface RestTimerState {
   exerciseId: string;

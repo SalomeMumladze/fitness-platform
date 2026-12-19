@@ -4,7 +4,7 @@ import { Plus, XCircle } from "lucide-react";
 
 import { useBlocker } from "react-router-dom";
 
-import { useWorkoutController } from "@/features/exercises/hooks/useWorkoutController";
+import { useWorkoutController } from "@/features/workouts/hooks/useWorkoutController";
 
 import { ExercisePicker } from "../picker/ExercisePicker";
 

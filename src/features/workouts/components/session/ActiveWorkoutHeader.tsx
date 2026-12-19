@@ -3,7 +3,7 @@ import { Check, ArrowLeft } from "lucide-react";
 
 import { WorkoutAutosaveIndicator } from "./WorkoutAutosaveIndicator";
 
-import type { WorkoutAutosaveStatus } from "@/features/exercises/hooks/useWorkoutAutosave";
+import type { WorkoutAutosaveStatus } from "@/features/workouts/hooks/useWorkoutAutosave";
 
 interface ActiveWorkoutHeaderProps {
   name: string;

@@ -10,9 +10,9 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import { useDraggablePosition } from "../../hooks/useDraggablePosition";
+import { useDraggablePosition } from "@/features/workouts/hooks/useDraggablePosition";
 
-import type { useRestTimer } from "@/features/exercises/hooks/useRestTimer";
+import type { useRestTimer } from "@/features/workouts/hooks/useRestTimer";
 
 interface RestTimerPanelProps {
   timer: ReturnType<typeof useRestTimer>;

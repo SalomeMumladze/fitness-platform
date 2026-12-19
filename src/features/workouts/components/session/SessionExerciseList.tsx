@@ -25,7 +25,7 @@ import { GripVertical } from "lucide-react";
 
 import { SessionExerciseCard } from "./SessionExerciseCard";
 
-import type { useWorkoutController } from "@/features/exercises/hooks/useWorkoutController";
+import type { useWorkoutController } from "@/features/workouts/hooks/useWorkoutController";
 
 interface SortableExerciseProps {
   id: string;

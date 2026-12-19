@@ -305,7 +305,7 @@ export function useWorkoutBuilder(
     getPayload,
     reset,
 
-    reorderExercises
+    reorderExercises,
   };
 }
 

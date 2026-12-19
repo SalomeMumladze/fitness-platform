@@ -5,7 +5,7 @@ import { SessionExerciseHeader } from "./SessionExerciseHeader";
 import { SessionSetTable } from "./SessionSetTable";
 
 import type { SessionExercise } from "@/features/workouts/types/session.types";
-import type { useWorkoutController } from "@/features/exercises/hooks/useWorkoutController";
+import type { useWorkoutController } from "@/features/workouts/hooks/useWorkoutController";
 
 interface SessionExerciseCardProps {
   exercise: SessionExercise;
