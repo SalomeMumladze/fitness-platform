@@ -9,7 +9,7 @@ import {
   CheckCircleFilled,
   ExportOutlined,
 } from "@ant-design/icons";
-import { Dumbbell, ClipboardList } from "lucide-react";
+import { Dumbbell, ClipboardList, PlayCircle } from "lucide-react";
 
 import { PATHS } from "@/router/path";
 
@@ -28,6 +28,11 @@ export const navigationItems: MenuProps["items"] = [
     key: PATHS.APP.ROUTINES,
     label: "My Routines",
     icon: <ClipboardList size={16} />,
+  },
+  {
+    key: PATHS.APP.WORKOUT_ACTIVE,
+    label: "Active Workout",
+    icon: <PlayCircle size={18} />,
   },
   {
     type: "divider",

@@ -10,6 +10,8 @@ import { RoutineDetailsHeader } from "../components/details/RoutineDetailsHeader
 import { RoutineDetailsSummary } from "../components/details/RoutineDetailsSummary";
 import { RoutineExerciseList } from "../components/details/RoutineExerciseList";
 
+import { StartRoutineWorkoutButton } from "../components/details/StartRoutineWorkoutButton";
+
 export const RoutineDetailsPage = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -77,6 +79,12 @@ export const RoutineDetailsPage = () => {
         onDeleted={handleBack}
       />
 
+      <StartRoutineWorkoutButton
+        routineId={routine.id}
+        disabled={routine.exercises.some(
+          ({ exercise }) => !exercise.isAvailable,
+        )}
+      />
       <RoutineDetailsSummary routine={routine} />
 
       <RoutineExerciseList exercises={routine.exercises} />
