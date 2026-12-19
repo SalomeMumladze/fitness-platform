@@ -97,6 +97,8 @@ export const routinesApi = api
         invalidatesTags: (_result, error) =>
           error ? [] : [{ type: "Routines", id: "LIST" }],
       }),
+
+      
     }),
   });
 

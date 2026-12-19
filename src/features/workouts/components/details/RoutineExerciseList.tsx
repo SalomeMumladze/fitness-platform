@@ -28,7 +28,6 @@ export const RoutineExerciseList = ({
           {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}
         </Typography.Text>
       </div>
-
       {exercises.length === 0 ? (
         <Empty description="No exercises in this routine" />
       ) : (
