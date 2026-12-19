@@ -1,5 +1,8 @@
 import type { Language } from "@/features/language/types/language.types";
 import type { ListView } from "@/shared/types/view.types";
+import type { ExerciseTrackingType } from "../constants/exercise-tracking.constants";
+
+export type { ExerciseTrackingType };
 
 import type {
   EXERCISE_DIFFICULTIES,
@@ -107,6 +110,7 @@ export interface ExerciseDetails {
   description: string;
 
   difficulty: ExerciseDifficulty;
+  trackingType: ExerciseTrackingType;
   mechanic: ExerciseMechanic | null;
   force: ExerciseForce | null;
   locations: ExerciseLocation[];
@@ -137,6 +141,7 @@ export interface ExerciseListItem {
   slug: string;
   name: string;
   difficulty: ExerciseDifficulty;
+  trackingType: ExerciseTrackingType;
 
   thumbnailUrl: string | null;
   videoUrl: string | null;

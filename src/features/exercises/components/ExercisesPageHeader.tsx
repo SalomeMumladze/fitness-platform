@@ -1,4 +1,4 @@
-import { theme } from "antd";
+import { ConfigProvider } from "antd";
 import { Dumbbell, ChevronRight } from "lucide-react";
 
 import { AddExerciseButton } from "./management/AddExerciseButton";
@@ -16,66 +16,91 @@ export const ExercisesPageHeader = ({
   disabled,
   onAddExercise,
 }: ExercisesPageHeaderProps) => {
-  const { token } = theme.useToken();
-
   return (
     <header
-      style={{
-        backgroundColor: token.colorBgContainer,
-        borderColor: token.colorBorderSecondary,
-      }}
-      className="space-y-5 rounded-2xl border p-5 sm:p-6 w-full"
+      className="
+        relative w-full overflow-hidden rounded-2xl
+        bg-linear-to-r from-[#1A1836] via-[#42164B] to-[#622347]
+        p-5 text-white sm:p-7
+      "
     >
-      <nav
-        aria-label="Breadcrumb"
-        style={{ color: token.colorTextSecondary }}
-        className="flex items-center gap-2 text-xs"
-      >
-        <span>Training</span>
+      {/* Background decoration */}
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none absolute -right-20 -top-32
+          size-96 rounded-full bg-[#E99856]/25 blur-3xl
+        "
+      />
 
-        <ChevronRight size={14} />
+      <Dumbbell
+        aria-hidden="true"
+        size={260}
+        strokeWidth={1}
+        className="
+          pointer-events-none absolute -bottom-20 right-32
+          -rotate-25 text-[#E0B4B2]/10
+        "
+      />
 
-        <span
-          aria-current="page"
-          style={{ color: token.colorText }}
-          className="font-medium"
+      <div className="relative space-y-5">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-2 text-xs text-[#E0B4B2]"
         >
-          Exercises
-        </span>
-      </nav>
+          <span>Training</span>
 
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex min-w-0 items-center gap-4">
-          <div
-            style={{
-              color: token.colorPrimary,
-              backgroundColor: token.colorPrimaryBg,
-            }}
-            className="flex size-14 shrink-0 items-center justify-center rounded-2xl"
-          >
-            <Dumbbell size={28} strokeWidth={1.8} />
-          </div>
+          <ChevronRight size={14} />
 
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-              Exercise Library
-            </h1>
+          <span aria-current="page" className="font-medium text-white">
+            Exercises
+          </span>
+        </nav>
 
-            <p
-              style={{ color: token.colorTextSecondary }}
-              className="mt-1 text-sm"
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <div
+              className="
+                flex size-16 shrink-0 items-center justify-center
+                rounded-2xl border border-[#E0B4B2]/20
+                bg-[#E0B4B2]/10 text-[#E99856]
+              "
             >
-              Find exercises for your next workout.
-            </p>
-          </div>
-        </div>
+              <Dumbbell size={30} strokeWidth={1.8} />
+            </div>
 
-        <div className="shrink-0">
-          <AddExerciseButton
-            loading={loading}
-            disabled={disabled}
-            onSelect={onAddExercise}
-          />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Exercise Library
+              </h1>
+
+              <p className="mt-1.5 text-sm text-[#E0B4B2]">
+                Discover exercises and build your next workout.
+              </p>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            <ConfigProvider
+              theme={{
+                components: {
+                  Button: {
+                    colorPrimary: "#E99856",
+                    colorPrimaryHover: "#E0B4B2",
+                    colorPrimaryActive: "#E99856",
+                    primaryColor: "#1A1836",
+                    primaryShadow: "none",
+                  },
+                },
+              }}
+            >
+              <AddExerciseButton
+                loading={loading}
+                disabled={disabled}
+                onSelect={onAddExercise}
+              />
+            </ConfigProvider>
+          </div>
         </div>
       </div>
     </header>

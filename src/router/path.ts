@@ -24,6 +24,10 @@ export const PATHS = {
     RECIPES: "/nutrition/recipes",
     WATER_TRACKER: "/nutrition/water",
     SHOPPING_LIST: "/nutrition/shopping-list",
+    ROUTINES: "/workouts/routines",
+    ROUTINE_CREATE: "/workouts/routines/create",
+    ROUTINE_DETAILS: "/workouts/routines/:id",
+    ROUTINE_EDIT: "/workouts/routines/:id/edit",
   },
 
   GUEST: {

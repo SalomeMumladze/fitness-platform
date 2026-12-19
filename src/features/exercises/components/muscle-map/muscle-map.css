@@ -1,5 +1,5 @@
 .muscle-map {
-  --muscle-default: #94A3B8;
+  --muscle-default: #94a3b8;
   --muscle-hover: #fb923c;
   --muscle-selected: #ef4444;
   --muscle-selected-hover: #dc2626;
@@ -8,7 +8,7 @@
 }
 
 .dark .muscle-map {
-  --muscle-default: #94A3B8;
+  --muscle-default: #94a3b8;
   --muscle-hover: #fb923c;
   --muscle-selected: #ef4444;
   --muscle-selected-hover: #dc2626;

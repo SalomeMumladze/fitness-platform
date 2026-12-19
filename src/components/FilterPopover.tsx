@@ -47,7 +47,6 @@ export const FilterPopover = ({
       open={open}
       onOpenChange={onOpenChange}
       trigger="click"
-      placement="bottomRight"
       destroyOnHidden
       title={
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">

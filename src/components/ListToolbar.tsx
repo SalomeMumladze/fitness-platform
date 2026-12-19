@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Badge, Button, Input } from "antd";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, RotateCcw } from "lucide-react";
 
 import { ViewSwitcher } from "./ViewSwitcher";
 import { FilterPopover } from "./FilterPopover";
@@ -77,7 +77,6 @@ export const ListToolbar = ({
           maxLength={100}
           className="min-w-0 flex-1"
         />
-
         {filter && (
           <Badge count={filter.count}>
             <FilterPopover
@@ -87,20 +86,33 @@ export const ListToolbar = ({
               onSubmit={filter.onSubmit}
               submitLabel={filter.submitLabel ?? t.showResults}
               trigger={
-                <Button
-                  size="large"
-                  type={filter.count > 0 ? "primary" : "default"}
-                  aria-label={t.filters}
-                  aria-expanded={filter.open}
-                  icon={<SlidersHorizontal size={18} />}
-                >
-                  <span className="hidden sm:inline">{t.filters}</span>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="large"
+                    type="primary"
+                    aria-label={t.filters}
+                    aria-expanded={filter.open}
+                    icon={<SlidersHorizontal size={18} />}
+                  >
+                    <span className="hidden sm:inline">{t.filters}</span>
+                  </Button>
+                </div>
               }
             >
               {filter.content}
             </FilterPopover>
           </Badge>
+        )}
+        {filter && (
+          <Button
+            size="large"
+            disabled={filter.count === 0}
+            aria-label={t.resetFilters}
+            icon={<RotateCcw size={18} />}
+            onClick={filter.onReset}
+          >
+            <span className="hidden sm:inline">{t.resetFilters}</span>
+          </Button>
         )}
       </div>
 

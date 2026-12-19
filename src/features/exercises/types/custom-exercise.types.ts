@@ -4,6 +4,7 @@ import type {
   ExerciseForce,
   ExerciseLocation,
 } from "./exercise.types";
+import type { ExerciseTrackingType } from "../constants/exercise-tracking.constants";
 
 export type CustomExerciseMediaType = "IMAGE" | "VIDEO";
 
