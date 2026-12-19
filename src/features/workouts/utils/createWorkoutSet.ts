@@ -17,9 +17,12 @@ export function createWorkoutSet(
     reps: fields.includes("reps") ? 12 : null,
 
     maxReps: null,
+    durationSeconds: fields.includes("durationSeconds")
+      ? trackingType === "DISTANCE_DURATION"
+        ? 600
+        : 30
+      : null,
 
-    durationSeconds: fields.includes("durationSeconds") ? 30 : null,
-
-    distanceMeters: fields.includes("distanceMeters") ? 100 : null,
+    distanceMeters: fields.includes("distanceMeters") ? 1000 : null,
   };
 }

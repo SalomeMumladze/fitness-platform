@@ -7,7 +7,7 @@ import {
   MAX_ROUTINE_EXERCISES,
   MAX_EXERCISE_SETS,
 } from "../constants/workout.constants";
-
+import { arrayMove } from "@dnd-kit/sortable";
 import type { RoutineFormValues } from "../types/routine.types";
 
 import type {
@@ -28,6 +28,32 @@ export function useWorkoutBuilder(
   initialValues: RoutineFormValues = INITIAL_ROUTINE_VALUES,
 ) {
   const [values, setValues] = useState<RoutineFormValues>(initialValues);
+
+  const reorderExercises = (activeId: string, overId: string) => {
+    if (activeId === overId) return;
+
+    setValues((previous) => {
+      const oldIndex = previous.exercises.findIndex(
+        ({ id }) => id === activeId,
+      );
+
+      const newIndex = previous.exercises.findIndex(({ id }) => id === overId);
+
+      if (oldIndex === -1 || newIndex === -1) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        exercises: arrayMove(previous.exercises, oldIndex, newIndex).map(
+          (exercise, sortOrder) => ({
+            ...exercise,
+            sortOrder,
+          }),
+        ),
+      };
+    });
+  };
 
   const setName = (name: string) => {
     setValues((previous) => ({
@@ -278,6 +304,8 @@ export function useWorkoutBuilder(
 
     getPayload,
     reset,
+
+    reorderExercises
   };
 }
 

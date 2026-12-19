@@ -16,7 +16,7 @@ import { OnboardingOnlyGuard } from "../guards/OnboardingOnlyGuard";
 import { FoodLibraryPage } from "@/features/nutrition/pages/FoodLibraryPage";
 import { FoodDetailsPage } from "@/features/nutrition/pages/FoodDetailsPage";
 import { RoutinesPage } from "@/features/workouts/pages/RoutinesPage";
-
+import { WorkoutBuilderPage } from "@/features/workouts/pages/WorkoutBuilderPage";
 import { authLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
 
@@ -70,7 +70,14 @@ export const appRoutes: RouteObject = {
               path: PATHS.APP.ROUTINES,
               element: <RoutinesPage />,
             },
-
+            {
+              path: PATHS.APP.ROUTINE_CREATE,
+              element: <WorkoutBuilderPage />,
+            },
+            {
+              path: PATHS.APP.ROUTINE_EDIT,
+              element: <WorkoutBuilderPage />,
+            },
             {
               path: PATHS.APP.EXERCISE_DETAILS,
               element: <ExerciseDetailsPage />,
