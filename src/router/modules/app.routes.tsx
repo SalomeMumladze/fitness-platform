@@ -2,20 +2,18 @@ import { Navigate, type RouteObject } from "react-router-dom";
 
 import { AppLayout } from "@/layouts/AppLayout";
 
-import { DashboardPage } from "@/features/dashboard/DashboardPage";
-import OnboardingPage from "@/features/onboarding/pages/OnboardingPage";
-import SettingsPage from "@/features/settings/pages/SettingsPage";
-import ProfilePage from "@/features/profile/pages/ProfilePage";
+import { dashboardRoutes } from "@/features/dashboard/routes/dashboard.routes";
+import { exercisesRoutes } from "@/features/exercises/routes/exercises.routes";
+import { workoutsRoutes } from "@/features/workouts/routes/workouts.routes";
+import { nutritionRoutes } from "@/features/nutrition/routes/nutrition.routes";
+import { profileRoutes } from "@/features/profile/routes/profile.routes";
+import { settingsRoutes } from "@/features/settings/routes/settings.routes";
+import { onboardingRoutes } from "@/features/onboarding/routes/onboarding.routes";
 
-import { ExercisesPage } from "@/features/exercises/pages/ExercisesPage";
-import { RoutineDetailsPage } from "@/features/workouts/pages/RoutineDetailsPage";
 import { AuthGuard } from "../guards/AuthGuard";
 import { OnboardingGuard } from "../guards/OnboardingGuard";
 import { OnboardingOnlyGuard } from "../guards/OnboardingOnlyGuard";
-import { FoodLibraryPage } from "@/features/nutrition/pages/FoodLibraryPage";
-import { FoodDetailsPage } from "@/features/nutrition/pages/FoodDetailsPage";
-import { RoutinesPage } from "@/features/workouts/pages/RoutinesPage";
-import { WorkoutBuilderPage } from "@/features/workouts/pages/WorkoutBuilderPage";
+
 import { authLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
 
@@ -35,64 +33,22 @@ export const appRoutes: RouteObject = {
         },
 
         {
+          id: "onboarding-only",
           element: <OnboardingOnlyGuard />,
-
-          children: [
-            {
-              path: PATHS.APP.ONBOARDING,
-              element: <OnboardingPage />,
-            },
-          ],
+          children: [onboardingRoutes],
         },
 
         {
+          id: "protected-features",
           element: <OnboardingGuard />,
 
           children: [
-            {
-              path: PATHS.APP.DASHBOARD,
-              element: <DashboardPage />,
-            },
-            {
-              path: PATHS.APP.SETTINGS,
-              element: <SettingsPage />,
-            },
-            {
-              path: PATHS.APP.PROFILE,
-              element: <ProfilePage />,
-            },
-            {
-              path: PATHS.APP.EXERCISES,
-              element: <ExercisesPage />,
-            },
-            {
-              path: PATHS.APP.ROUTINES,
-              element: <RoutinesPage />,
-            },
-            {
-              path: PATHS.APP.ROUTINE_CREATE,
-              element: <WorkoutBuilderPage />,
-            },
-            {
-              path: PATHS.APP.ROUTINE_DETAILS,
-              element: <RoutineDetailsPage />,
-            },
-            {
-              path: PATHS.APP.ROUTINE_EDIT,
-              element: <WorkoutBuilderPage />,
-            },
-            {
-              path: PATHS.APP.NUTRITION,
-              element: <Navigate to={PATHS.APP.FOOD_LIBRARY} replace />,
-            },
-            {
-              path: PATHS.APP.FOOD_LIBRARY,
-              element: <FoodLibraryPage />,
-            },
-            {
-              path: PATHS.APP.FOOD_DETAILS,
-              element: <FoodDetailsPage />,
-            },
+            dashboardRoutes,
+            exercisesRoutes,
+            workoutsRoutes,
+            nutritionRoutes,
+            profileRoutes,
+            settingsRoutes,
           ],
         },
       ],
