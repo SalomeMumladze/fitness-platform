@@ -14,6 +14,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { useLanguage } from "@/features/language/hooks/useLanguage";
 import { useGetExerciseByIdQuery } from "@/features/exercises/api/exercisesApi";
 import { ExercisePreview } from "@/features/exercises/components/details/ExercisePreview";
+import { ExerciseDetailsTabs } from "@/features/exercises/components/analytics/ExerciseDetailsTabs";
 
 interface ExerciseDetailsModalProps {
   exerciseId: string | null;
@@ -164,22 +165,26 @@ export const ExerciseDetailsModal = ({
               </Card>
 
               <Divider className="!my-1" />
-
-              <ExerciseTextSection
-                title="Instructions"
-                items={exercise.instructions}
-              />
-
-              <ExerciseTextSection title="Tips" items={exercise.tips} />
-
-              <ExerciseTextSection
-                title="Common mistakes"
-                items={exercise.commonMistakes}
-              />
-
-              <ExerciseTextSection
-                title="Safety notes"
-                items={exercise.safetyNotes}
+              <ExerciseDetailsTabs
+                exerciseId={exercise.id}
+                overview={
+                  <div className="min-w-0 space-y-4">
+                    {" "}
+                    <ExerciseTextSection
+                      title="Instructions"
+                      items={exercise.instructions}
+                    />
+                    <ExerciseTextSection title="Tips" items={exercise.tips} />
+                    <ExerciseTextSection
+                      title="Common mistakes"
+                      items={exercise.commonMistakes}
+                    />
+                    <ExerciseTextSection
+                      title="Safety notes"
+                      items={exercise.safetyNotes}
+                    />
+                  </div>
+                }
               />
             </div>
           </div>

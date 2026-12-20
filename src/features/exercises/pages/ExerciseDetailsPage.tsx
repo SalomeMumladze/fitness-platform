@@ -7,7 +7,8 @@ import {
   BicepsFlexed,
   MapPin,
 } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, generatePath } from "react-router-dom";
+import { ExerciseDetailsTabs } from "../components/analytics/ExerciseDetailsTabs";
 
 import { PATHS } from "@/router/path";
 
@@ -219,7 +220,21 @@ export const ExerciseDetailsPage = () => {
             </div>
           </header>
 
-          <ExerciseContent key={exercise.id} exercise={exercise} />
+          <ExerciseDetailsTabs
+            exerciseId={exercise.id}
+            overview={
+              <div className="min-w-0 space-y-4">
+                <ExerciseContent key={exercise.id} exercise={exercise} />
+              </div>
+            }
+            onViewRoutine={(routineId) =>
+              navigate(
+                generatePath(PATHS.APP.ROUTINE_DETAILS, {
+                  id: routineId,
+                }),
+              )
+            }
+          />
         </article>
       </div>
     </section>

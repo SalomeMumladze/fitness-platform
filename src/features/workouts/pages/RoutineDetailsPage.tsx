@@ -1,4 +1,4 @@
-import { Button, Card, Result, Skeleton, Typography } from "antd";
+import { Button, Card, Result, Skeleton, Typography, Tabs } from "antd";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 
 import { PATHS } from "@/router/path";
@@ -11,6 +11,9 @@ import { RoutineDetailsSummary } from "../components/details/RoutineDetailsSumma
 import { RoutineExerciseList } from "../components/details/RoutineExerciseList";
 
 import { StartRoutineWorkoutButton } from "../components/details/StartRoutineWorkoutButton";
+
+import { RoutineAnalytics } from "../components/analistycs/RoutineAnalytics";
+import { RoutineHistory } from "../components/analistycs/RoutineHistory";
 
 export const RoutineDetailsPage = () => {
   const navigate = useNavigate();
@@ -85,8 +88,34 @@ export const RoutineDetailsPage = () => {
           ({ exercise }) => !exercise.isAvailable,
         )}
       />
-      <RoutineDetailsSummary routine={routine} />
-
+      <Tabs
+        defaultActiveKey="overview"
+        items={[
+          {
+            key: "overview",
+            label: "Overview",
+            children: (
+              <div className="min-w-0 space-y-4">
+                <RoutineDetailsSummary routine={routine} />
+              </div>
+            ),
+          },
+          {
+            key: "statistics",
+            label: "Statistics",
+            children: (
+              <RoutineAnalytics key={routine.id} routineId={routine.id} />
+            ),
+          },
+          {
+            key: "history",
+            label: "History",
+            children: (
+              <RoutineHistory key={routine.id} routineId={routine.id} />
+            ),
+          },
+        ]}
+      />
       <RoutineExerciseList exercises={routine.exercises} />
 
       <Typography.Text type="secondary" className="text-center text-xs">
