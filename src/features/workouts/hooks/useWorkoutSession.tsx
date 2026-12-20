@@ -322,7 +322,7 @@ export function useWorkoutSession(initialSession: WorkoutSession) {
     setSetType,
     toggleSetCompleted,
 
-    canFinish: summary.completedSetCount > 0 && Boolean(session.name.trim()),
+    canFinish: session.name.trim().length > 0,
 
     canAddExercise: session.exercises.length < MAX_SESSION_EXERCISES,
   };

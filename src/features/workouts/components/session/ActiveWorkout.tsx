@@ -123,7 +123,7 @@ export const ActiveWorkout = ({
 
   return (
     <div
-      className={`mx-auto max-w-5xl space-y-6 ${
+      className={`mx-auto max-w-5xl space-y-6 grid gap-4 ${
         restTimer.exerciseId ? "pb-72" : "pb-8"
       }`}
     >

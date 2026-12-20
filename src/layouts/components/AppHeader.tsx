@@ -1,5 +1,4 @@
-import { Button, Layout } from "antd";
-import { BellOutlined } from "@ant-design/icons";
+import { Layout } from "antd";
 
 import { AppLogo } from "./AppLogo";
 import { MobileMenu } from "./MobileMenu";
@@ -7,6 +6,9 @@ import { UserMenu } from "./UserMenu";
 
 import styles from "@/layouts/AppLayout/AppLayout.module.css";
 import { LanguageSwitcher } from "@/features/language/components/LanguageSwitcher";
+import { NotificationButton } from "@/features/notifications/components/NotificationButton";
+
+import { ResumeWorkoutButton } from "@/features/workouts/components/session/ResumeWorkoutButton";
 
 const { Header } = Layout;
 
@@ -30,12 +32,8 @@ export function AppHeader({ isMobile }: AppHeaderProps) {
 
       <div className={styles.headerRight}>
         <LanguageSwitcher />
-        <Button
-          type="text"
-          size="large"
-          icon={<BellOutlined />}
-          aria-label="Notifications"
-        />
+        <ResumeWorkoutButton />
+        <NotificationButton />
         <UserMenu />
       </div>
     </Header>

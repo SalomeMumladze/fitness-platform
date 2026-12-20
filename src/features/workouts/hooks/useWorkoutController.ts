@@ -84,14 +84,8 @@ export function useWorkoutController(initialSession: WorkoutSession) {
   };
 
   const finish = async () => {
-    const current = workout.getSession();
-
-    const hasCompletedSets = current.exercises.some((exercise) =>
-      exercise.sets.some((set) => set.isCompleted),
-    );
-
-    if (!hasCompletedSets || !current.name.trim()) {
-      throw new Error("Complete at least one set before finishing.");
+    if (!workout.canFinish) {
+      return;
     }
 
     return submit("finish");

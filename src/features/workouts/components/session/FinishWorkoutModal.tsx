@@ -42,7 +42,7 @@ export const FinishWorkoutModal = ({
       okButtonProps={{
         color: "green",
         variant: "solid",
-        disabled: !summary.completedSetCount,
+        // disabled: !summary.completedSetCount,
       }}
       onCancel={onClose}
       onOk={onConfirm}
@@ -70,14 +70,24 @@ export const FinishWorkoutModal = ({
           <Statistic title="Exercises" value={summary.completedExerciseCount} />
         </div>
 
-        {incompleteSets > 0 && (
-          <Alert
-            type="warning"
-            showIcon
-            message={`${incompleteSets} incomplete sets`}
-            description="Incomplete sets will not count toward your workout statistics."
-          />
-        )}
+        <div className="grid gap-2">
+          {summary.completedSetCount === 0 && (
+            <Alert
+              type="info"
+              showIcon
+              title="No completed sets"
+              description="You can still finish this workout. Uncompleted sets will not count toward your workout statistics."
+            />
+          )}
+          {incompleteSets > 0 && (
+            <Alert
+              type="warning"
+              showIcon
+              message={`${incompleteSets} incomplete sets`}
+              description="Incomplete sets will not count toward your workout statistics."
+            />
+          )}
+        </div>
       </div>
     </Modal>
   );
