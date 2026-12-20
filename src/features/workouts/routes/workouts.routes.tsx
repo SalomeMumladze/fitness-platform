@@ -6,6 +6,7 @@ import { RoutinesPage } from "../pages/RoutinesPage";
 import { RoutineDetailsPage } from "../pages/RoutineDetailsPage";
 import { WorkoutBuilderPage } from "../pages/WorkoutBuilderPage";
 import { ActiveWorkoutPage } from "../pages/ActiveWorkoutPage";
+import { WorkoutHistoryPage } from "@/features/workouts/pages/WorkoutHistoryPage";
 
 export const workoutsRoutes: RouteObject = {
   id: "workouts-module",
@@ -29,6 +30,10 @@ export const workoutsRoutes: RouteObject = {
     {
       path: PATHS.APP.WORKOUT_ACTIVE,
       element: <ActiveWorkoutPage />,
+    },
+    {
+      path: PATHS.APP.WORKOUT_HISTORY,
+      element: <WorkoutHistoryPage />,
     },
   ],
 };
