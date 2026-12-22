@@ -2,8 +2,13 @@ export type PlannerTaskType = "WORKOUT";
 
 export type PlannerTaskStatus =
   | "PENDING"
+  | "IN_PROGRESS"
   | "COMPLETED"
   | "SKIPPED";
+
+export type PlannerEditableStatus = "PENDING" | "SKIPPED";
+
+export type PlannerWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface PlannerRoutine {
   id: string;
@@ -11,6 +16,22 @@ export interface PlannerRoutine {
   isAvailable: boolean;
   exerciseCount: number;
   setCount: number;
+}
+
+export interface PlannerTaskSession {
+  id: string;
+  name: string;
+  status: "IN_PROGRESS" | "COMPLETED";
+  startedAt: string;
+  completedAt: string | null;
+  durationSeconds: number | null;
+}
+
+export interface PlannerTaskRecurrence {
+  id: string;
+  weekdays: PlannerWeekday[];
+  interval: number;
+  isActive: boolean;
 }
 
 export interface PlannerTask {
@@ -27,6 +48,13 @@ export interface PlannerTask {
   routineId: string | null;
   routine: PlannerRoutine | null;
 
+  recurrenceId: string | null;
+  occurrenceDate: string | null;
+  isRecurring: boolean;
+  recurrence: PlannerTaskRecurrence | null;
+
+  session: PlannerTaskSession | null;
+
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -37,14 +65,13 @@ export interface PlannerDateRange {
   to: string;
 }
 
-export interface PlannerTasksResponse
-  extends PlannerDateRange {
+export interface PlannerTasksResponse extends PlannerDateRange {
   total: number;
   items: PlannerTask[];
 }
 
 export interface CreatePlannerTaskPayload {
-  type: "WORKOUT";
+  type: PlannerTaskType;
   routineId: string;
   scheduledDate: string;
   description?: string;
@@ -61,12 +88,19 @@ export interface MovePlannerTaskParams {
   data: MovePlannerTaskPayload;
 }
 
+export interface UpdatePlannerTaskPayload {
+  description?: string | null;
+  status?: PlannerEditableStatus;
+}
+
 export interface UpdatePlannerTaskParams {
   id: string;
-  data: {
-    description?: string | null;
-    status?: PlannerTaskStatus;
-  };
+  data: UpdatePlannerTaskPayload;
+}
+
+export interface DeletePlannerTaskResponse {
+  id: string;
+  deleted: boolean;
 }
 
 export interface PlannerRoutineItem {
@@ -97,4 +131,34 @@ export interface PlannerDropData {
   kind: "day" | "task";
   date: string;
   taskId?: string;
+}
+
+export interface DuplicatePlannerTaskPayload {
+  scheduledDate: string;
+  sortOrder?: number;
+}
+
+export interface DuplicatePlannerTaskParams {
+  id: string;
+  data: DuplicatePlannerTaskPayload;
+}
+
+export interface CopyPlannerWeekPayload {
+  sourceWeekStart: string;
+  targetWeekStart: string;
+  includeSkipped?: boolean;
+}
+
+export interface CopyPlannerWeekResponse {
+  sourceWeekStart: string;
+  targetWeekStart: string;
+  total: number;
+  items: PlannerTask[];
+}
+
+export type PlannerTaskAction = "edit" | "move" | "duplicate";
+
+export interface PlannerTaskActionState {
+  action: PlannerTaskAction;
+  task: PlannerTask;
 }

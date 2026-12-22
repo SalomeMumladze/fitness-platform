@@ -1,12 +1,6 @@
 import { useState } from "react";
 
-import {
-  Alert,
-  App,
-  Button,
-  Skeleton,
-  Typography,
-} from "antd";
+import { Alert, App, Button, Skeleton, Typography } from "antd";
 
 import {
   DndContext,
@@ -19,14 +13,9 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 
-import type {
-  CollisionDetection,
-} from "@dnd-kit/core";
+import type { CollisionDetection } from "@dnd-kit/core";
 
-import {
-  generatePath,
-  useNavigate,
-} from "react-router-dom";
+import { generatePath, useNavigate } from "react-router-dom";
 
 import { PATHS } from "@/router/path";
 
@@ -47,25 +36,31 @@ import { ScheduleTaskDrawer } from "../components/ScheduleTaskDrawer";
 
 import type { PlannerRoutineItem } from "../types/planner.types";
 
+import { usePlannerWorkoutActions } from "../hooks/usePlannerWorkoutActions";
+
+import { PlannerTaskActionModal } from "../components/tasks/PlannerTaskActionModal";
+
+import type {
+  PlannerTask,
+  PlannerTaskAction,
+  PlannerTaskActionState,
+} from "../types/planner.types";
+
 interface PlannerPageProps {
   routines: PlannerRoutineItem[];
   routinesLoading?: boolean;
   routinesError?: boolean;
 }
 
-const plannerCollisionDetection: CollisionDetection = (
-  args,
-) => {
+const plannerCollisionDetection: CollisionDetection = (args) => {
   const collisions = pointerWithin(args);
 
   if (collisions.length) {
-    const taskCollisions = collisions.filter(
-      ({ id }) => String(id).startsWith("task:"),
+    const taskCollisions = collisions.filter(({ id }) =>
+      String(id).startsWith("task:"),
     );
 
-    return taskCollisions.length
-      ? taskCollisions
-      : collisions;
+    return taskCollisions.length ? taskCollisions : collisions;
   }
 
   return rectIntersection(args);
@@ -77,17 +72,18 @@ export const PlannerPage = ({
   routinesError,
 }: PlannerPageProps) => {
   const navigate = useNavigate();
-
+  const [taskAction, setTaskAction] = useState<PlannerTaskActionState | null>(
+    null,
+  );
   const { modal } = App.useApp();
 
   const week = usePlannerWeek();
 
-  const controller = useWorkoutPlanner(
-    week.dateRange,
-  );
+  const controller = useWorkoutPlanner(week.dateRange);
 
-  const [selectedDate, setSelectedDate] =
-    useState<string | null>(null);
+  const workoutActions = usePlannerWorkoutActions();
+
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -107,50 +103,66 @@ export const PlannerPage = ({
     );
   };
 
-  const handleRemove = (id: string) => {
-    modal.confirm({
-      title: "Remove task?",
-      content:
-        "This will remove the task from your planner. Your original routine will not be deleted.",
-
-      okText: "Remove",
-      okButtonProps: { danger: true },
-
-      onOk: () => controller.removeTask(id),
+  const handleTaskAction = (action: PlannerTaskAction, task: PlannerTask) => {
+    setTaskAction({
+      action,
+      task,
     });
   };
 
-  const handleSelectRoutine = async (
-    routine: PlannerRoutineItem,
-  ) => {
+  const handleRemove = (id: string) => {
+    const task = controller.tasks.find((item) => item.id === id);
+
+    if (!task) return;
+
+    modal.confirm({
+      title: task.isRecurring ? "Remove this occurrence?" : "Remove workout?",
+
+      content: task.isRecurring
+        ? "Only this scheduled occurrence will be removed. Other recurring workouts will remain unchanged."
+        : "This will remove the workout from your planner. Your original routine will not be deleted.",
+
+      okText: "Remove",
+
+      okButtonProps: {
+        danger: true,
+      },
+
+      onOk: async () => {
+        const success = await controller.removeTask(id);
+
+        if (!success) {
+          throw new Error("Workout removal failed");
+        }
+      },
+    });
+  };
+
+  const handleSelectRoutine = async (routine: PlannerRoutineItem) => {
     if (!selectedDate) return;
 
-    await controller.scheduleRoutine(
-      routine,
-      selectedDate,
-    );
+    const success = await controller.scheduleRoutine(routine, selectedDate);
 
-    setSelectedDate(null);
+    if (success) {
+      setSelectedDate(null);
+    }
   };
 
   const disabled =
     controller.isMutating ||
     controller.isFetching ||
+    workoutActions.isStarting ||
     Boolean(controller.activeDrag);
 
   return (
     <div className="min-w-0 space-y-5">
       <div>
-        <Typography.Title
-          level={2}
-          className="!mb-1"
-        >
+        <Typography.Title level={2} className="!mb-1">
           Planner
         </Typography.Title>
 
         <Typography.Text type="secondary">
-          Organize your week and stay consistent
-          with your goals.
+          Organize your week and stay consistent with your goals.
         </Typography.Text>
       </div>
 
@@ -168,10 +180,7 @@ export const PlannerPage = ({
           showIcon
           title="Failed to load planner"
           action={
-            <Button
-              size="small"
-              onClick={controller.refetch}
-            >
+            <Button size="small" onClick={controller.refetch}>
               Retry
             </Button>
           }
@@ -180,24 +189,14 @@ export const PlannerPage = ({
         <Skeleton active paragraph={{ rows: 10 }} />
       ) : (
         <>
-          <PlannerWeeklySummary
-            tasks={controller.tasks}
-          />
+          <PlannerWeeklySummary tasks={controller.tasks} />
 
           <DndContext
             sensors={sensors}
-            collisionDetection={
-              plannerCollisionDetection
-            }
-            onDragStart={
-              controller.handleDragStart
-            }
-            onDragEnd={
-              controller.handleDragEnd
-            }
-            onDragCancel={
-              controller.handleDragCancel
-            }
+            collisionDetection={plannerCollisionDetection}
+            onDragStart={controller.handleDragStart}
+            onDragEnd={controller.handleDragEnd}
+            onDragCancel={controller.handleDragCancel}
           >
             <div className="flex min-w-0 flex-col gap-4 2xl:flex-row">
               <div className="min-w-0 flex-1">
@@ -205,9 +204,11 @@ export const PlannerPage = ({
                   days={week.days}
                   tasks={controller.tasks}
                   controller={controller}
+                  workoutActions={workoutActions}
                   onAdd={setSelectedDate}
                   onRemove={handleRemove}
                   onViewRoutine={handleViewRoutine}
+                  onAction={handleTaskAction}
                 />
               </div>
 
@@ -223,9 +224,7 @@ export const PlannerPage = ({
 
             <DragOverlay>
               {controller.activeDrag && (
-                <PlannerDragOverlay
-                  data={controller.activeDrag}
-                />
+                <PlannerDragOverlay data={controller.activeDrag} />
               )}
             </DragOverlay>
           </DndContext>
@@ -239,6 +238,14 @@ export const PlannerPage = ({
         onClose={() => setSelectedDate(null)}
         onSelect={handleSelectRoutine}
       />
+      {taskAction && (
+        <PlannerTaskActionModal
+          key={`${taskAction.task.id}:${taskAction.action}`}
+          state={taskAction}
+          controller={controller}
+          onClose={() => setTaskAction(null)}
+        />
+      )}
     </div>
   );
 };

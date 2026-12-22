@@ -1,20 +1,34 @@
 import { useRef, useState } from "react";
 
 import { App } from "antd";
-import { useDispatch } from "react-redux";
 
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 
 import {
-  plannerApi,
   useGetPlannerTasksQuery,
   useCreatePlannerTaskMutation,
   useMovePlannerTaskMutation,
   useDeletePlannerTaskMutation,
   useUpdatePlannerTaskMutation,
-} from "../api/plannerApi";
+} from "../api/planner.api";
+
+import {
+  useDuplicatePlannerTaskMutation,
+  useCopyPlannerWeekMutation,
+} from "../api/plannerActions.api";
 
 import { MAX_TASKS_PER_DAY } from "../constants/planner.constants";
+
+import {
+  canMovePlannerTask,
+  canEditPlannerTask,
+  canRemovePlannerTask,
+  canDuplicatePlannerTask,
+  canSkipPlannerTask,
+  canRestorePlannerTask,
+} from "../utils/planner-permissions.utils";
+
+import { getPlannerErrorMessage } from "../utils/planner-error.utils";
 
 import type {
   PlannerDateRange,
@@ -22,21 +36,18 @@ import type {
   PlannerDropData,
   PlannerRoutineItem,
   PlannerTask,
-  PlannerTaskStatus,
+  PlannerEditableStatus,
+  CopyPlannerWeekPayload,
 } from "../types/planner.types";
-
-import type { AppDispatch } from "@/app/store";
 
 export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
   const { message } = App.useApp();
 
-  const dispatch = useDispatch<AppDispatch>();
-
-  const [activeDrag, setActiveDrag] = useState<PlannerDragData | null>(null);
+  const mutationLock = useRef(false);
 
   const [isMutating, setIsMutating] = useState(false);
 
-  const mutationLock = useRef(false);
+  const [activeDrag, setActiveDrag] = useState<PlannerDragData | null>(null);
 
   const query = useGetPlannerTasksQuery(dateRange, {
     refetchOnMountOrArgChange: true,
@@ -46,21 +57,50 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
   const tasks = query.currentData?.items ?? [];
 
   const [createTask] = useCreatePlannerTaskMutation();
+
   const [moveTask] = useMovePlannerTaskMutation();
+
   const [deleteTask] = useDeletePlannerTaskMutation();
+
   const [updateTask] = useUpdatePlannerTaskMutation();
 
-  const runMutation = async (callback: () => Promise<void>) => {
-    if (mutationLock.current) return;
+  const [duplicateTask] = useDuplicatePlannerTaskMutation();
+
+  const [copyWeekMutation] = useCopyPlannerWeekMutation();
+
+  const isBusy = isMutating || query.isFetching;
+
+  const runMutation = async (
+    callback: () => Promise<unknown>,
+    successMessage: string,
+    errorMessage: string,
+  ): Promise<boolean> => {
+    if (mutationLock.current || query.isFetching) {
+      return false;
+    }
 
     mutationLock.current = true;
     setIsMutating(true);
 
     try {
       await callback();
+
+      message.success(successMessage);
+
+      return true;
+    } catch (error) {
+      message.error(getPlannerErrorMessage(error, errorMessage));
+
+      return false;
     } finally {
-      mutationLock.current = false;
-      setIsMutating(false);
+      try {
+        await query.refetch();
+      } catch {
+        // Query error state handles refresh failures.
+      } finally {
+        mutationLock.current = false;
+        setIsMutating(false);
+      }
     }
   };
 
@@ -69,136 +109,210 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
       .filter((task) => task.scheduledDate === date)
       .sort((a, b) => a.sortOrder - b.sortOrder);
 
+  const findTask = (id: string) => tasks.find((task) => task.id === id);
+
+  const isDateInRange = (date: string) =>
+    date >= dateRange.from && date < dateRange.to;
+
+  const hasDayCapacity = (date: string) => {
+    if (!isDateInRange(date)) {
+      return true;
+    }
+
+    if (getDayTasks(date).length >= MAX_TASKS_PER_DAY) {
+      message.warning("Maximum tasks per day reached.");
+
+      return false;
+    }
+
+    return true;
+  };
+
   const scheduleRoutine = async (
     routine: PlannerRoutineItem,
     date: string,
-    sortOrder = getDayTasks(date).length,
-  ) => {
-    if (getDayTasks(date).length >= MAX_TASKS_PER_DAY) {
-      message.warning("Maximum tasks per day reached.");
-      return;
+    sortOrder?: number,
+  ): Promise<boolean> => {
+    if (!hasDayCapacity(date)) {
+      return false;
     }
 
-    await runMutation(async () => {
-      try {
-        await createTask({
+    return runMutation(
+      () =>
+        createTask({
           type: "WORKOUT",
           routineId: routine.id,
           scheduledDate: date,
           sortOrder,
-        }).unwrap();
+        }).unwrap(),
 
-        message.success("Workout scheduled");
-      } catch {
-        message.error("Failed to schedule workout");
-      }
-    });
+      "Workout scheduled",
+      "Failed to schedule workout",
+    );
   };
 
   const movePlannerTask = async (
     task: PlannerTask,
     date: string,
-    sortOrder: number,
-  ) => {
-    if (task.status !== "PENDING") return;
+    sortOrder?: number,
+  ): Promise<boolean> => {
+    const currentTask = findTask(task.id);
 
-    const sourceDate = task.scheduledDate;
-
-    if (sourceDate !== date && getDayTasks(date).length >= MAX_TASKS_PER_DAY) {
-      message.warning("Maximum tasks per day reached.");
-      return;
+    if (!currentTask || !canMovePlannerTask(currentTask)) {
+      return false;
     }
 
-    if (sourceDate === date && task.sortOrder === sortOrder) {
-      return;
+    const isSameDay = currentTask.scheduledDate === date;
+
+    if (!isSameDay && !hasDayCapacity(date)) {
+      return false;
     }
 
-    await runMutation(async () => {
-      const patch = dispatch(
-        plannerApi.util.updateQueryData(
-          "getPlannerTasks",
-          dateRange,
-          (draft) => {
-            const moved = draft.items.find((item) => item.id === task.id);
+    const targetTasks = getDayTasks(date).filter(
+      (item) => item.id !== currentTask.id,
+    );
 
-            if (!moved) return;
+    const targetOrder =
+      sortOrder ??
+      (isDateInRange(date) ? targetTasks.length : MAX_TASKS_PER_DAY - 1);
 
-            const sourceItems = draft.items
-              .filter(
-                (item) =>
-                  item.scheduledDate === sourceDate && item.id !== task.id,
-              )
-              .sort((a, b) => a.sortOrder - b.sortOrder);
+    if (isSameDay && currentTask.sortOrder === targetOrder) {
+      return true;
+    }
 
-            const targetItems =
-              sourceDate === date
-                ? sourceItems
-                : draft.items
-                    .filter((item) => item.scheduledDate === date)
-                    .sort((a, b) => a.sortOrder - b.sortOrder);
+    return runMutation(
+      () =>
+        moveTask({
+          id: currentTask.id,
 
-            moved.scheduledDate = date;
-
-            targetItems.splice(
-              Math.min(sortOrder, targetItems.length),
-              0,
-              moved,
-            );
-
-            if (sourceDate !== date) {
-              sourceItems.forEach((item, index) => {
-                item.sortOrder = index;
-              });
-            }
-
-            targetItems.forEach((item, index) => {
-              item.sortOrder = index;
-            });
-          },
-        ),
-      );
-
-      try {
-        await moveTask({
-          id: task.id,
           data: {
             scheduledDate: date,
-            sortOrder,
+            sortOrder: targetOrder,
           },
-        }).unwrap();
-      } catch {
-        patch.undo();
+        }).unwrap(),
 
-        message.error("Failed to move task. Please try again.");
-      }
-    });
+      "Workout moved",
+      "Failed to move workout",
+    );
   };
 
-  const removeTask = async (id: string) => {
-    await runMutation(async () => {
-      try {
-        await deleteTask(id).unwrap();
-        message.success("Task removed");
-      } catch {
-        message.error("Failed to remove task");
-      }
-    });
+  const editTask = async (
+    id: string,
+    description: string | null,
+  ): Promise<boolean> => {
+    const task = findTask(id);
+
+    if (!task || !canEditPlannerTask(task)) {
+      return false;
+    }
+
+    return runMutation(
+      () =>
+        updateTask({
+          id,
+
+          data: {
+            description: description?.trim() || null,
+          },
+        }).unwrap(),
+
+      "Workout updated",
+      "Failed to update workout",
+    );
   };
 
-  const changeStatus = async (id: string, status: PlannerTaskStatus) => {
-    await runMutation(async () => {
-      try {
-        await updateTask({
+  const duplicatePlannerTask = async (
+    task: PlannerTask,
+    date: string,
+  ): Promise<boolean> => {
+    const currentTask = findTask(task.id);
+
+    if (!currentTask || !canDuplicatePlannerTask(currentTask)) {
+      return false;
+    }
+
+    if (!hasDayCapacity(date)) {
+      return false;
+    }
+
+    return runMutation(
+      () =>
+        duplicateTask({
+          id: currentTask.id,
+
+          data: {
+            scheduledDate: date,
+          },
+        }).unwrap(),
+
+      "Workout duplicated",
+      "Failed to duplicate workout",
+    );
+  };
+
+  const removeTask = async (id: string): Promise<boolean> => {
+    const task = findTask(id);
+
+    if (!task || !canRemovePlannerTask(task)) {
+      return false;
+    }
+
+    return runMutation(
+      () => deleteTask(id).unwrap(),
+
+      "Workout removed",
+      "Failed to remove workout",
+    );
+  };
+
+  const changeStatus = async (
+    id: string,
+    status: PlannerEditableStatus,
+  ): Promise<boolean> => {
+    const task = findTask(id);
+
+    if (!task) return false;
+
+    const allowed =
+      status === "SKIPPED"
+        ? canSkipPlannerTask(task)
+        : canRestorePlannerTask(task);
+
+    if (!allowed) {
+      return false;
+    }
+
+    return runMutation(
+      () =>
+        updateTask({
           id,
           data: { status },
-        }).unwrap();
-      } catch {
-        message.error("Failed to update task");
-      }
-    });
+        }).unwrap(),
+
+      status === "SKIPPED" ? "Workout skipped" : "Workout restored",
+
+      "Failed to update workout status",
+    );
+  };
+
+  const copyWeek = async (data: CopyPlannerWeekPayload): Promise<boolean> => {
+    if (data.sourceWeekStart === data.targetWeekStart) {
+      message.warning("Select a different target week.");
+
+      return false;
+    }
+
+    return runMutation(
+      () => copyWeekMutation(data).unwrap(),
+
+      "Week copied",
+      "Failed to copy week",
+    );
   };
 
   const handleDragStart = (event: DragStartEvent) => {
+    if (isBusy) return;
+
     const data = event.active.data.current as PlannerDragData | undefined;
 
     setActiveDrag(data ?? null);
@@ -211,13 +325,17 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
   const handleDragEnd = async (event: DragEndEvent) => {
     setActiveDrag(null);
 
-    if (!event.over || mutationLock.current) return;
+    if (!event.over || isBusy) {
+      return;
+    }
 
     const source = event.active.data.current as PlannerDragData | undefined;
 
     const target = event.over.data.current as PlannerDropData | undefined;
 
-    if (!source || !target) return;
+    if (!source || !target) {
+      return;
+    }
 
     if (source.kind === "task" && source.task.id === target.taskId) {
       return;
@@ -227,11 +345,26 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
       (task) => source.kind !== "task" || task.id !== source.task.id,
     );
 
-    const targetIndex = target.taskId
-      ? targetTasks.findIndex((task) => task.id === target.taskId)
-      : -1;
+    let sortOrder = targetTasks.length;
 
-    const sortOrder = targetIndex >= 0 ? targetIndex : targetTasks.length;
+    if (target.taskId) {
+      const targetIndex = targetTasks.findIndex(
+        (task) => task.id === target.taskId,
+      );
+
+      if (targetIndex >= 0) {
+        const activeRect = event.active.rect.current.translated;
+
+        const overRect = event.over.rect;
+
+        const isBelowTarget =
+          activeRect !== null &&
+          activeRect.top + activeRect.height / 2 >
+            overRect.top + overRect.height / 2;
+
+        sortOrder = targetIndex + (isBelowTarget ? 1 : 0);
+      }
+    }
 
     if (source.kind === "routine") {
       await scheduleRoutine(source.routine, target.date, sortOrder);
@@ -246,7 +379,9 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
     tasks,
     activeDrag,
 
+    isBusy,
     isMutating,
+
     isLoading: query.isLoading || (query.isFetching && !query.currentData),
 
     isFetching: query.isFetching,
@@ -254,10 +389,15 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
 
     refetch: query.refetch,
 
+    getDayTasks,
+
     scheduleRoutine,
     movePlannerTask,
+    editTask,
+    duplicatePlannerTask,
     removeTask,
     changeStatus,
+    copyWeek,
 
     handleDragStart,
     handleDragEnd,

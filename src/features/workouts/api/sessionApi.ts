@@ -21,6 +21,8 @@ export const sessionsApi = api
       "ExerciseStatistics",
       "ExerciseProgress",
       "RoutineAnalytics",
+      "PlannerTasks",
+      "PlannerStatistics",
     ],
   })
   .injectEndpoints({

@@ -62,6 +62,7 @@ export interface WorkoutSession {
   completedSetCount: number;
 
   exercises: SessionExercise[];
+  plannerTaskId: string | null;
 
   createdAt: string;
   updatedAt: string;
@@ -69,6 +70,7 @@ export interface WorkoutSession {
 
 export interface StartSessionPayload {
   routineId?: string;
+  plannerTaskId?: string;
   name?: string;
 }
 

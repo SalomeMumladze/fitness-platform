@@ -11,6 +11,10 @@ export const PlannerWeeklySummary = ({ tasks }: PlannerWeeklySummaryProps) => {
 
   const pending = tasks.filter((task) => task.status === "PENDING").length;
 
+  const inProgress = tasks.filter(
+    (task) => task.status === "IN_PROGRESS",
+  ).length;
+
   const trainingDays = new Set(
     tasks
       .filter((task) => task.type === "WORKOUT" && task.status !== "SKIPPED")
@@ -23,12 +27,16 @@ export const PlannerWeeklySummary = ({ tasks }: PlannerWeeklySummaryProps) => {
 
   const metrics = [
     {
-      label: "Planned tasks",
+      label: "Planned workouts",
       value: tasks.length,
     },
     {
       label: "Completed",
       value: completed,
+    },
+    {
+      label: "In progress",
+      value: inProgress,
     },
     {
       label: "Remaining",
@@ -43,7 +51,7 @@ export const PlannerWeeklySummary = ({ tasks }: PlannerWeeklySummaryProps) => {
   return (
     <Card className="!rounded-xl" styles={{ body: { padding: 16 } }}>
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
           {metrics.map((metric) => (
             <div key={metric.label} className="min-w-0">
               <Typography.Text type="secondary" className="block !text-xs">

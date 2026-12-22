@@ -17,7 +17,11 @@ import type {
   PlannerTask,
 } from "../../types/planner.types";
 
+import type { PlannerTaskAction } from "../../types/planner.types";
+
 import type { WorkoutPlannerController } from "../../hooks/useWorkoutPlanner";
+
+import type { PlannerWorkoutActionsController } from "../../hooks/usePlannerWorkoutActions";
 
 import { PlannerTaskCard } from "../tasks/PlannerTaskCard";
 
@@ -28,6 +32,8 @@ interface PlannerDayColumnProps {
   onAdd: (date: string) => void;
   onRemove: (id: string) => void;
   onViewRoutine: (id: string) => void;
+  workoutActions: PlannerWorkoutActionsController;
+  onAction: (action: PlannerTaskAction, task: PlannerTask) => void;
 }
 
 export const PlannerDayColumn = ({
@@ -37,13 +43,15 @@ export const PlannerDayColumn = ({
   onAdd,
   onRemove,
   onViewRoutine,
+  workoutActions,
+  onAction,
 }: PlannerDayColumnProps) => {
   const { token } = theme.useToken();
 
   const { setNodeRef, isOver } = useDroppable({
     id: PLANNER_DND_IDS.day(day.date),
 
-    disabled: controller.isMutating,
+    disabled: controller.isBusy || workoutActions.isStarting,
 
     data: {
       kind: "day",
@@ -99,10 +107,12 @@ export const PlannerDayColumn = ({
             <PlannerTaskCard
               key={task.id}
               task={task}
-              disabled={controller.isMutating}
+              disabled={controller.isBusy}
+              workoutActions={workoutActions}
               onRemove={onRemove}
               onStatusChange={controller.changeStatus}
               onViewRoutine={onViewRoutine}
+              onAction={onAction}
             />
           ))}
         </SortableContext>

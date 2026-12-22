@@ -7,13 +7,14 @@ import type {
   CreatePlannerTaskPayload,
   MovePlannerTaskParams,
   UpdatePlannerTaskParams,
+  DeletePlannerTaskResponse,
 } from "../types/planner.types";
 
 const BASE_URL = "/planner/tasks";
 
 export const plannerApi = api
   .enhanceEndpoints({
-    addTagTypes: ["PlannerTasks"],
+    addTagTypes: ["PlannerTasks", "PlannerStatistics", "PlannerRecurrences"],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -22,6 +23,12 @@ export const plannerApi = api
           url: BASE_URL,
           params,
         }),
+
+        providesTags: ["PlannerTasks"],
+      }),
+
+      getPlannerTaskById: builder.query<PlannerTask, string>({
+        query: (id) => `${BASE_URL}/${id}`,
 
         providesTags: ["PlannerTasks"],
       }),
@@ -36,7 +43,7 @@ export const plannerApi = api
           body: data,
         }),
 
-        invalidatesTags: ["PlannerTasks"],
+        invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
       }),
 
       movePlannerTask: builder.mutation<PlannerTask, MovePlannerTaskParams>({
@@ -46,7 +53,7 @@ export const plannerApi = api
           body: data,
         }),
 
-        invalidatesTags: ["PlannerTasks"],
+        invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
       }),
 
       updatePlannerTask: builder.mutation<PlannerTask, UpdatePlannerTaskParams>(
@@ -57,20 +64,17 @@ export const plannerApi = api
             body: data,
           }),
 
-          invalidatesTags: ["PlannerTasks"],
+          invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
         },
       ),
 
-      deletePlannerTask: builder.mutation<
-        { id: string; deleted: boolean },
-        string
-      >({
+      deletePlannerTask: builder.mutation<DeletePlannerTaskResponse, string>({
         query: (id) => ({
           url: `${BASE_URL}/${id}`,
           method: "DELETE",
         }),
 
-        invalidatesTags: ["PlannerTasks"],
+        invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
       }),
     }),
 
@@ -79,6 +83,7 @@ export const plannerApi = api
 
 export const {
   useGetPlannerTasksQuery,
+  useGetPlannerTaskByIdQuery,
   useCreatePlannerTaskMutation,
   useMovePlannerTaskMutation,
   useUpdatePlannerTaskMutation,
