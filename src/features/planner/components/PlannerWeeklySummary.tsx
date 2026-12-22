@@ -1,4 +1,11 @@
-import { Card, Progress, Typography } from "antd";
+import { Card, Progress, Typography, theme } from "antd";
+
+import {
+  CalendarDays,
+  CircleCheck,
+  Clock3,
+  ChartNoAxesCombined,
+} from "lucide-react";
 
 import type { PlannerTask } from "../types/planner.types";
 
@@ -7,19 +14,13 @@ interface PlannerWeeklySummaryProps {
 }
 
 export const PlannerWeeklySummary = ({ tasks }: PlannerWeeklySummaryProps) => {
+  const { token } = theme.useToken();
+
   const completed = tasks.filter((task) => task.status === "COMPLETED").length;
 
-  const pending = tasks.filter((task) => task.status === "PENDING").length;
-
-  const inProgress = tasks.filter(
-    (task) => task.status === "IN_PROGRESS",
+  const remaining = tasks.filter(
+    (task) => task.status === "PENDING" || task.status === "IN_PROGRESS",
   ).length;
-
-  const trainingDays = new Set(
-    tasks
-      .filter((task) => task.type === "WORKOUT" && task.status !== "SKIPPED")
-      .map((task) => task.scheduledDate),
-  ).size;
 
   const percent = tasks.length
     ? Math.round((completed / tasks.length) * 100)
@@ -29,48 +30,86 @@ export const PlannerWeeklySummary = ({ tasks }: PlannerWeeklySummaryProps) => {
     {
       label: "Planned workouts",
       value: tasks.length,
+      icon: CalendarDays,
+      color: token.colorPrimary,
+      background: token.colorPrimaryBg,
     },
     {
       label: "Completed",
       value: completed,
-    },
-    {
-      label: "In progress",
-      value: inProgress,
+      icon: CircleCheck,
+      color: token.colorSuccess,
+      background: token.colorSuccessBg,
     },
     {
       label: "Remaining",
-      value: pending,
+      value: remaining,
+      icon: Clock3,
+      color: token.colorWarning,
+      background: token.colorWarningBg,
     },
     {
-      label: "Rest days",
-      value: 7 - trainingDays,
+      label: "Completion rate",
+      value: `${percent}%`,
+      icon: ChartNoAxesCombined,
+      color: token.colorPrimary,
+      background: token.colorPrimaryBg,
     },
   ];
 
   return (
-    <Card className="!rounded-xl" styles={{ body: { padding: 16 } }}>
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
-          {metrics.map((metric) => (
-            <div key={metric.label} className="min-w-0">
-              <Typography.Text type="secondary" className="block !text-xs">
-                {metric.label}
-              </Typography.Text>
+    <section
+      aria-label="Weekly workout summary"
+      className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+    >
+      {metrics.map((metric, index) => {
+        const Icon = metric.icon;
 
-              <Typography.Title level={3} className="!mb-0 !mt-1 tabular-nums">
-                {metric.value}
-              </Typography.Title>
+        return (
+          <Card
+            key={metric.label}
+            className="min-w-0 !rounded-xl"
+            styles={{
+              body: { padding: 16 },
+            }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <Typography.Text type="secondary" className="block !text-xs">
+                  {metric.label}
+                </Typography.Text>
+
+                <Typography.Title
+                  level={2}
+                  className="!mb-0 !mt-2 tabular-nums"
+                >
+                  {metric.value}
+                </Typography.Title>
+              </div>
+
+              <div
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  color: metric.color,
+                  backgroundColor: metric.background,
+                }}
+              >
+                <Icon size={20} strokeWidth={1.8} />
+              </div>
             </div>
-          ))}
-        </div>
 
-        <Progress
-          percent={percent}
-          status={percent === 100 ? "success" : "normal"}
-          size="small"
-        />
-      </div>
-    </Card>
+            {index === 3 && (
+              <Progress
+                percent={percent}
+                showInfo={false}
+                size="small"
+                status={percent === 100 ? "success" : "normal"}
+                className="!mb-0 !mt-2"
+              />
+            )}
+          </Card>
+        );
+      })}
+    </section>
   );
 };

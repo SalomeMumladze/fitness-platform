@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Alert, App, Button, Skeleton, Typography } from "antd";
+import { Alert, App, Button, Grid, Skeleton, Typography } from "antd";
 
 import {
   DndContext,
@@ -15,32 +15,28 @@ import {
 
 import type { CollisionDetection } from "@dnd-kit/core";
 
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+
 import { generatePath, useNavigate } from "react-router-dom";
 
 import { PATHS } from "@/router/path";
 
 import { usePlannerWeek } from "../hooks/usePlannerWeek";
 import { useWorkoutPlanner } from "../hooks/useWorkoutPlanner";
-
-import { PlannerCalendar } from "../components/calendar/PlannerCalendar";
-
-import { PlannerWeekNavigation } from "../components/calendar/PlannerWeekNavigation";
-
-import { PlannerSidebar } from "../components/sidebar/PlannerSidebar";
-
-import { PlannerDragOverlay } from "../components/PlannerDragOverlay";
-
-import { PlannerWeeklySummary } from "../components/PlannerWeeklySummary";
-
-import { ScheduleTaskDrawer } from "../components/ScheduleTaskDrawer";
-
-import type { PlannerRoutineItem } from "../types/planner.types";
-
 import { usePlannerWorkoutActions } from "../hooks/usePlannerWorkoutActions";
 
+import { PlannerCalendar } from "../components/calendar/PlannerCalendar";
+import { PlannerWeekNavigation } from "../components/calendar/PlannerWeekNavigation";
+import { PlannerSidebar } from "../components/sidebar/PlannerSidebar";
+import { PlannerDragOverlay } from "../components/PlannerDragOverlay";
+import { PlannerWeeklySummary } from "../components/PlannerWeeklySummary";
+import { ScheduleTaskDrawer } from "../components/ScheduleTaskDrawer";
 import { PlannerTaskActionModal } from "../components/tasks/PlannerTaskActionModal";
 
+import { PlannerMobileView } from "../components/mobile/PlannerMobileView";
+
 import type {
+  PlannerRoutineItem,
   PlannerTask,
   PlannerTaskAction,
   PlannerTaskActionState,
@@ -72,10 +68,12 @@ export const PlannerPage = ({
   routinesError,
 }: PlannerPageProps) => {
   const navigate = useNavigate();
-  const [taskAction, setTaskAction] = useState<PlannerTaskActionState | null>(
-    null,
-  );
+
   const { modal } = App.useApp();
+
+  const screens = Grid.useBreakpoint();
+
+  const isMobile = !screens.lg;
 
   const week = usePlannerWeek();
 
@@ -85,6 +83,10 @@ export const PlannerPage = ({
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
+  const [taskAction, setTaskAction] = useState<PlannerTaskActionState | null>(
+    null,
+  );
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -92,7 +94,9 @@ export const PlannerPage = ({
       },
     }),
 
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const handleViewRoutine = (id: string) => {
@@ -149,30 +153,34 @@ export const PlannerPage = ({
   };
 
   const disabled =
-    controller.isMutating ||
-    controller.isFetching ||
+    controller.isBusy ||
     workoutActions.isStarting ||
     Boolean(controller.activeDrag);
 
   return (
     <div className="min-w-0 space-y-5">
-      <div>
-        <Typography.Title level={2} className="!mb-1">
-          Planner
+      <header>
+        <Typography.Title level={isMobile ? 3 : 2} className="!mb-1 !mt-0">
+          Workout Planner
         </Typography.Title>
 
-        <Typography.Text type="secondary">
-          Organize your week and stay consistent with your goals.
+        <Typography.Text
+          type="secondary"
+          className={isMobile ? "!text-xs" : undefined}
+        >
+          Plan your training. Stay consistent.
         </Typography.Text>
-      </div>
+      </header>
 
-      <PlannerWeekNavigation
-        label={week.weekLabel}
-        disabled={disabled}
-        onPrevious={week.previousWeek}
-        onNext={week.nextWeek}
-        onToday={week.goToToday}
-      />
+      {!isMobile && (
+        <PlannerWeekNavigation
+          label={week.weekLabel}
+          disabled={disabled}
+          onPrevious={week.previousWeek}
+          onNext={week.nextWeek}
+          onToday={week.goToToday}
+        />
+      )}
 
       {controller.isError ? (
         <Alert
@@ -187,6 +195,16 @@ export const PlannerPage = ({
         />
       ) : controller.isLoading ? (
         <Skeleton active paragraph={{ rows: 10 }} />
+      ) : isMobile ? (
+        <PlannerMobileView
+          week={week}
+          controller={controller}
+          workoutActions={workoutActions}
+          onAdd={setSelectedDate}
+          onRemove={handleRemove}
+          onViewRoutine={handleViewRoutine}
+          onAction={handleTaskAction}
+        />
       ) : (
         <>
           <PlannerWeeklySummary tasks={controller.tasks} />
@@ -217,7 +235,7 @@ export const PlannerPage = ({
                   routines={routines}
                   loading={routinesLoading}
                   error={routinesError}
-                  disabled={controller.isMutating}
+                  disabled={controller.isBusy || workoutActions.isStarting}
                 />
               </aside>
             </div>
@@ -234,10 +252,13 @@ export const PlannerPage = ({
       <ScheduleTaskDrawer
         date={selectedDate}
         routines={routines}
-        loading={controller.isMutating}
+        loading={controller.isBusy || workoutActions.isStarting}
+        routinesLoading={routinesLoading}
+        routinesError={routinesError}
         onClose={() => setSelectedDate(null)}
         onSelect={handleSelectRoutine}
       />
+
       {taskAction && (
         <PlannerTaskActionModal
           key={`${taskAction.task.id}:${taskAction.action}`}
