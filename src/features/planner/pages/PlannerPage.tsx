@@ -1,8 +1,9 @@
+import { PlannerAnalyticsPage } from "./PlannerAnalyticsPage";
 import { PlannerManagement } from "../components/scheduling/PlannerManagement";
 import type { PlannerSchedulingPayload } from "../types/planner.types";
 import { useState } from "react";
 
-import { Alert, App, Button, Grid, Skeleton, Typography } from "antd";
+import { Alert, App, Button, Grid, Skeleton, Typography, Tabs } from "antd";
 
 import {
   DndContext,
@@ -38,6 +39,8 @@ import { PlannerDragOverlay } from "../components/PlannerDragOverlay";
 import { PlannerWeeklySummary } from "../components/PlannerWeeklySummary";
 import { ScheduleTaskDrawer } from "../components/ScheduleTaskDrawer";
 import { PlannerTaskActionModal } from "../components/tasks/PlannerTaskActionModal";
+
+
 
 import type {
   PlannerRoutineItem,
@@ -149,18 +152,10 @@ export const PlannerPage = ({
     });
   };
 
-  const handleSelectRoutine = async (
-    routine: PlannerRoutineItem,
-    scheduling: PlannerSchedulingPayload,
-  ) => {
+  const handleSelectRoutine = async (routine: PlannerRoutineItem, scheduling: PlannerSchedulingPayload) => {
     if (!selectedDate) return;
 
-    const success = await controller.scheduleRoutine(
-      routine,
-      selectedDate,
-      undefined,
-      scheduling,
-    );
+    const success = await controller.scheduleRoutine(routine, selectedDate, undefined, scheduling);
 
     if (success) {
       setSelectedDate(null);
@@ -187,23 +182,11 @@ export const PlannerPage = ({
         </Typography.Text>
       </header>
 
-      <PlannerCalendarToolbar
-        calendar={week}
-        filters={filters}
-        disabled={disabled}
-        onSchedule={() => setSelectedDate(week.date)}
-        onToggleRoutines={() => setRoutinesOpen((v) => !v)}
-        routinesOpen={routinesOpen}
-        onRest={() => void controller.scheduleRestDay(week.date)}
-      />
+      <Tabs activeKey={week.tab === "analytics" ? "analytics" : "calendar"} onChange={key => week.setTab(key === "analytics" ? "analytics" : "calendar")} items={[{key:"calendar",label:"Calendar"},{key:"analytics",label:"Analytics"}]} />
+      {week.tab === "analytics" ? <PlannerAnalyticsPage today={week.today}/> : <>
+      <PlannerCalendarToolbar calendar={week} filters={filters} disabled={disabled} onSchedule={() => setSelectedDate(week.date)} onToggleRoutines={() => setRoutinesOpen(v => !v)} routinesOpen={routinesOpen} onRest={() => void controller.scheduleRestDay(week.date)} />
 
-      <PlannerManagement
-        controller={controller}
-        date={week.date}
-        routines={routines}
-        settings={settings}
-        disabled={disabled}
-      />
+      <PlannerManagement controller={controller} date={week.date} routines={routines} settings={settings} disabled={disabled}/>
 
       {controller.isError ? (
         <Alert
@@ -231,57 +214,28 @@ export const PlannerPage = ({
           >
             <div className="flex min-w-0 flex-col gap-4 2xl:flex-row">
               <div className="min-w-0 flex-1">
-                {week.view === "month" ? (
-                  <PlannerMonthView
-                    days={week.days}
-                    tasks={filters.filteredTasks}
-                    date={week.date}
-                    disabled={disabled}
-                    onSelect={(date) => {
-                      week.setDate(date);
-                    }}
-                    onAdd={setSelectedDate}
-                  />
-                ) : (
-                  <PlannerCalendar
-                    days={week.days}
-                    tasks={filters.filteredTasks}
-                    view={week.view}
-                    controller={controller}
-                    workoutActions={workoutActions}
-                    onAdd={setSelectedDate}
-                    onRemove={handleRemove}
-                    onViewRoutine={handleViewRoutine}
-                    onAction={handleTaskAction}
-                  />
-                )}
-                {week.view === "month" && (
-                  <div className="mt-4">
-                    <PlannerCalendar
-                      days={week.days.filter((day) => day.date === week.date)}
-                      tasks={filters.filteredTasks}
-                      view="day"
-                      controller={controller}
-                      workoutActions={workoutActions}
-                      onAdd={setSelectedDate}
-                      onRemove={handleRemove}
-                      onViewRoutine={handleViewRoutine}
-                      onAction={handleTaskAction}
-                    />
-                  </div>
-                )}
+                {week.view === "month" ? <PlannerMonthView days={week.days} tasks={filters.filteredTasks} date={week.date} disabled={disabled} onSelect={date => { week.setDate(date); }} onAdd={setSelectedDate} /> : <PlannerCalendar
+                  days={week.days}
+                  tasks={filters.filteredTasks}
+                  view={week.view}
+                  controller={controller}
+                  workoutActions={workoutActions}
+                  onAdd={setSelectedDate}
+                  onRemove={handleRemove}
+                  onViewRoutine={handleViewRoutine}
+                  onAction={handleTaskAction}
+                />}
+                {week.view === "month" && <div className="mt-4"><PlannerCalendar days={week.days.filter(day => day.date === week.date)} tasks={filters.filteredTasks} view="day" controller={controller} workoutActions={workoutActions} onAdd={setSelectedDate} onRemove={handleRemove} onViewRoutine={handleViewRoutine} onAction={handleTaskAction}/></div>}
               </div>
 
-              {routinesOpen && !isMobile && (
-                <aside className="min-w-0 2xl:w-64 2xl:shrink-0">
-                  <PlannerSidebar
-                    routines={routines}
-                    loading={routinesLoading}
-                    error={routinesError}
-                    disabled={controller.isBusy || workoutActions.isStarting}
-                  />
-                </aside>
-              )}
+              {routinesOpen && !isMobile && <aside className="min-w-0 2xl:w-64 2xl:shrink-0">
+                <PlannerSidebar
+                  routines={routines}
+                  loading={routinesLoading}
+                  error={routinesError}
+                  disabled={controller.isBusy || workoutActions.isStarting}
+                />
+              </aside>}
             </div>
 
             <DragOverlay>
@@ -312,6 +266,7 @@ export const PlannerPage = ({
           onClose={() => setTaskAction(null)}
         />
       )}
+      </>}
     </div>
   );
 };
