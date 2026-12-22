@@ -17,10 +17,7 @@ import dayjs from "dayjs";
 
 import { ScheduleFields } from "./scheduling/ScheduleFields";
 import type { PlannerSettings } from "../types/planner-advanced.types";
-import type {
-  PlannerSchedulingPayload,
-  PlannerRoutineItem,
-} from "../types/planner.types";
+import type { PlannerSchedulingPayload, PlannerRoutineItem } from "../types/planner.types";
 
 interface ScheduleTaskDrawerProps {
   date: string | null;
@@ -31,10 +28,7 @@ interface ScheduleTaskDrawerProps {
 
   onClose: () => void;
   settings?: PlannerSettings;
-  onSelect: (
-    routine: PlannerRoutineItem,
-    scheduling: PlannerSchedulingPayload,
-  ) => void;
+  onSelect: (routine: PlannerRoutineItem, scheduling: PlannerSchedulingPayload) => void;
 }
 
 export const ScheduleTaskDrawer = ({
@@ -50,12 +44,7 @@ export const ScheduleTaskDrawer = ({
   const { token } = theme.useToken();
 
   const [schedule, setSchedule] = useState<PlannerSchedulingPayload>({});
-  const scheduling = {
-    timezone: settings?.timezone ?? "UTC",
-    estimatedDurationMinutes: settings?.defaultWorkoutDuration ?? 60,
-    reminderMinutes: settings?.defaultReminderMinutes ?? [30],
-    ...schedule,
-  };
+  const scheduling = { timezone: settings?.timezone ?? "UTC", estimatedDurationMinutes: settings?.defaultWorkoutDuration ?? 60, reminderMinutes: settings?.defaultReminderMinutes ?? [30], ...schedule };
   const [search, setSearch] = useState("");
 
   const filteredRoutines = routines.filter((routine) =>
@@ -110,11 +99,7 @@ export const ScheduleTaskDrawer = ({
           </div>
         </div>
 
-        <ScheduleFields
-          value={scheduling}
-          onChange={setSchedule}
-          disabled={loading}
-        />
+        <ScheduleFields value={scheduling} onChange={setSchedule} disabled={loading}/>
         <Input
           size="large"
           allowClear

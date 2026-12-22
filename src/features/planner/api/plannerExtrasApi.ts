@@ -118,12 +118,25 @@ export const plannerExtrasApi = plannerApi.injectEndpoints({
       query: (params) => ({ url: "/planner/insights", params }),
       providesTags: ["PlannerInsights"],
     }),
-    exportPlannerCalendar: builder.mutation<Blob, PlannerExportOptions>({
+    exportPlannerCalendar: builder.mutation<
+      { downloaded: boolean },
+      PlannerExportOptions
+    >({
       query: (params) => ({
         url: "/planner/export/calendar",
         params,
-        responseHandler: (response) =>
-          response.ok ? response.blob() : response.text(),
+        responseHandler: async (response) => {
+          if (!response.ok) return response.text();
+          const url = URL.createObjectURL(await response.blob());
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `fittrack-${params.from}-${params.to}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return { downloaded: true };
+        },
       }),
       invalidatesTags: [],
     }),

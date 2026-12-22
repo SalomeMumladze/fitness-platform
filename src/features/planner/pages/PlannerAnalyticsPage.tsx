@@ -1,3 +1,4 @@
+import { ReadinessHistory } from "../components/extras/ReadinessHistory";
 import { PlannerRecoveryPanel } from "../components/recovery/PlannerRecoveryPanel";
 import { useGetPlannerSettingsQuery } from "../api/plannerExtrasApi";
 import { useState } from "react";
@@ -297,6 +298,7 @@ export function PlannerAnalyticsPage({ today }: { today: string }) {
         showMuscleLoad={settings?.showMuscleLoad ?? true}
         showRecovery={settings?.showRecovery ?? true}
       />
+      {(settings?.showRecovery ?? true) && <ReadinessHistory today={today} />}
     </section>
   );
 }

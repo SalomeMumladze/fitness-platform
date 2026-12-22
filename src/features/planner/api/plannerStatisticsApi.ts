@@ -1,6 +1,13 @@
 import { plannerApi } from "./planner.api";
 import type { PlannerDateRange } from "../types/planner.types";
-import type { PlannerStatistics, PlannerMuscleLoad, PlannerRecovery, PlannerReadiness, PlannerReadinessList, PlannerReadinessPayload } from "../types/planner-statistics.types";
+import type {
+  PlannerStatistics,
+  PlannerMuscleLoad,
+  PlannerRecovery,
+  PlannerReadiness,
+  PlannerReadinessList,
+  PlannerReadinessPayload,
+} from "../types/planner-statistics.types";
 
 export const plannerStatisticsApi = plannerApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -24,17 +31,38 @@ export const plannerStatisticsApi = plannerApi.injectEndpoints({
       query: () => "/planner/readiness/today",
       providesTags: ["PlannerReadiness"],
     }),
-    getPlannerReadinessEntry: builder.query<PlannerReadiness | null, { date: string }>({
+    getPlannerReadinessEntry: builder.query<
+      PlannerReadiness | null,
+      { date: string }
+    >({
       query: (params) => ({ url: "/planner/readiness/entry", params }),
       providesTags: ["PlannerReadiness"],
     }),
-    savePlannerReadiness: builder.mutation<PlannerReadiness, PlannerReadinessPayload>({
+    savePlannerReadiness: builder.mutation<
+      PlannerReadiness,
+      PlannerReadinessPayload
+    >({
       query: (body) => ({ url: "/planner/readiness", method: "PUT", body }),
-      invalidatesTags: ["PlannerReadiness", "PlannerRecovery", "PlannerInsights"],
+      invalidatesTags: [
+        "PlannerReadiness",
+        "PlannerRecovery",
+        "PlannerInsights",
+      ],
     }),
-    deletePlannerReadiness: builder.mutation<{ deleted: boolean }, { date: string }>({
-      query: (params) => ({ url: "/planner/readiness", method: "DELETE", params }),
-      invalidatesTags: ["PlannerReadiness", "PlannerRecovery", "PlannerInsights"],
+    deletePlannerReadiness: builder.mutation<
+      { deleted: boolean },
+      { date: string }
+    >({
+      query: (params) => ({
+        url: "/planner/readiness",
+        method: "DELETE",
+        params,
+      }),
+      invalidatesTags: [
+        "PlannerReadiness",
+        "PlannerRecovery",
+        "PlannerInsights",
+      ],
     }),
   }),
 });

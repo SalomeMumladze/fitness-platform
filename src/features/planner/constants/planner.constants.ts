@@ -48,7 +48,13 @@ export const PLANNER_DND_IDS = {
 };
 
 export const PLANNER_VIEWS = ["week", "month", "day", "agenda"] as const;
-export const PLANNER_TABS = ["calendar", "analytics", "programs", "recurring", "insights"] as const;
+export const PLANNER_TABS = [
+  "calendar",
+  "analytics",
+  "programs",
+  "recurring",
+  "insights",
+] as const;
 export const PLANNER_REMINDER_OPTIONS = [0, 5, 15, 30, 60, 120, 1440, 10080];
 export const MAX_PLANNER_RANGE_DAYS = 42;
 export const MAX_PLANNER_ANALYTICS_DAYS = 366;
