@@ -37,6 +37,8 @@ export const PATHS = {
     WORKOUT_HISTORY_DETAILS: "/workouts/history/:id",
     WORKOUT_HISTORY_EDIT: "/workouts/history/:id/edit",
     WORKOUT_PLANNER: "/workouts/planner",
+
+    PLANNER: "/planner",
   },
 
   GUEST: {

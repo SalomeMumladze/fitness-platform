@@ -14,6 +14,8 @@ import { AuthGuard } from "../guards/AuthGuard";
 import { OnboardingGuard } from "../guards/OnboardingGuard";
 import { OnboardingOnlyGuard } from "../guards/OnboardingOnlyGuard";
 
+import { plannerRoutes } from "@/features/planner/planner.routes";
+
 import { authLoader } from "../loaders/auth.loader";
 import { PATHS } from "../path";
 
@@ -49,6 +51,7 @@ export const appRoutes: RouteObject = {
             nutritionRoutes,
             profileRoutes,
             settingsRoutes,
+            plannerRoutes,
           ],
         },
       ],
