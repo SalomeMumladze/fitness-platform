@@ -1,3 +1,5 @@
+import { ScheduleFields } from "../scheduling/ScheduleFields";
+import type { PlannerSchedulingPayload } from "../../types/planner.types";
 import { useState } from "react";
 
 import { Alert, DatePicker, Input, Modal, Typography } from "antd";
@@ -61,6 +63,11 @@ export const PlannerTaskActionModal = ({
 
   const ActionIcon = config.icon;
 
+  const [schedule, setSchedule] = useState<PlannerSchedulingPayload>({
+    scheduledTime: task.scheduledTime,
+    estimatedDurationMinutes: task.estimatedDurationMinutes,
+    reminderMinutes: task.reminderMinutes,
+  });
   const [description, setDescription] = useState(task.description ?? "");
 
   const [date, setDate] = useState(
@@ -73,7 +80,7 @@ export const PlannerTaskActionModal = ({
 
   const isUnchanged =
     action === "edit"
-      ? description.trim() === (task.description ?? "").trim()
+      ? false
       : action === "move" && formattedDate === task.scheduledDate;
 
   const handleSubmit = async () => {
@@ -81,7 +88,10 @@ export const PlannerTaskActionModal = ({
 
     switch (action) {
       case "edit":
-        success = await controller.editTask(task.id, description);
+        success = await controller.updateTaskDetails(task.id, {
+          description: description.trim() || null,
+          ...(task.type === "WORKOUT" ? schedule : {}),
+        });
 
         break;
 
@@ -147,6 +157,13 @@ export const PlannerTaskActionModal = ({
           <div className="space-y-2">
             <Typography.Text strong>Description</Typography.Text>
 
+            {task.type === "WORKOUT" && (
+              <ScheduleFields
+                value={schedule}
+                onChange={setSchedule}
+                disabled={controller.isBusy}
+              />
+            )}
             <Input.TextArea
               value={description}
               maxLength={2000}

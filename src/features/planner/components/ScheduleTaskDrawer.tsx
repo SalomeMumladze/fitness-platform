@@ -15,7 +15,12 @@ import { CalendarDays, Dumbbell, Plus, Search } from "lucide-react";
 
 import dayjs from "dayjs";
 
-import type { PlannerRoutineItem } from "../types/planner.types";
+import { ScheduleFields } from "./scheduling/ScheduleFields";
+import type { PlannerSettings } from "../types/planner-advanced.types";
+import type {
+  PlannerSchedulingPayload,
+  PlannerRoutineItem,
+} from "../types/planner.types";
 
 interface ScheduleTaskDrawerProps {
   date: string | null;
@@ -25,7 +30,11 @@ interface ScheduleTaskDrawerProps {
   routinesError?: boolean;
 
   onClose: () => void;
-  onSelect: (routine: PlannerRoutineItem) => void;
+  settings?: PlannerSettings;
+  onSelect: (
+    routine: PlannerRoutineItem,
+    scheduling: PlannerSchedulingPayload,
+  ) => void;
 }
 
 export const ScheduleTaskDrawer = ({
@@ -36,9 +45,17 @@ export const ScheduleTaskDrawer = ({
   routinesError,
   onClose,
   onSelect,
+  settings,
 }: ScheduleTaskDrawerProps) => {
   const { token } = theme.useToken();
 
+  const [schedule, setSchedule] = useState<PlannerSchedulingPayload>({});
+  const scheduling = {
+    timezone: settings?.timezone ?? "UTC",
+    estimatedDurationMinutes: settings?.defaultWorkoutDuration ?? 60,
+    reminderMinutes: settings?.defaultReminderMinutes ?? [30],
+    ...schedule,
+  };
   const [search, setSearch] = useState("");
 
   const filteredRoutines = routines.filter((routine) =>
@@ -65,6 +82,7 @@ export const ScheduleTaskDrawer = ({
       afterOpenChange={(open) => {
         if (!open) {
           setSearch("");
+          setSchedule({});
         }
       }}
       styles={{
@@ -92,6 +110,11 @@ export const ScheduleTaskDrawer = ({
           </div>
         </div>
 
+        <ScheduleFields
+          value={scheduling}
+          onChange={setSchedule}
+          disabled={loading}
+        />
         <Input
           size="large"
           allowClear
@@ -167,7 +190,7 @@ export const ScheduleTaskDrawer = ({
                   disabled={loading}
                   icon={<Plus size={18} />}
                   aria-label={`Schedule ${routine.name}`}
-                  onClick={() => onSelect(routine)}
+                  onClick={() => onSelect(routine, scheduling)}
                 />
               </div>
             ))}
