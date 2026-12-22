@@ -14,7 +14,7 @@ const BASE_URL = "/planner/tasks";
 
 export const plannerApi = api
   .enhanceEndpoints({
-    addTagTypes: ["PlannerTasks", "PlannerStatistics", "PlannerRecurrences"],
+    addTagTypes: ["PlannerTasks", "PlannerStatistics", "PlannerRecurrences", "PlannerMuscleLoad", "PlannerRecovery", "PlannerReadiness", "PlannerPrograms", "PlannerEnrollments", "PlannerInsights", "PlannerSettings", "PlannerNotes", "PlannerReminders"],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -43,7 +43,7 @@ export const plannerApi = api
           body: data,
         }),
 
-        invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
+        invalidatesTags: ["PlannerTasks", "PlannerStatistics", "PlannerMuscleLoad", "PlannerRecovery", "PlannerInsights", "PlannerEnrollments", "PlannerReminders"],
       }),
 
       movePlannerTask: builder.mutation<PlannerTask, MovePlannerTaskParams>({
@@ -53,7 +53,7 @@ export const plannerApi = api
           body: data,
         }),
 
-        invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
+        invalidatesTags: ["PlannerTasks", "PlannerStatistics", "PlannerMuscleLoad", "PlannerRecovery", "PlannerInsights", "PlannerEnrollments", "PlannerReminders"],
       }),
 
       updatePlannerTask: builder.mutation<PlannerTask, UpdatePlannerTaskParams>(
@@ -64,7 +64,7 @@ export const plannerApi = api
             body: data,
           }),
 
-          invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
+          invalidatesTags: ["PlannerTasks", "PlannerStatistics", "PlannerMuscleLoad", "PlannerRecovery", "PlannerInsights", "PlannerEnrollments", "PlannerReminders"],
         },
       ),
 
@@ -74,7 +74,7 @@ export const plannerApi = api
           method: "DELETE",
         }),
 
-        invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
+        invalidatesTags: ["PlannerTasks", "PlannerStatistics", "PlannerMuscleLoad", "PlannerRecovery", "PlannerInsights", "PlannerEnrollments", "PlannerReminders"],
       }),
     }),
 

@@ -21,7 +21,7 @@ export const plannerActionsApi = plannerApi.injectEndpoints({
         body: data,
       }),
 
-      invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
+      invalidatesTags: ["PlannerTasks", "PlannerStatistics", "PlannerMuscleLoad", "PlannerRecovery", "PlannerInsights", "PlannerEnrollments", "PlannerReminders"],
     }),
 
     copyPlannerWeek: builder.mutation<
@@ -34,7 +34,7 @@ export const plannerActionsApi = plannerApi.injectEndpoints({
         body: data,
       }),
 
-      invalidatesTags: ["PlannerTasks", "PlannerStatistics"],
+      invalidatesTags: ["PlannerTasks", "PlannerStatistics", "PlannerMuscleLoad", "PlannerRecovery", "PlannerInsights", "PlannerEnrollments", "PlannerReminders"],
     }),
   }),
 

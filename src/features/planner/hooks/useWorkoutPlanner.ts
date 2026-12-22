@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 
+import { useExecutePlannerBulkMutation } from "../api/plannerExtrasApi";
+import type { PlannerBulkPayload } from "../types/planner-advanced.types";
+
 import { App } from "antd";
 
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
@@ -38,6 +41,8 @@ import type {
   PlannerTask,
   PlannerEditableStatus,
   CopyPlannerWeekPayload,
+  PlannerSchedulingPayload,
+  UpdatePlannerTaskPayload,
 } from "../types/planner.types";
 
 export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
@@ -67,6 +72,8 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
   const [duplicateTask] = useDuplicatePlannerTaskMutation();
 
   const [copyWeekMutation] = useCopyPlannerWeekMutation();
+
+  const [executeBulkMutation] = useExecutePlannerBulkMutation();
 
   const isBusy = isMutating || query.isFetching;
 
@@ -132,6 +139,7 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
     routine: PlannerRoutineItem,
     date: string,
     sortOrder?: number,
+    scheduling?: PlannerSchedulingPayload,
   ): Promise<boolean> => {
     if (!hasDayCapacity(date)) {
       return false;
@@ -140,6 +148,7 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
     return runMutation(
       () =>
         createTask({
+          ...scheduling,
           type: "WORKOUT",
           routineId: routine.id,
           scheduledDate: date,
@@ -148,6 +157,42 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
 
       "Workout scheduled",
       "Failed to schedule workout",
+    );
+  };
+
+  const scheduleRestDay = async (date: string, description?: string) => {
+    if (!hasDayCapacity(date)) return false;
+    return runMutation(
+      () =>
+        createTask({
+          type: "REST_DAY",
+          scheduledDate: date,
+          description,
+        }).unwrap(),
+      "Rest day scheduled",
+      "Failed to schedule rest day",
+    );
+  };
+
+  const updateTaskDetails = async (
+    id: string,
+    data: UpdatePlannerTaskPayload,
+  ) => {
+    const task = findTask(id);
+    if (!task || !canEditPlannerTask(task)) return false;
+    return runMutation(
+      () => updateTask({ id, data }).unwrap(),
+      "Task updated",
+      "Failed to update task",
+    );
+  };
+
+  const executeBulk = async (data: PlannerBulkPayload) => {
+    if (!data.taskIds.length || data.taskIds.length > 100) return false;
+    return runMutation(
+      () => executeBulkMutation(data).unwrap(),
+      "Tasks updated",
+      "Failed to update tasks",
     );
   };
 
@@ -392,6 +437,9 @@ export const useWorkoutPlanner = (dateRange: PlannerDateRange) => {
     getDayTasks,
 
     scheduleRoutine,
+    scheduleRestDay,
+    updateTaskDetails,
+    executeBulk,
     movePlannerTask,
     editTask,
     duplicatePlannerTask,

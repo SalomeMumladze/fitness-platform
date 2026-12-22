@@ -28,4 +28,5 @@ export const canRestorePlannerTask = (task: PlannerTask): boolean =>
   task.status === "SKIPPED";
 
 export const canDuplicatePlannerTask = (task: PlannerTask): boolean =>
-  Boolean(task.routineId) && task.routine?.isAvailable === true;
+  task.type === "REST_DAY" ||
+  (Boolean(task.routineId) && task.routine?.isAvailable === true);

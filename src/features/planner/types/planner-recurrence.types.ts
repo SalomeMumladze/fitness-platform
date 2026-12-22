@@ -1,4 +1,4 @@
-import type { PlannerTaskType, PlannerWeekday } from "./planner.types";
+import type { PlannerTaskType, PlannerWeekday, PlannerSchedule, PlannerSchedulingPayload } from "./planner.types";
 
 export interface PlannerRecurrenceRoutine {
   id: string;
@@ -6,7 +6,8 @@ export interface PlannerRecurrenceRoutine {
   isAvailable: boolean;
 }
 
-export interface PlannerRecurrence {
+export interface PlannerRecurrence extends PlannerSchedule {
+  generationStartDate: string | null;
   id: string;
 
   type: PlannerTaskType;
@@ -34,7 +35,7 @@ export interface PlannerRecurrencesResponse {
   items: PlannerRecurrence[];
 }
 
-export interface CreatePlannerRecurrencePayload {
+export interface CreatePlannerRecurrencePayload extends PlannerSchedulingPayload {
   routineId: string;
 
   description?: string;
@@ -46,7 +47,7 @@ export interface CreatePlannerRecurrencePayload {
   endDate?: string | null;
 }
 
-export interface UpdatePlannerRecurrencePayload {
+export interface UpdatePlannerRecurrencePayload extends PlannerSchedulingPayload {
   description?: string | null;
 
   weekdays?: PlannerWeekday[];

@@ -10,6 +10,7 @@ export const PLANNER_DATE_FORMAT = "YYYY-MM-DD";
 
 export const PLANNER_TASK_LABELS: Record<PlannerTaskType, string> = {
   WORKOUT: "Workout",
+  REST_DAY: "Rest day",
 };
 
 export const PLANNER_STATUS_LABELS: Record<PlannerTaskStatus, string> = {
@@ -45,3 +46,13 @@ export const PLANNER_DND_IDS = {
   task: (id: string) => `task:${id}`,
   day: (date: string) => `day:${date}`,
 };
+
+export const PLANNER_VIEWS = ["week", "month", "day", "agenda"] as const;
+export const PLANNER_TABS = ["calendar", "analytics", "programs", "recurring", "insights"] as const;
+export const PLANNER_REMINDER_OPTIONS = [0, 5, 15, 30, 60, 120, 1440, 10080];
+export const MAX_PLANNER_RANGE_DAYS = 42;
+export const MAX_PLANNER_ANALYTICS_DAYS = 366;
+export const MAX_PLANNER_BULK_TASKS = 100;
+export const MAX_PLANNER_NOTE_LENGTH = 5000;
+export const MAX_PROGRAM_WEEKS = 52;
+export const MAX_PROGRAM_WORKOUTS = 500;

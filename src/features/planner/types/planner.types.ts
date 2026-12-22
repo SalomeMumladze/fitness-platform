@@ -1,4 +1,4 @@
-export type PlannerTaskType = "WORKOUT";
+export type PlannerTaskType = "WORKOUT" | "REST_DAY";
 
 export type PlannerTaskStatus =
   | "PENDING"
@@ -34,7 +34,18 @@ export interface PlannerTaskRecurrence {
   isActive: boolean;
 }
 
-export interface PlannerTask {
+export interface PlannerSchedule {
+  scheduledTime: string | null;
+  timezone: string | null;
+  estimatedDurationMinutes: number | null;
+  reminderMinutes: number[];
+}
+
+export type PlannerSchedulingPayload = Partial<PlannerSchedule>;
+
+export interface PlannerTask extends PlannerSchedule {
+  programEnrollmentId: string | null;
+  programWorkoutId: string | null;
   id: string;
   type: PlannerTaskType;
   status: PlannerTaskStatus;
@@ -70,9 +81,9 @@ export interface PlannerTasksResponse extends PlannerDateRange {
   items: PlannerTask[];
 }
 
-export interface CreatePlannerTaskPayload {
+export interface CreatePlannerTaskPayload extends PlannerSchedulingPayload {
   type: PlannerTaskType;
-  routineId: string;
+  routineId?: string;
   scheduledDate: string;
   description?: string;
   sortOrder?: number;
@@ -88,7 +99,7 @@ export interface MovePlannerTaskParams {
   data: MovePlannerTaskPayload;
 }
 
-export interface UpdatePlannerTaskPayload {
+export interface UpdatePlannerTaskPayload extends PlannerSchedulingPayload {
   description?: string | null;
   status?: PlannerEditableStatus;
 }

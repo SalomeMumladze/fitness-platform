@@ -23,6 +23,11 @@ export const sessionsApi = api
       "RoutineAnalytics",
       "PlannerTasks",
       "PlannerStatistics",
+      "PlannerMuscleLoad",
+      "PlannerRecovery",
+      "PlannerInsights",
+      "PlannerEnrollments",
+      "PlannerReminders",
     ],
   })
   .injectEndpoints({
@@ -80,6 +85,15 @@ export const sessionsApi = api
         invalidatesTags: (result) =>
           result
             ? [
+                "PlannerTasks",
+                "PlannerStatistics",
+                "PlannerMuscleLoad",
+                "PlannerRecovery",
+                "PlannerInsights",
+                "PlannerEnrollments",
+                "PlannerReminders",
+                "RoutineAnalytics",
+
                 {
                   type: "WorkoutSessions",
                   id: "ACTIVE",
@@ -135,6 +149,15 @@ export const sessionsApi = api
         invalidatesTags: (result, _, { id }) =>
           result
             ? [
+                "PlannerTasks",
+                "PlannerStatistics",
+                "PlannerMuscleLoad",
+                "PlannerRecovery",
+                "PlannerInsights",
+                "PlannerEnrollments",
+                "PlannerReminders",
+                "RoutineAnalytics",
+
                 { type: "WorkoutSessions", id },
                 { type: "WorkoutSessions", id: "ACTIVE" },
                 { type: "WorkoutSessions", id: "HISTORY" },
@@ -155,6 +178,15 @@ export const sessionsApi = api
         invalidatesTags: (result, _, { id }) =>
           result
             ? [
+                "PlannerTasks",
+                "PlannerStatistics",
+                "PlannerMuscleLoad",
+                "PlannerRecovery",
+                "PlannerInsights",
+                "PlannerEnrollments",
+                "PlannerReminders",
+                "RoutineAnalytics",
+
                 { type: "WorkoutSessions", id },
                 { type: "WorkoutSessions", id: "ACTIVE" },
               ]
@@ -175,6 +207,15 @@ export const sessionsApi = api
         invalidatesTags: (result, _, { id }) =>
           result
             ? [
+                "PlannerTasks",
+                "PlannerStatistics",
+                "PlannerMuscleLoad",
+                "PlannerRecovery",
+                "PlannerInsights",
+                "PlannerEnrollments",
+                "PlannerReminders",
+                "RoutineAnalytics",
+
                 { type: "WorkoutSessions", id },
                 { type: "WorkoutSessions", id: "HISTORY" },
                 "ExerciseHistory",
@@ -193,6 +234,15 @@ export const sessionsApi = api
         invalidatesTags: (result, _, id) =>
           result
             ? [
+                "PlannerTasks",
+                "PlannerStatistics",
+                "PlannerMuscleLoad",
+                "PlannerRecovery",
+                "PlannerInsights",
+                "PlannerEnrollments",
+                "PlannerReminders",
+                "RoutineAnalytics",
+
                 { type: "WorkoutSessions", id },
                 { type: "WorkoutSessions", id: "HISTORY" },
                 "ExerciseHistory",
