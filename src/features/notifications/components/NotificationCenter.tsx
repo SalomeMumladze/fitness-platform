@@ -1,56 +1,153 @@
-import { Empty, Skeleton, Typography, theme } from "antd";
+import { Badge, Button, Divider, Tooltip, Typography, theme } from "antd";
 
+import { Settings, ArrowRight, X } from "lucide-react";
+
+import { useNavigate } from "react-router-dom";
+
+import { useAppSelector } from "@/app/hooks";
+
+import { useNotifications } from "../hooks/useNotifications";
+
+import { NotificationList } from "./NotificationList";
 import { ActiveWorkoutNotification } from "./ActiveWorkoutNotification";
 
-import type { WorkoutSession } from "@/features/workouts/types/session.types";
-
 interface NotificationCenterProps {
-  activeWorkout: WorkoutSession | null;
-  isLoading?: boolean;
-  onContinueWorkout: () => void;
+  onClose: () => void;
 }
 
-export const NotificationCenter = ({
-  activeWorkout,
-  isLoading,
-  onContinueWorkout,
-}: NotificationCenterProps) => {
+export const NotificationCenter = ({ onClose }: NotificationCenterProps) => {
   const { token } = theme.useToken();
 
-  return (
-    <div className="w-[340px] max-w-[calc(100vw-48px)]">
-      <div
-        className="flex items-center justify-between gap-2 border-b pb-3"
-        style={{
-          borderColor: token.colorBorderSecondary,
-        }}
-      >
-        <Typography.Title level={5} className="!m-0">
-          Notifications
-        </Typography.Title>
+  const navigate = useNavigate();
 
-        {activeWorkout && (
+  const language = useAppSelector((state) => state.language.language);
+
+  const { activeWorkout, notificationCount } = useNotifications();
+
+  const tr = (en: string, ka: string) => (language === "KA" ? ka : en);
+
+  const handleNavigate = (path: string) => {
+    onClose();
+    navigate(path);
+  };
+
+  return (
+    <div
+      className="flex flex-col"
+      style={{
+        width: "min(420px, calc(100vw - 32px))",
+        backgroundColor: token.colorBgElevated,
+        borderRadius: token.borderRadiusLG,
+        overflow: "hidden",
+      }}
+    >
+      {/* Header */}
+
+      <div className="flex items-center justify-between gap-3 px-4 py-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <Typography.Title level={4} className="!m-0">
+              {tr("Notifications", "შეტყობინებები")}
+            </Typography.Title>
+
+            <Badge
+              count={notificationCount}
+              overflowCount={99}
+              style={{
+                backgroundColor: token.colorPrimary,
+              }}
+            />
+          </div>
+
           <Typography.Text type="secondary" className="!text-xs">
-            1 active
+            {tr(
+              "Stay updated with your activity",
+              "მიიღე ინფორმაცია შენი აქტივობის შესახებ",
+            )}
           </Typography.Text>
-        )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <Tooltip
+            title={tr("Notification settings", "შეტყობინებების პარამეტრები")}
+          >
+            <Button
+              type="text"
+              shape="circle"
+              icon={<Settings size={19} />}
+              onClick={() => handleNavigate("/notifications/settings")}
+              aria-label={tr("Settings", "პარამეტრები")}
+            />
+          </Tooltip>
+
+          <Button
+            type="text"
+            shape="circle"
+            icon={<X size={19} />}
+            onClick={onClose}
+            aria-label={tr("Close", "დახურვა")}
+          />
+        </div>
       </div>
 
-      <div className="max-h-[60dvh] space-y-3 overflow-y-auto pt-3">
-        {isLoading ? (
-          <Skeleton active paragraph={{ rows: 3 }} />
-        ) : activeWorkout ? (
-          <ActiveWorkoutNotification
-            session={activeWorkout}
-            onContinue={onContinueWorkout}
-          />
-        ) : (
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description="You're all caught up"
-            className="!my-8"
-          />
+      <Divider className="!m-0" />
+
+      {/* Body */}
+
+      <div
+        className="flex min-h-0 flex-col gap-4 p-4"
+        style={{
+          maxHeight: "65dvh",
+          overflowY: "auto",
+          scrollbarWidth: "thin",
+        }}
+      >
+        {/* Active workout */}
+
+        {activeWorkout && (
+          <div className="flex flex-col gap-2">
+            <Typography.Text
+              type="secondary"
+              className="!text-xs font-medium uppercase tracking-wide"
+            >
+              {tr("Ongoing activity", "მიმდინარე აქტივობა")}
+            </Typography.Text>
+
+            <ActiveWorkoutNotification
+              session={activeWorkout}
+              onContinue={() => handleNavigate("/workouts/active")}
+            />
+
+            <Divider className="!my-1" />
+          </div>
         )}
+
+        {/* Notifications */}
+
+        <NotificationList compact onNavigate={onClose} />
+      </div>
+
+      {/* Footer */}
+
+      <Divider className="!m-0" />
+
+      <div className="p-3">
+        <Button
+          block
+          type="text"
+          size="large"
+          onClick={() => handleNavigate("/notifications")}
+          style={{
+            color: token.colorPrimary,
+            fontWeight: 500,
+          }}
+        >
+          <span className="flex items-center justify-center gap-2">
+            {tr("View all notifications", "ყველა შეტყობინების ნახვა")}
+
+            <ArrowRight size={16} />
+          </span>
+        </Button>
       </div>
     </div>
   );

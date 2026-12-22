@@ -1,15 +1,17 @@
 import { useActiveWorkout } from "@/features/workouts/hooks/useActiveWorkout";
-
+import { useGetNotificationCountQuery } from "../api/notificationsApi";
 export const useNotifications = () => {
   const { session, hasActiveWorkout, isLoading, isFetching } =
     useActiveWorkout();
-
-  const activeWorkout = hasActiveWorkout && session ? session : null;
-
+  const count = useGetNotificationCountQuery(undefined, {
+    pollingInterval: 60000,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+  });
   return {
-    activeWorkout,
-    notificationCount: activeWorkout ? 1 : 0,
-    isLoading,
-    isFetching,
+    activeWorkout: hasActiveWorkout ? session : null,
+    notificationCount: count.data?.unreadCount ?? 0,
+    isLoading: isLoading || count.isLoading,
+    isFetching: isFetching || count.isFetching,
   };
 };
