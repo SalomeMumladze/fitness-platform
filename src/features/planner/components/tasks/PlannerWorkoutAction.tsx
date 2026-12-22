@@ -32,6 +32,8 @@ export const PlannerWorkoutAction = ({
 
   const isDisabled = Boolean(disabled) || actions.isStarting;
 
+  if (task.type === "REST_DAY") return null;
+
   switch (task.status) {
     case "PENDING": {
       const available = canStartPlannerTask(task);

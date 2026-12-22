@@ -1,5 +1,5 @@
 import { Typography, theme } from "antd";
-import { Dumbbell } from "lucide-react";
+import { Dumbbell, Coffee } from "lucide-react";
 import type { PlannerTask } from "@/features/planner/types/planner.types";
 
 interface WorkoutTaskContentProps {
@@ -15,14 +15,34 @@ export const WorkoutTaskContent = ({ task }: WorkoutTaskContentProps) => {
         className="flex items-center gap-1.5"
         style={{ color: token.colorPrimary }}
       >
-        <Dumbbell size={14} />
+        {task.type === "REST_DAY" ? (
+          <Coffee size={14} />
+        ) : (
+          <Dumbbell size={14} />
+        )}
 
-        <span className="text-xs font-medium">Workout</span>
+        <span className="text-xs font-medium">
+          {task.type === "REST_DAY" ? "Rest day" : "Workout"}
+        </span>
       </div>
 
       <Typography.Text strong className="block break-words">
         {task.routine?.name ?? task.title}
       </Typography.Text>
+
+      {task.type === "WORKOUT" &&
+        (task.scheduledTime || task.estimatedDurationMinutes) && (
+          <Typography.Text type="secondary" className="block !text-xs">
+            {[
+              task.scheduledTime,
+              task.estimatedDurationMinutes
+                ? `${task.estimatedDurationMinutes} min`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Typography.Text>
+        )}
 
       {task.routine && (
         <Typography.Text type="secondary" className="block !text-xs">
@@ -32,7 +52,7 @@ export const WorkoutTaskContent = ({ task }: WorkoutTaskContentProps) => {
         </Typography.Text>
       )}
 
-      {!task.routine?.isAvailable && (
+      {task.type === "WORKOUT" && !task.routine?.isAvailable && (
         <Typography.Text type="warning" className="block !text-xs">
           Routine unavailable
         </Typography.Text>

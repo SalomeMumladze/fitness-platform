@@ -12,6 +12,7 @@ import { PlannerDayColumn } from "./PlannerDayColumn";
 
 interface PlannerCalendarProps {
   days: PlannerDay[];
+  view?: "week" | "day" | "agenda";
   tasks: PlannerTask[];
 
   controller: WorkoutPlannerController;
@@ -29,6 +30,7 @@ interface PlannerCalendarProps {
 
 export const PlannerCalendar = ({
   days,
+  view = "week",
   tasks,
   controller,
   workoutActions,
@@ -38,7 +40,13 @@ export const PlannerCalendar = ({
   onAction,
 }: PlannerCalendarProps) => {
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 xl:gap-2">
+    <div
+      className={
+        view === "week"
+          ? "grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 xl:gap-2"
+          : "grid min-w-0 grid-cols-1 gap-3"
+      }
+    >
       {days.map((day) => {
         const dayTasks = tasks
           .filter((task) => task.scheduledDate === day.date)

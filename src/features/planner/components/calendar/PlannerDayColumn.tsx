@@ -127,7 +127,7 @@ export const PlannerDayColumn = ({
             />
 
             <Typography.Text type="secondary" className="!text-xs">
-              Rest day
+              No tasks scheduled
             </Typography.Text>
           </div>
         )}
@@ -136,7 +136,7 @@ export const PlannerDayColumn = ({
           type="dashed"
           block
           size="small"
-          disabled={controller.isMutating}
+          disabled={controller.isBusy || workoutActions.isStarting}
           icon={<Plus size={14} />}
           onClick={() => onAdd(day.date)}
         >

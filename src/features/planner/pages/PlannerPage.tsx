@@ -21,19 +21,23 @@ import { generatePath, useNavigate } from "react-router-dom";
 
 import { PATHS } from "@/router/path";
 
-import { usePlannerWeek } from "../hooks/usePlannerWeek";
+import { usePlannerCalendar } from "../hooks/usePlannerCalendar";
+import { usePlannerFilters } from "../hooks/usePlannerFilters";
+import { useGetPlannerSettingsQuery } from "../api/plannerExtrasApi";
+import { PlannerCalendarToolbar } from "../components/calendar/PlannerCalendarToolbar";
+import { PlannerMonthView } from "../components/calendar/PlannerMonthView";
 import { useWorkoutPlanner } from "../hooks/useWorkoutPlanner";
 import { usePlannerWorkoutActions } from "../hooks/usePlannerWorkoutActions";
 
 import { PlannerCalendar } from "../components/calendar/PlannerCalendar";
-import { PlannerWeekNavigation } from "../components/calendar/PlannerWeekNavigation";
+
 import { PlannerSidebar } from "../components/sidebar/PlannerSidebar";
 import { PlannerDragOverlay } from "../components/PlannerDragOverlay";
 import { PlannerWeeklySummary } from "../components/PlannerWeeklySummary";
 import { ScheduleTaskDrawer } from "../components/ScheduleTaskDrawer";
 import { PlannerTaskActionModal } from "../components/tasks/PlannerTaskActionModal";
 
-import { PlannerMobileView } from "../components/mobile/PlannerMobileView";
+
 
 import type {
   PlannerRoutineItem,
@@ -75,11 +79,14 @@ export const PlannerPage = ({
 
   const isMobile = !screens.lg;
 
-  const week = usePlannerWeek();
+  const { data: settings } = useGetPlannerSettingsQuery();
+  const week = usePlannerCalendar(settings?.timezone);
 
   const controller = useWorkoutPlanner(week.dateRange);
 
   const workoutActions = usePlannerWorkoutActions();
+  const filters = usePlannerFilters(controller.tasks);
+  const [routinesOpen, setRoutinesOpen] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
@@ -172,15 +179,7 @@ export const PlannerPage = ({
         </Typography.Text>
       </header>
 
-      {!isMobile && (
-        <PlannerWeekNavigation
-          label={week.weekLabel}
-          disabled={disabled}
-          onPrevious={week.previousWeek}
-          onNext={week.nextWeek}
-          onToday={week.goToToday}
-        />
-      )}
+      <PlannerCalendarToolbar calendar={week} filters={filters} disabled={disabled} onSchedule={() => setSelectedDate(week.date)} onToggleRoutines={() => setRoutinesOpen(v => !v)} routinesOpen={routinesOpen} onRest={() => void controller.scheduleRestDay(week.date)} />
 
       {controller.isError ? (
         <Alert
@@ -195,16 +194,6 @@ export const PlannerPage = ({
         />
       ) : controller.isLoading ? (
         <Skeleton active paragraph={{ rows: 10 }} />
-      ) : isMobile ? (
-        <PlannerMobileView
-          week={week}
-          controller={controller}
-          workoutActions={workoutActions}
-          onAdd={setSelectedDate}
-          onRemove={handleRemove}
-          onViewRoutine={handleViewRoutine}
-          onAction={handleTaskAction}
-        />
       ) : (
         <>
           <PlannerWeeklySummary tasks={controller.tasks} />
@@ -218,26 +207,28 @@ export const PlannerPage = ({
           >
             <div className="flex min-w-0 flex-col gap-4 2xl:flex-row">
               <div className="min-w-0 flex-1">
-                <PlannerCalendar
+                {week.view === "month" ? <PlannerMonthView days={week.days} tasks={filters.filteredTasks} date={week.date} disabled={disabled} onSelect={date => { week.setDate(date); }} onAdd={setSelectedDate} /> : <PlannerCalendar
                   days={week.days}
-                  tasks={controller.tasks}
+                  tasks={filters.filteredTasks}
+                  view={week.view}
                   controller={controller}
                   workoutActions={workoutActions}
                   onAdd={setSelectedDate}
                   onRemove={handleRemove}
                   onViewRoutine={handleViewRoutine}
                   onAction={handleTaskAction}
-                />
+                />}
+                {week.view === "month" && <div className="mt-4"><PlannerCalendar days={week.days.filter(day => day.date === week.date)} tasks={filters.filteredTasks} view="day" controller={controller} workoutActions={workoutActions} onAdd={setSelectedDate} onRemove={handleRemove} onViewRoutine={handleViewRoutine} onAction={handleTaskAction}/></div>}
               </div>
 
-              <aside className="min-w-0 2xl:w-64 2xl:shrink-0">
+              {routinesOpen && !isMobile && <aside className="min-w-0 2xl:w-64 2xl:shrink-0">
                 <PlannerSidebar
                   routines={routines}
                   loading={routinesLoading}
                   error={routinesError}
                   disabled={controller.isBusy || workoutActions.isStarting}
                 />
-              </aside>
+              </aside>}
             </div>
 
             <DragOverlay>
