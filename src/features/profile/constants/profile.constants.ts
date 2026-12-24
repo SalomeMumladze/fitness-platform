@@ -43,6 +43,7 @@ export const WORKOUT_LOCATION_OPTIONS = createOptions([
   "HOME",
   "GYM",
   "OUTDOORS",
+  "POOL",
 ]);
 
 export const DIET_TYPE_OPTIONS = createOptions([

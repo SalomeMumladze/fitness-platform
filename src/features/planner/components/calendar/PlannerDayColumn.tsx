@@ -85,7 +85,6 @@ export const PlannerDayColumn = ({
             className="flex size-9 items-center justify-center rounded-full text-lg font-semibold"
             style={{
               backgroundColor: day.isToday ? token.colorPrimary : undefined,
-
               color: day.isToday ? token.colorTextLightSolid : token.colorText,
             }}
           >
@@ -116,7 +115,16 @@ export const PlannerDayColumn = ({
             />
           ))}
         </SortableContext>
-
+        <Button
+          type="dashed"
+          block
+          size="small"
+          disabled={controller.isBusy || workoutActions.isStarting}
+          icon={<Plus size={14} />}
+          onClick={() => onAdd(day.date)}
+        >
+          Add task
+        </Button>
         {!tasks.length && (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 py-5">
             <Coffee
@@ -131,17 +139,6 @@ export const PlannerDayColumn = ({
             </Typography.Text>
           </div>
         )}
-
-        <Button
-          type="dashed"
-          block
-          size="small"
-          disabled={controller.isBusy || workoutActions.isStarting}
-          icon={<Plus size={14} />}
-          onClick={() => onAdd(day.date)}
-        >
-          Add task
-        </Button>
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export const PlannerCalendar = ({
     <div
       className={
         view === "week"
-          ? "grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 xl:gap-2"
+          ? "grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 xl:gap-2 items-start"
           : "grid min-w-0 grid-cols-1 gap-3"
       }
     >

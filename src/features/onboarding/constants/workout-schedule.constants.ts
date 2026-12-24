@@ -1,4 +1,4 @@
-import { House, Dumbbell, Trees } from "lucide-react";
+import { House, Dumbbell, Trees, Waves } from "lucide-react";
 
 import type { WorkoutLocation } from "../types/onboarding.types";
 import type { SelectionOption } from "@/components/SelectionCards";
@@ -18,6 +18,11 @@ export const LOCATION_OPTIONS = [
     value: "OUTDOORS",
     label: "Outdoors",
     icon: Trees,
+  },
+  {
+    value: "POOL",
+    label: "pool",
+    icon: Waves,
   },
 ] satisfies SelectionOption<WorkoutLocation>[];
 

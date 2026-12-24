@@ -60,7 +60,7 @@ const ProfilePage = () => {
       label: "Personal information",
       icon: <UserRound size={16} />,
       children: (
-        <div className="space-y-4">
+        <div className="grid gap-4">
           <AccountInfoForm profile={profile} />
           <PersonalInfoForm profile={profile} />
         </div>
@@ -103,7 +103,7 @@ const ProfilePage = () => {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl grid gap-6">
       <div>
         <Typography.Title level={2} className="mb-1!">
           My Profile

@@ -1,9 +1,4 @@
-import {
-  Form,
-  InputNumber,
-  Select,
-  Switch,
-} from "antd";
+import { Form, InputNumber, Select, Switch } from "antd";
 
 import { ProfileFormCard } from "../ProfileFormCard";
 import { useProfileForm } from "../../hooks/useProfileForm";
@@ -15,9 +10,7 @@ import {
   WEEKDAY_OPTIONS,
 } from "../../constants/profile.constants";
 
-import type {
-  WorkoutPreferences,
-} from "../../types/profile.types";
+import type { WorkoutPreferences } from "../../types/profile.types";
 
 export const WorkoutPreferencesForm = ({
   preferences,
@@ -44,16 +37,11 @@ export const WorkoutPreferencesForm = ({
   const { values, setFieldValue } = formik;
 
   return (
-    <ProfileFormCard
-      title="Workout preferences"
-      formik={formik}
-    >
+    <ProfileFormCard title="Workout preferences" formik={formik}>
       <Form.Item label="Personalized workout plan">
         <Switch
           checked={values.wantsWorkoutPlan}
-          onChange={(value) =>
-            setFieldValue("wantsWorkoutPlan", value)
-          }
+          onChange={(value) => setFieldValue("wantsWorkoutPlan", value)}
         />
       </Form.Item>
 
@@ -64,9 +52,7 @@ export const WorkoutPreferencesForm = ({
               <Select
                 options={EXPERIENCE_OPTIONS}
                 value={values.experience}
-                onChange={(value) =>
-                  setFieldValue("experience", value)
-                }
+                onChange={(value) => setFieldValue("experience", value)}
               />
             </Form.Item>
 
@@ -74,12 +60,9 @@ export const WorkoutPreferencesForm = ({
               <Select
                 options={WORKOUT_LOCATION_OPTIONS}
                 value={values.location}
-                onChange={(value) =>
-                  setFieldValue("location", value)
-                }
+                onChange={(value) => setFieldValue("location", value)}
               />
             </Form.Item>
-
             <Form.Item label="Days per week">
               <InputNumber
                 className="w-full!"
@@ -87,12 +70,9 @@ export const WorkoutPreferencesForm = ({
                 max={7}
                 precision={0}
                 value={values.daysPerWeek}
-                onChange={(value) =>
-                  setFieldValue("daysPerWeek", value)
-                }
+                onChange={(value) => setFieldValue("daysPerWeek", value)}
               />
             </Form.Item>
-
             <Form.Item label="Session duration">
               <InputNumber
                 className="w-full!"
@@ -101,9 +81,7 @@ export const WorkoutPreferencesForm = ({
                 precision={0}
                 suffix="min"
                 value={values.durationMinutes}
-                onChange={(value) =>
-                  setFieldValue("durationMinutes", value)
-                }
+                onChange={(value) => setFieldValue("durationMinutes", value)}
               />
             </Form.Item>
           </div>
@@ -114,9 +92,7 @@ export const WorkoutPreferencesForm = ({
               options={WEEKDAY_OPTIONS}
               maxCount={values.daysPerWeek ?? 7}
               value={values.preferredDays}
-              onChange={(value) =>
-                setFieldValue("preferredDays", value)
-              }
+              onChange={(value) => setFieldValue("preferredDays", value)}
             />
           </Form.Item>
 
@@ -124,9 +100,7 @@ export const WorkoutPreferencesForm = ({
             <Select
               mode="tags"
               value={values.preferredTypes}
-              onChange={(value) =>
-                setFieldValue("preferredTypes", value)
-              }
+              onChange={(value) => setFieldValue("preferredTypes", value)}
             />
           </Form.Item>
 
@@ -134,9 +108,7 @@ export const WorkoutPreferencesForm = ({
             <Select
               mode="tags"
               value={values.equipment}
-              onChange={(value) =>
-                setFieldValue("equipment", value)
-              }
+              onChange={(value) => setFieldValue("equipment", value)}
             />
           </Form.Item>
         </>

@@ -20,7 +20,7 @@ export type ActivityLevel =
 
 export type FitnessExperience = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 
-export type WorkoutLocation = "HOME" | "GYM" | "OUTDOORS";
+export type WorkoutLocation = "HOME" | "GYM" | "OUTDOORS" | "POOL";
 
 export type DietType =
   | "BALANCED"

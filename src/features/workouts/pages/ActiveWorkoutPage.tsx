@@ -71,7 +71,7 @@ export const ActiveWorkoutPage = () => {
   }
 
   return (
-    <Card className="mx-auto max-w-xl">
+    <Card className="m-auto max-w-xl flex! items-center! justify-center! w-full h-fit">
       <Result
         icon={
           <div className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-500">

@@ -1,3 +1,4 @@
+import { NotificationProvider } from "@/features/notifications/providers/NotificationProvider";
 import { useState } from "react";
 import { Grid, Layout } from "antd";
 import { Outlet } from "react-router-dom";
@@ -22,6 +23,7 @@ export function AppLayout() {
   };
 
   return (
+    <NotificationProvider>
     <Layout className={styles.root}>
       {!isMobile && (
         <AppSidebar collapsed={collapsed} onToggle={toggleSidebar} />
@@ -35,5 +37,6 @@ export function AppLayout() {
         </Content>
       </Layout>
     </Layout>
+    </NotificationProvider>
   );
 }

@@ -1,4 +1,3 @@
-import { ConfigProvider } from "antd";
 import { Dumbbell, ChevronRight } from "lucide-react";
 
 import { AddExerciseButton } from "./management/AddExerciseButton";
@@ -81,25 +80,11 @@ export const ExercisesPageHeader = ({
           </div>
 
           <div className="shrink-0">
-            <ConfigProvider
-              theme={{
-                components: {
-                  Button: {
-                    colorPrimary: "#E99856",
-                    colorPrimaryHover: "#E0B4B2",
-                    colorPrimaryActive: "#E99856",
-                    primaryColor: "#1A1836",
-                    primaryShadow: "none",
-                  },
-                },
-              }}
-            >
-              <AddExerciseButton
-                loading={loading}
-                disabled={disabled}
-                onSelect={onAddExercise}
-              />
-            </ConfigProvider>
+            <AddExerciseButton
+              loading={loading}
+              disabled={disabled}
+              onSelect={onAddExercise}
+            />
           </div>
         </div>
       </div>

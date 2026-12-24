@@ -225,19 +225,12 @@ export const PlannerTaskCard = ({
   return (
     <div
       ref={setNodeRef}
-      className="min-w-0 space-y-3 rounded-xl border p-3"
+      className="min-w-0 space-y-3 rounded-xl p-3"
       style={{
         transform: CSS.Transform.toString(transform),
-
         transition,
-
         opacity: isDragging ? 0.35 : task.status === "SKIPPED" ? 0.7 : 1,
-
         backgroundColor: token.colorBgContainer,
-
-        borderColor: isOver ? token.colorPrimary : token.colorBorderSecondary,
-
-        borderLeft: `3px solid ${statusColor}`,
       }}
     >
       <div className="flex items-center justify-between gap-1">
@@ -287,7 +280,7 @@ export const PlannerTaskCard = ({
 
       <Tag
         color={PLANNER_STATUS_COLORS[task.status]}
-        className="!m-0 whitespace-normal"
+        className="!m-0 whitespace-normal !mb-2 w-fit"
       >
         {PLANNER_STATUS_LABELS[task.status]}
       </Tag>

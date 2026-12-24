@@ -17,10 +17,12 @@ import {
   useResetPlannerSettingsMutation,
 } from "../../api/plannerExtrasApi";
 import type { PlannerSettings } from "../../types/planner-advanced.types";
+
 function SettingsForm({ settings }: { settings: PlannerSettings }) {
   const [save, s] = useUpdatePlannerSettingsMutation();
   const [reset, r] = useResetPlannerSettingsMutation();
   const { message, modal } = App.useApp();
+
   return (
     <Form
       layout="vertical"

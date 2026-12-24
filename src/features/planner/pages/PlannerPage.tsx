@@ -11,24 +11,26 @@ import { PlannerCalendarSection } from "../components/PlannerCalendarSection";
 import { PlannerProgramsPage } from "./PlannerProgramsPage";
 import { PlannerAnalyticsPage } from "./PlannerAnalyticsPage";
 import type { PlannerRoutineItem } from "../types/planner.types";
+
 interface PlannerPageProps {
   routines: PlannerRoutineItem[];
   routinesLoading?: boolean;
   routinesError?: boolean;
 }
+
 export const PlannerPage = (props: PlannerPageProps) => {
   const { data: settings } = useGetPlannerSettingsQuery();
   const week = usePlannerCalendar(settings?.timezone);
   const screens = Grid.useBreakpoint();
+  
   return (
-    <div className="min-w-0 space-y-5">
-      <header>
-        <Typography.Title level={screens.lg ? 2 : 3} className="!mb-1 !mt-0">
-          Workout Planner
-        </Typography.Title>
-        <Typography.Text type="secondary">
-          Plan your training. Stay consistent.
-        </Typography.Text>
+    <div className="min-w-0 space-y-2">
+      <header className="flex items-center justify-between gap-4flex-wrap">
+        <div>
+          <Typography.Title level={screens.lg ? 2 : 3} className="!mb-1 !mt-0">
+            Workout Planner
+          </Typography.Title>
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <PlannerNotifications />
           <PlannerSettingsDrawer />

@@ -1,3 +1,5 @@
+import { NotificationsPage } from "@/features/notifications/pages/NotificationsPage";
+import { NotificationSettingsPage } from "@/features/notifications/pages/NotificationSettingsPage";
 import { Navigate, type RouteObject } from "react-router-dom";
 
 import { AppLayout } from "@/layouts/AppLayout";
@@ -52,6 +54,11 @@ export const appRoutes: RouteObject = {
             profileRoutes,
             settingsRoutes,
             plannerRoutes,
+            { path: "/notifications", element: <NotificationsPage /> },
+            {
+              path: "/notifications/settings",
+              element: <NotificationSettingsPage />,
+            },
           ],
         },
       ],

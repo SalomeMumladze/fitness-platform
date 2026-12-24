@@ -55,6 +55,7 @@ export const useExerciseOptions = () => {
         { label: "Home", value: "HOME" },
         { label: "Gym", value: "GYM" },
         { label: "Outdoors", value: "OUTDOORS" },
+        { label: "Pool", value: "POOL" },
       ],
     }),
     [categories.data, muscles.data, equipment.data],

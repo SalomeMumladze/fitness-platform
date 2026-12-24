@@ -47,7 +47,7 @@ export const WorkoutHistoryList = ({
             {dayjs(`${month}-01`).format("MMMM YYYY")}
           </Typography.Title>
 
-          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="grid min-w-0 sm:grid-cols-2 gap-4 xl:grid-cols-4">
             {items.map((workout) => (
               <WorkoutHistoryCard
                 key={workout.id}
